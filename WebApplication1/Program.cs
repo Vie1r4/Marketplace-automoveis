@@ -1,51 +1,73 @@
-using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using WebApplication1.Data;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using WebApplication1.Models; // <-- O namespace dos teus Models (gerado pelo scaffold)
 
-namespace WebApplication1;
+var builder = WebApplication.CreateBuilder(args);
 
-public class Program
-{
-    public static void Main(string[] args)
+// --- 1. Ligar a Base de Dados ---
+// Vamos ler a connection string que o comando scaffold DEVERIA ter
+// colocado no appsettings.json.
+// Se não estiver lá, temos de a adicionar.
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+
+// Diz ao C# para usar o DbContext que o scaffold gerou
+builder.Services.AddDbContext<MarketplaceVeiculosContext>(options =>
+    options.UseSqlServer(connectionString));
+
+
+// --- 2. Configurar a Autenticação por Cookies ---
+builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(options =>
     {
-        var builder = WebApplication.CreateBuilder(args);
+        options.LoginPath = "/Account/Login";     // Página para onde são enviados se não estiverem logados
+        options.LogoutPath = "/Account/Logout";   // Página de logout
+        options.AccessDeniedPath = "/Home/AccessDenied"; // Página para onde vão se não tiverem permissão
+        options.ExpireTimeSpan = TimeSpan.FromDays(7);
+        options.SlidingExpiration = true; // Renova o cookie a cada visita
+    });
 
-        // Add services to the container.
-        var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
-        builder.Services.AddDbContext<ApplicationDbContext>(options =>
-            options.UseSqlServer(connectionString));
-        builder.Services.AddDatabaseDeveloperPageExceptionFilter();
+// --- 3. Configurar as Regras de Autorização ---
+builder.Services.AddAuthorization(options =>
+{
+    // Define "Regras" (Policies) que podemos usar nos Controladores
+    options.AddPolicy("ApenasVendedores", policy =>
+        policy.RequireClaim("TipoUtilizador", "Vendedor"));
 
-        builder.Services.AddDefaultIdentity<IdentityUser>(options => options.SignIn.RequireConfirmedAccount = true)
-            .AddEntityFrameworkStores<ApplicationDbContext>();
-        builder.Services.AddControllersWithViews();
+    options.AddPolicy("ApenasCompradores", policy =>
+        policy.RequireClaim("TipoUtilizador", "Comprador"));
 
-        var app = builder.Build();
+    options.AddPolicy("ApenasAdmin", policy =>
+        policy.RequireClaim("TipoUtilizador", "Admin"));
+});
 
-        // Configure the HTTP request pipeline.
-        if (app.Environment.IsDevelopment())
-        {
-            app.UseMigrationsEndPoint();
-        }
-        else
-        {
-            app.UseExceptionHandler("/Home/Error");
-            // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
-            app.UseHsts();
-        }
 
-        app.UseHttpsRedirection();
-        app.UseStaticFiles();
+builder.Services.AddControllersWithViews();
 
-        app.UseRouting();
+var app = builder.Build();
 
-        app.UseAuthorization();
-
-        app.MapControllerRoute(
-            name: "default",
-            pattern: "{controller=Home}/{action=Index}/{id?}");
-        app.MapRazorPages();
-
-        app.Run();
-    }
+// --- Configurar o HTTP request pipeline ---
+if (!app.Environment.IsDevelopment())
+{
+    app.UseExceptionHandler("/Home/Error");
+    app.UseHsts();
 }
+
+app.UseHttpsRedirection();
+app.UseStaticFiles();
+
+app.UseRouting();
+
+// --- 4. Ligar a Autenticação ---
+// A ordem é MUITO importante:
+// 1. Routing
+// 2. Authentication (Quem és tu?)
+// 3. Authorization (O que podes fazer?)
+// 4. MapControllers
+app.UseAuthentication(); // <-- Ligar a autenticação
+app.UseAuthorization();  // <-- Ligar a autorização
+
+app.MapControllerRoute(
+    name: "default",
+    pattern: "{controller=Home}/{action=Index}/{id?}");
+
+app.Run();
