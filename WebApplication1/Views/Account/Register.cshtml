@@ -1,0 +1,36 @@
+﻿@{
+    ViewData["Title"] = "Registar";
+}
+
+<div class="text-center">
+    <h2 class="display-4">@ViewData["Title"]</h2>
+    <p class="lead">Como pretende juntar-se à nossa plataforma?</p>
+</div>
+
+<hr />
+
+<div class="row justify-content-center">
+
+    @* --- Opção Vendedor --- *@
+    <div class="col-md-5 mb-3">
+        <div class="card h-100">
+            <div class="card-body text-center d-flex flex-column">
+                <h3 class="card-title">Sou Vendedor</h3>
+                <p class="card-text flex-grow-1">Quero anunciar, gerir e vender os meus veículos na plataforma.</p>
+                <a asp-controller="Account" asp-action="RegisterSeller" class="btn btn-primary mt-auto">Registar como Vendedor</a>
+            </div>
+        </div>
+    </div>
+
+    @* --- Opção Comprador --- *@
+    <div class="col-md-5 mb-3">
+        <div class="card h-100">
+            <div class="card-body text-center d-flex flex-column">
+                <h3 class="card-title">Sou Comprador</h3>
+                <p class="card-text flex-grow-1">Quero ver anúncios, fazer propostas e adicionar veículos aos meus favoritos.</p>
+                <a asp-controller="Account" asp-action="RegisterBuyer" class="btn btn-outline-secondary mt-auto">Registar como Comprador</a>
+            </div>
+        </div>
+    </div>
+
+</div>

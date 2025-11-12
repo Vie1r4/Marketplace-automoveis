@@ -6,7 +6,7 @@ using System.Collections.Generic;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
-using BCrypt.Net; // <-- 1. ESTA LINHA CORRIGE OS ERROS CS0234
+using BCrypt.Net; // Certifica-te que tens o pacote NuGet instalado!
 using System;
 using System.Threading.Tasks;
 
@@ -21,8 +21,18 @@ namespace WebApplication1.Controllers
             _context = context;
         }
 
-        // --- LOGIN ---
+        // --- (NOVO MÉTODO ADICIONADO) ---
+        // --- PÁGINA DE ESCOLHA DE REGISTO ---
+        [HttpGet]
+        public IActionResult Register()
+        {
+            // Isto vai apenas mostrar a nova página Views/Account/Register.cshtml
+            return View();
+        }
+        // --- (FIM DO NOVO MÉTODO) ---
 
+
+        // --- LOGIN ---
         [HttpGet]
         public IActionResult Login(string? returnUrl = null)
         {
@@ -41,8 +51,8 @@ namespace WebApplication1.Controllers
 
             var user = await _context.Autenticados.FirstOrDefaultAsync(u => u.Email == model.Email);
 
-            // Linha 46
-            if (user == null || !BCrypt.Verify(model.Password, user.PasswordHash))
+            // Corrige chamada do método Verify
+            if (user == null || !BCrypt.Net.BCrypt.Verify(model.Password, user.PasswordHash))
             {
                 ModelState.AddModelError("", "Email ou password inválidos.");
                 return View(model);
@@ -56,7 +66,6 @@ namespace WebApplication1.Controllers
 
             var claims = new List<Claim>
             {
-                // Linha 52 (Corrigido o aviso CS8602)
                 new Claim(ClaimTypes.Name, user.Email!),
                 new Claim(ClaimTypes.NameIdentifier, user.AuthId.ToString()),
                 new Claim("TipoUtilizador", user.TipoUtilizador!)
@@ -87,7 +96,6 @@ namespace WebApplication1.Controllers
         }
 
         // --- LOGOUT ---
-
         [HttpGet]
         public async Task<IActionResult> Logout()
         {
@@ -96,7 +104,6 @@ namespace WebApplication1.Controllers
         }
 
         // --- REGISTO VENDEDOR ---
-
         [HttpGet]
         public IActionResult RegisterSeller()
         {
@@ -120,8 +127,7 @@ namespace WebApplication1.Controllers
             var autenticado = new Autenticado
             {
                 Email = model.Email,
-                // Linha 125
-                PasswordHash = BCrypt.HashPassword(model.Password),
+                PasswordHash = BCrypt.Net.BCrypt.HashPassword(model.Password),
                 TipoUtilizador = "Vendedor",
                 EstadoConta = "Ativo",
                 DataRegisto = DateTime.UtcNow
@@ -144,7 +150,6 @@ namespace WebApplication1.Controllers
         }
 
         // --- REGISTO COMPRADOR ---
-
         [HttpGet]
         public IActionResult RegisterBuyer()
         {
@@ -168,8 +173,7 @@ namespace WebApplication1.Controllers
             var autenticado = new Autenticado
             {
                 Email = model.Email,
-                // Linha 173
-                PasswordHash = BCrypt.HashPassword(model.Password),
+                PasswordHash = BCrypt.Net.BCrypt.HashPassword(model.Password),
                 TipoUtilizador = "Comprador",
                 EstadoConta = "Ativo",
                 DataRegisto = DateTime.UtcNow

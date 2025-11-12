@@ -37,7 +37,6 @@
                         @if (User.Identity != null && User.Identity.IsAuthenticated)
                         {
                             <li class="nav-item">
-                                @* CORRIGE O AVISO CS8602 *@
                                 <span class="nav-link text-dark">Olá, @(User.Identity.Name ?? "Utilizador")!</span>
                             </li>
                             <li class="nav-item">
@@ -49,12 +48,12 @@
                             <li class="nav-item">
                                 <a class="nav-link text-dark" asp-controller="Account" asp-action="Login">Login</a>
                             </li>
+
+                            @* --- ESTA É A ALTERAÇÃO --- *@
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Account" asp-action="RegisterBuyer">Registar (Comprador)</a>
+                                <a class="nav-link text-dark" asp-controller="Account" asp-action="Register">Registar</a>
                             </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Account" asp-action="RegisterSeller">Registar (Vendedor)</a>
-                            </li>
+                            @* --- FIM DA ALTERAÇÃO --- *@
                         }
                     </ul>
                 </div>
