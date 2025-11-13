@@ -7,7 +7,8 @@ using Microsoft.EntityFrameworkCore;
 namespace WebApplication1.Models;
 
 [Table("Autenticado")]
-[Index("Email", Name = "UQ__Autentic__A9D10534DD4E21C6", IsUnique = true)]
+[Index("Username", Name = "UQ_Username", IsUnique = true)]
+[Index("Email", Name = "UQ__Autentic__A9D105340AE7D935", IsUnique = true)]
 public partial class Autenticado
 {
     [Key]
@@ -33,6 +34,10 @@ public partial class Autenticado
     [StringLength(20)]
     [Unicode(false)]
     public string EstadoConta { get; set; } = null!;
+
+    [StringLength(100)]
+    [Unicode(false)]
+    public string? Username { get; set; }
 
     [InverseProperty("AdminNavigation")]
     public virtual Admin? Admin { get; set; }

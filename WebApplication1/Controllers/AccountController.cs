@@ -6,7 +6,7 @@ using System.Collections.Generic;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
-using BCrypt.Net; // Certifica-te que tens o pacote NuGet instalado!
+using BCrypt.Net;
 using System;
 using System.Threading.Tasks;
 
@@ -21,18 +21,15 @@ namespace WebApplication1.Controllers
             _context = context;
         }
 
-        // --- (NOVO MÉTODO ADICIONADO) ---
         // --- PÁGINA DE ESCOLHA DE REGISTO ---
         [HttpGet]
         public IActionResult Register()
         {
-            // Isto vai apenas mostrar a nova página Views/Account/Register.cshtml
             return View();
         }
-        // --- (FIM DO NOVO MÉTODO) ---
-
 
         // --- LOGIN ---
+
         [HttpGet]
         public IActionResult Login(string? returnUrl = null)
         {
@@ -49,10 +46,10 @@ namespace WebApplication1.Controllers
                 return View(model);
             }
 
+            // O Login continua a ser feito pelo Email (é único e mais fácil)
             var user = await _context.Autenticados.FirstOrDefaultAsync(u => u.Email == model.Email);
 
-            // Corrige chamada do método Verify
-            if (user == null || !BCrypt.Net.BCrypt.Verify(model.Password, user.PasswordHash))
+            if (user == null || !BCrypt.Verify(model.Password, user.PasswordHash))
             {
                 ModelState.AddModelError("", "Email ou password inválidos.");
                 return View(model);
@@ -66,7 +63,10 @@ namespace WebApplication1.Controllers
 
             var claims = new List<Claim>
             {
-                new Claim(ClaimTypes.Name, user.Email!),
+                // --- AQUI ESTÁ A MUDANÇA (Email -> Username) ---
+                // O 'User.Identity.Name' (usado no _Layout) vai buscar este ClaimTypes.Name
+                new Claim(ClaimTypes.Name, user.Username!), // <-- MUDADO
+                
                 new Claim(ClaimTypes.NameIdentifier, user.AuthId.ToString()),
                 new Claim("TipoUtilizador", user.TipoUtilizador!)
             };
@@ -96,6 +96,7 @@ namespace WebApplication1.Controllers
         }
 
         // --- LOGOUT ---
+
         [HttpGet]
         public async Task<IActionResult> Logout()
         {
@@ -103,7 +104,8 @@ namespace WebApplication1.Controllers
             return RedirectToAction("Index", "Home");
         }
 
-        // --- REGISTO VENDEDOR ---
+        // --- REGISTO VENDEDOR (Atualizado) ---
+
         [HttpGet]
         public IActionResult RegisterSeller()
         {
@@ -124,10 +126,18 @@ namespace WebApplication1.Controllers
                 return View(model);
             }
 
+            // --- ADICIONADO: Verificar Username ---
+            if (await _context.Autenticados.AnyAsync(u => u.Username == model.Username))
+            {
+                ModelState.AddModelError("Username", "Este nome de utilizador já está a ser utilizado.");
+                return View(model);
+            }
+
             var autenticado = new Autenticado
             {
                 Email = model.Email,
-                PasswordHash = BCrypt.Net.BCrypt.HashPassword(model.Password),
+                Username = model.Username, // <-- ADICIONADO
+                PasswordHash = BCrypt.HashPassword(model.Password),
                 TipoUtilizador = "Vendedor",
                 EstadoConta = "Ativo",
                 DataRegisto = DateTime.UtcNow
@@ -149,7 +159,8 @@ namespace WebApplication1.Controllers
             return RedirectToAction("Login");
         }
 
-        // --- REGISTO COMPRADOR ---
+        // --- REGISTO COMPRADOR (Atualizado) ---
+
         [HttpGet]
         public IActionResult RegisterBuyer()
         {
@@ -170,10 +181,18 @@ namespace WebApplication1.Controllers
                 return View(model);
             }
 
+            // --- ADICIONADO: Verificar Username ---
+            if (await _context.Autenticados.AnyAsync(u => u.Username == model.Username))
+            {
+                ModelState.AddModelError("Username", "Este nome de utilizador já está a ser utilizado.");
+                return View(model);
+            }
+
             var autenticado = new Autenticado
             {
                 Email = model.Email,
-                PasswordHash = BCrypt.Net.BCrypt.HashPassword(model.Password),
+                Username = model.Username, // <-- ADICIONADO
+                PasswordHash = BCrypt.HashPassword(model.Password),
                 TipoUtilizador = "Comprador",
                 EstadoConta = "Ativo",
                 DataRegisto = DateTime.UtcNow

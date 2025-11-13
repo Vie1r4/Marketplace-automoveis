@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 namespace WebApplication1.Models;
 
 [Table("TipoCaixa")]
-[Index("Nome", Name = "UQ__TipoCaix__7D8FE3B239ECA263", IsUnique = true)]
+[Index("Nome", Name = "UQ__TipoCaix__7D8FE3B280363A45", IsUnique = true)]
 public partial class TipoCaixa
 {
     [Key]

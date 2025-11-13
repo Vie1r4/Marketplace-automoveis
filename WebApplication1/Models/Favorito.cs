@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 namespace WebApplication1.Models;
 
 [Table("Favorito")]
-[Index("CompradorId", "AnuncioId", Name = "UQ__Favorito__347476DEC95DFB4D", IsUnique = true)]
+[Index("CompradorId", "AnuncioId", Name = "UQ__Favorito__347476DE2941FBB2", IsUnique = true)]
 public partial class Favorito
 {
     [Key]
