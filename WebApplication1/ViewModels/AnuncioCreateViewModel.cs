@@ -1,5 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc.Rendering;
-using WebApplication1.Models;
+using WebApplication1.Models; // <-- Importante
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 
@@ -38,7 +38,6 @@ namespace WebApplication1.ViewModels
         [Display(Name = "Combustível")]
         public int TipoCombustivelId { get; set; }
 
-        // --- CORREÇÕES (int para int?) ---
         [Display(Name = "Tipo de Caixa")]
         public int? TipoCaixaId { get; set; }
 
@@ -48,12 +47,11 @@ namespace WebApplication1.ViewModels
         [Display(Name = "Cilindrada (cc)")]
         public int? Cilindrada { get; set; }
 
-        [Display(Name = "Nº de Portas")]
-        public int? NumeroPortas { get; set; }
-        // --- FIM DAS CORREÇÕES ---
-
         [StringLength(50)]
         public string? Cor { get; set; }
+
+        [Display(Name = "Nº de Portas")]
+        public int? NumeroPortas { get; set; }
 
         [StringLength(30)]
         [Display(Name = "Condição")]
@@ -72,13 +70,18 @@ namespace WebApplication1.ViewModels
         [StringLength(100)]
         public string? Localizacao { get; set; }
 
+        // --- AQUI ESTÁ A CORREÇÃO ---
+        // A propriedade [Required] foi removida.
         [Display(Name = "Adicionar Novas Imagens")]
         public List<IFormFile> NovasImagens { get; set; } = new List<IFormFile>();
 
+        // --- Lista para MOSTRAR imagens existentes ---
         public List<ImagemAnuncio> ImagensExistentes { get; set; } = new List<ImagemAnuncio>();
 
+        // --- Lista de IDs de imagens A REMOVER ---
         public List<int> ImagensARemover { get; set; } = new List<int>();
 
+        // --- Listas para Dropdowns ---
         public SelectList? Marcas { get; set; }
         public SelectList? Modelos { get; set; }
         public SelectList? TiposCombustivel { get; set; }

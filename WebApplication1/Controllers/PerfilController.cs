@@ -1,12 +1,13 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using WebApplication1.Models;
-using Microsoft.AspNetCore.Authorization; // Para proteger a página
-using System.Security.Claims; // Para encontrar o ID do utilizador
+using WebApplication1.ViewModels;
+using Microsoft.AspNetCore.Authorization;
+using System.Security.Claims;
 
 namespace WebApplication1.Controllers
 {
-    [Authorize] // Exige que o utilizador esteja logado para aceder a qualquer parte deste controlador
+    [Authorize] // Exige que o utilizador esteja logado
     public class PerfilController : Controller
     {
         private readonly MarketplaceVeiculosContext _context;
@@ -16,30 +17,88 @@ namespace WebApplication1.Controllers
             _context = context;
         }
 
-        // GET: /Perfil/Index
+        // --- [GET] /Perfil/Index ---
         public async Task<IActionResult> Index()
         {
-            // 1. Descobrir quem é o utilizador logado
-            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            var vendedor = await _context.Vendedors.FindAsync(userId);
 
-            if (string.IsNullOrEmpty(userId))
+            if (vendedor == null)
             {
-                return Unauthorized();
+                return NotFound("Perfil de vendedor não encontrado.");
             }
 
-            var userIdInt = int.Parse(userId);
-
-            // 2. Ir à BD buscar apenas os anúncios deste utilizador
             var meusAnuncios = await _context.Anuncios
-                .Where(a => a.VendedorId == userIdInt) // A CONDIÇÃO MÁGICA
+                .Where(a => a.VendedorId == userId)
                 .Include(a => a.Modelo)
                     .ThenInclude(m => m.Marca)
                 .Include(a => a.ImagemAnuncios)
                 .OrderByDescending(a => a.DataPublicacao)
                 .ToListAsync();
 
-            // 3. Enviar a lista para a View
-            return View(meusAnuncios);
+            var viewModel = new PerfilViewModel
+            {
+                FormularioPerfil = new EditarPerfilViewModel
+                {
+                    NomeCompleto = vendedor.NomeCompleto,
+                    Telefone = vendedor.Telefone,
+                    NIF = vendedor.Nif,
+                    Morada = vendedor.Morada,
+                    Localidade = vendedor.Localidade,
+                    CodigoPostal = vendedor.CodigoPostal
+                },
+                MeusAnuncios = meusAnuncios
+            };
+
+            return View(viewModel);
+        }
+
+
+        // --- [POST] /Perfil/EditarPerfil ---
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        // [Bind(Prefix = "FormularioPerfil")] -> Esta é a correção que fizemos
+        public async Task<IActionResult> EditarPerfil([Bind(Prefix = "FormularioPerfil")] EditarPerfilViewModel form)
+        {
+            var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+
+            if (!ModelState.IsValid)
+            {
+                // Se o formulário falhar, recarrega a página.
+                var meusAnuncios = await _context.Anuncios
+                    .Where(a => a.VendedorId == userId)
+                    .Include(a => a.ImagemAnuncios)
+                    .OrderByDescending(a => a.DataPublicacao)
+                    .ToListAsync();
+
+                var viewModel = new PerfilViewModel
+                {
+                    FormularioPerfil = form, // Devolve o formulário com os erros de validação
+                    MeusAnuncios = meusAnuncios // Recarrega os anúncios
+                };
+
+                // O erro CS1002 estava aqui. A linha 'Get-Help' foi removida.
+                return View("Index", viewModel);
+            }
+
+            // --- Se o ModelState for Válido ---
+            var vendedor = await _context.Vendedors.FindAsync(userId);
+            if (vendedor == null)
+            {
+                return NotFound();
+            }
+
+            vendedor.NomeCompleto = form.NomeCompleto;
+            vendedor.Telefone = form.Telefone;
+            vendedor.Nif = form.NIF;
+            vendedor.Morada = form.Morada;
+            vendedor.Localidade = form.Localidade;
+            vendedor.CodigoPostal = form.CodigoPostal;
+
+            await _context.SaveChangesAsync();
+
+            TempData["SuccessMessage"] = "Perfil atualizado com sucesso!";
+            return RedirectToAction("Index");
         }
     }
 }

@@ -1,22 +1,100 @@
+/* --- Variáveis --- */
+:root {
+    --bs-font-sans-serif: 'Inter', sans-serif;
+    --cor-marca: #004a99;
+    --cor-marca-hover: #003366;
+    --footer-height: 50px; /* Definimos uma altura fixa para o rodapé */
+}
+
 html {
-  font-size: 14px;
+    font-size: 14px;
+    position: relative;
+    min-height: 100%; /* Garante que o html ocupa pelo menos 100% da viewport */
 }
 
 @media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
+    html {
+        font-size: 16px;
+    }
 }
 
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
-}
-
-html {
-  position: relative;
-  min-height: 100%;
-}
-
+/* --- CORREÇÃO PRINCIPAL PARA O RODAPÉ FIXO --- */
 body {
-  margin-bottom: 60px;
+    font-family: var(--bs-font-sans-serif);
+    background-color: #f4f7f6; /* Fundo cinza */
+    margin-bottom: var(--footer-height); /* Damos ao body uma margem que corresponde à altura do rodapé */
+    min-height: 100vh; /* Garante que o body ocupa pelo menos 100% da viewport */
+    display: block; /* Garante que não é flexbox, para este método */
+}
+
+/* O rodapé agora terá uma altura fixa e ficará na parte inferior */
+.footer {
+    position: absolute; /* Coloca o rodapé absolutamente na base do html */
+    bottom: 0; /* Colado ao fundo */
+    width: 100%; /* Largura total */
+    height: var(--footer-height); /* Usa a altura definida */
+    line-height: var(--footer-height); /* Centra o texto verticalmente */
+    background-color: #ffffff;
+    border-top: 1px solid rgba(0, 0, 0, .05); /* Mantém a linha de topo */
+    padding: 0; /* Remove qualquer padding para o controlo total da altura */
+    flex-shrink: 0; /* Apenas para garantir, embora 'absolute' já o faça */
+}
+
+
+/* --- Outros estilos --- */
+.btn-primary {
+    background-color: var(--cor-marca);
+    border-color: var(--cor-marca);
+}
+
+    .btn-primary:hover {
+        background-color: var(--cor-marca-hover);
+        border-color: var(--cor-marca-hover);
+    }
+
+.text-primary {
+    color: var(--cor-marca) !important;
+}
+
+a {
+    color: var(--cor-marca);
+}
+
+    a:hover {
+        color: var(--cor-marca-hover);
+    }
+
+.card {
+    border: none;
+    transition: transform .2s ease-in-out, box-shadow .2s ease-in-out;
+}
+
+    .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 .5rem 1rem rgba(0,0,0,.15) !important;
+    }
+
+.card-img-top {
+    border-bottom: 1px solid #eee;
+}
+
+.navbar-brand {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--cor-marca) !important;
+}
+
+.bg-light {
+    background-color: #f4f7f6 !important;
+}
+
+/* Espaçamento para o conteúdo, pode ser ajustado se o rodapé ainda cortar */
+body > .container {
+    padding-top: 1.5rem;
+    padding-bottom: 1.5rem;
+}
+
+/* Remove a linha extra na parte superior do rodapé se a classe border-top estiver em uso */
+footer.border-top {
+    border-top: none !important;
 }
