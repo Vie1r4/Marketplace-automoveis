@@ -1,0 +1,124 @@
+﻿@model WebApplication1.Models.Anuncio
+@{
+    ViewData["Title"] = Model.Titulo;
+}
+
+<div classs="container">
+
+    <div class="row">
+        @* --- COLUNA DA ESQUERDA (IMAGENS E INFORMAÇÃO) --- *@
+        <div class="col-lg-8">
+
+            @* 1. Carousel de Imagens *@
+            @if (Model.ImagemAnuncios != null && Model.ImagemAnuncios.Any())
+            {
+                <div id="carouselAnuncio" class="carousel slide shadow-sm mb-4" data-bs-ride="carousel">
+                    <div class="carousel-indicators">
+                        @for (int i = 0; i < Model.ImagemAnuncios.Count; i++)
+                        {
+                            <button type="button" data-bs-target="#carouselAnuncio" data-bs-slide-to="@i" class="@(i == 0 ? "active" : "")" aria-current="@(i == 0 ? "true" : "false")"></button>
+                        }
+                    </div>
+                    <div class="carousel-inner">
+                        @foreach (var imagem in Model.ImagemAnuncios.OrderBy(img => img.Ordem))
+                        {
+                            <div class="carousel-item @(imagem.Ordem == 1 ? "active" : "")">
+                                <img src="@imagem.ImagemUrl" class="d-block w-100" alt="@Model.Titulo" style="height: 500px; object-fit: cover; border-radius: 5px;">
+                            </div>
+                        }
+                    </div>
+                    <button class="carousel-control-prev" type="button" data-bs-target="#carouselAnuncio" data-bs-slide="prev">
+                        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                        <span class="visually-hidden">Previous</span>
+                    </button>
+                    <button class="carousel-control-next" type="button" data-bs-target="#carouselAnuncio" data-bs-slide="next">
+                        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                        <span class="visually-hidden">Next</span>
+                    </button>
+                </div>
+            }
+
+        </div>
+
+        @* --- COLUNA DA DIREITA (TÍTULO, PREÇO E VENDEDOR) --- *@
+        <div class="col-lg-4">
+            <div class="card shadow-sm" style="position: -webkit-sticky; position: sticky; top: 20px;">
+                <div class="card-body">
+                    <h2 class="card-title">@Model.Titulo</h2>
+                    @if (Model.Modelo != null && Model.Modelo.Marca != null)
+                    {
+                        <h5 class="card-subtitle mb-2 text-muted">@Model.Modelo.Marca.Nome @Model.Modelo.Nome</h5>
+                    }
+                    <hr>
+                    <h2 class="card-text text-primary">@Model.Preco.ToString("C", new System.Globalization.CultureInfo("pt-PT"))</h2>
+
+                    @if (Model.Vendedor != null)
+                    {
+                        <div class="mt-4 p-3 bg-light rounded">
+                            <strong>Vendido por:</strong>
+                            <h5>@Model.Vendedor.NomeCompleto</h5>
+                            <p class="mb-1">Telefone: @Model.Vendedor.Telefone</p>
+                            <p class="mb-0">Localização: @(Model.Localizacao ?? "N/D")</p>
+                        </div>
+                    }
+
+                    <a href="#" class="btn btn-success btn-lg w-100 mt-3">Contactar Vendedor / Fazer Proposta</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @* --- SECÇÃO INFERIOR (TABS) --- *@
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-header">
+                    <ul class="nav nav-tabs card-header-tabs" id="myTab" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="desc-tab" data-bs-toggle="tab" data-bs-target="#descricao" type="button" role="tab">Descrição</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="specs-tab" data-bs-toggle="tab" data-bs-target="#specs" type="button" role="tab">Especificações</button>
+                        </li>
+                        @* --- A TAB "EXTRAS" FOI REMOVIDA DAQUI --- *@
+                    </ul>
+                </div>
+                <div class="card-body tab-content" id="myTabContent">
+
+                    @* Tab 1: Descrição *@
+                    <div class="tab-pane fade show active" id="descricao" role="tabpanel">
+                        <p style="white-space: pre-wrap;">@Model.Descricao</p>
+                    </div>
+
+                    @* Tab 2: Especificações *@
+                    <div class="tab-pane fade" id="specs" role="tabpanel">
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item d-flex justify-content-between"><strong>Ano:</strong> <span>@Model.Ano</span></li>
+                            <li class="list-group-item d-flex justify-content-between"><strong>Km:</strong> <span>@Model.Quilometragem.ToString("N0")</span></li>
+                            @if (Model.TipoCombustivel != null)
+                            {
+                                <li class="list-group-item d-flex justify-content-between"><strong>Combustível:</strong> <span>@Model.TipoCombustivel.Nome</span></li>
+                            }
+                            @if (Model.TipoCaixa != null)
+                            {
+                                <li class="list-group-item d-flex justify-content-between"><strong>Caixa:</strong> <span>@Model.TipoCaixa.Nome</span></li>
+                            }
+                            @if (Model.Potencia.HasValue)
+                            {
+                                <li class="list-group-item d-flex justify-content-between"><strong>Potência:</strong> <span>@Model.Potencia cv</span></li>
+                            }
+                            @if (Model.Cilindrada.HasValue)
+                            {
+                                <li class="list-group-item d-flex justify-content-between"><strong>Cilindrada:</strong> <span>@Model.Cilindrada cc</span></li>
+                            }
+                            @if (!string.IsNullOrEmpty(Model.Cor))
+                            {
+                                <li class="list-group-item d-flex justify-content-between"><strong>Cor:</strong> <span>@Model.Cor</span></li>
+                            }
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

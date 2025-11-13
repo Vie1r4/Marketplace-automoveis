@@ -1,41 +1,33 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authentication.Cookies;
-using WebApplication1.Models; // <-- O namespace dos teus Models (gerado pelo scaffold)
+using WebApplication1.Models;
+using WebApplication1.Data; // Importar o Seeder
 
 var builder = WebApplication.CreateBuilder(args);
 
-// --- 1. Ligar a Base de Dados ---
-// Vamos ler a connection string que o comando scaffold DEVERIA ter
-// colocado no appsettings.json.
-// Se não estiver lá, temos de a adicionar.
+// --- Configuração da Base de Dados ---
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
-
-// Diz ao C# para usar o DbContext que o scaffold gerou
 builder.Services.AddDbContext<MarketplaceVeiculosContext>(options =>
     options.UseSqlServer(connectionString));
 
-
-// --- 2. Configurar a Autenticação por Cookies ---
+// --- Configuração da Autenticação ---
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
     {
-        options.LoginPath = "/Account/Login";     // Página para onde são enviados se não estiverem logados
-        options.LogoutPath = "/Account/Logout";   // Página de logout
-        options.AccessDeniedPath = "/Home/AccessDenied"; // Página para onde vão se não tiverem permissão
+        options.LoginPath = "/Account/Login";
+        options.LogoutPath = "/Account/Logout";
+        options.AccessDeniedPath = "/Home/AccessDenied";
         options.ExpireTimeSpan = TimeSpan.FromDays(7);
-        options.SlidingExpiration = true; // Renova o cookie a cada visita
+        options.SlidingExpiration = true;
     });
 
-// --- 3. Configurar as Regras de Autorização ---
+// --- Configuração da Autorização (Regras) ---
 builder.Services.AddAuthorization(options =>
 {
-    // Define "Regras" (Policies) que podemos usar nos Controladores
     options.AddPolicy("ApenasVendedores", policy =>
         policy.RequireClaim("TipoUtilizador", "Vendedor"));
-
     options.AddPolicy("ApenasCompradores", policy =>
         policy.RequireClaim("TipoUtilizador", "Comprador"));
-
     options.AddPolicy("ApenasAdmin", policy =>
         policy.RequireClaim("TipoUtilizador", "Admin"));
 });
@@ -44,6 +36,32 @@ builder.Services.AddAuthorization(options =>
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
+
+// --- EXECUTAR O SEEDER ---
+using (var scope = app.Services.CreateScope())
+{
+    var services = scope.ServiceProvider;
+    try
+    {
+        var context = services.GetRequiredService<MarketplaceVeiculosContext>();
+        var env = services.GetRequiredService<IWebHostEnvironment>();
+
+        // --- ALTERAÇÃO AQUI ---
+        // 1. Chama o Seeder de Tipos Comuns
+        await DataSeeder.SeedTiposComunsAsync(context);
+
+        // 2. Chama o Seeder de Marcas/Modelos (que usa o JSON)
+        await DataSeeder.SeedMarcasEModelosAsync(context, env);
+        // --- FIM DA ALTERAÇÃO ---
+    }
+    catch (Exception ex)
+    {
+        var logger = services.GetRequiredService<ILogger<Program>>();
+        logger.LogError(ex, "Ocorreu um erro ao 'semear' (seed) a Base de Dados.");
+    }
+}
+// --- FIM DO SEEDER ---
+
 
 // --- Configurar o HTTP request pipeline ---
 if (!app.Environment.IsDevelopment())
@@ -57,14 +75,8 @@ app.UseStaticFiles();
 
 app.UseRouting();
 
-// --- 4. Ligar a Autenticação ---
-// A ordem é MUITO importante:
-// 1. Routing
-// 2. Authentication (Quem és tu?)
-// 3. Authorization (O que podes fazer?)
-// 4. MapControllers
-app.UseAuthentication(); // <-- Ligar a autenticação
-app.UseAuthorization();  // <-- Ligar a autorização
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.MapControllerRoute(
     name: "default",

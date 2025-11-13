@@ -1,0 +1,251 @@
+﻿@model WebApplication1.ViewModels.AnuncioCreateViewModel
+@{
+    ViewData["Title"] = "Criar Novo Anúncio";
+}
+
+<h2>@ViewData["Title"]</h2>
+<p>Preencha os detalhes do veículo que pretende anunciar.</p>
+<hr />
+
+<div class="row">
+    <div class="col-md-10">
+        @* 1. ATUALIZAR O FORMULÁRIO para aceitar ficheiros (enctype) *@
+        <form asp-action="Create" method="post" enctype="multipart/form-data">
+
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+
+            @* --- SECÇÃO 1: DETALHES PRINCIPAIS --- *@
+            <div class="card shadow-sm mb-4">
+                <div class="card-header">
+                    <h4>Informação Principal</h4>
+                </div>
+                <div class="card-body">
+                    <div class="form-floating mb-3">
+                        <textarea asp-for="Descricao" class="form-control" style="height: 120px;"></textarea>
+                        <label asp-for="Descricao"></label>
+                        <span asp-validation-for="Descricao" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-floating mb-3">
+                        <input asp-for="Preco" class="form-control" type="number" />
+                        <label asp-for="Preco"></label>
+                        <span asp-validation-for="Preco" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-check mb-3">
+                        <input asp-for="AceitaRetoma" class="form-check-input" type="checkbox" />
+                        <label asp-for="AceitaRetoma" class="form-check-label"></label>
+                    </div>
+                </div>
+            </div>
+
+            @* --- SECÇÃO 2: DETALHES DO VEÍCULO --- *@
+            <div class="card shadow-sm mb-4">
+                <div class="card-header">
+                    <h4>Detalhes do Veículo</h4>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="MarcaId" class="form-label"></label>
+                            <select asp-for="MarcaId" asp-items="@Model.Marcas" class="form-select" id="marcaSelect">
+                                <option value="">-- Selecione uma Marca --</option>
+                            </select>
+                            <span asp-validation-for="MarcaId" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="ModeloId" class="form-label"></label>
+                            <select asp-for="ModeloId" asp-items="@Model.Modelos" class="form-select" id="modeloSelect">
+                                <option value="">-- Selecione um Modelo --</option>
+                            </select>
+                            <span asp-validation-for="ModeloId" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Versao" class="form-label"></label>
+                            <input asp-for="Versao" class="form-control" />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Ano" class="form-label"></label>
+                            <input asp-for="Ano" class="form-control" type="number" />
+                            <span asp-validation-for="Ano" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Quilometragem" class="form-label"></label>
+                            <input asp-for="Quilometragem" class="form-control" type="number" />
+                            <span asp-validation-for="Quilometragem" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="TipoCombustivelId" class="form-label"></label>
+                            <select asp-for="TipoCombustivelId" asp-items="@Model.TiposCombustivel" class="form-select">
+                                <option value="">-- Selecione o Combustível --</option>
+                            </select>
+                            <span asp-validation-for="TipoCombustivelId" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="TipoCaixaId" class="form-label"></label>
+                            <select asp-for="TipoCaixaId" asp-items="@Model.TiposCaixa" class="form-select">
+                                <option value="">-- Selecione o Tipo de Caixa --</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Potencia" class="form-label"></label>
+                            <input asp-for="Potencia" class="form-control" type="number" />
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Cilindrada" class="form-label"></label>
+                            <input asp-for="Cilindrada" class="form-control" type="number" />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Cor" class="form-label"></label>
+                            <input asp-for="Cor" class="form-control" />
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="NumeroPortas" class="form-label"></label>
+                            <input asp-for="NumeroPortas" class="form-control" type="number" />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Localizacao" class="form-label"></label>
+                            <input asp-for="Localizacao" class="form-control" />
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="GarantiaMeses" class="form-label"></label>
+                            <input asp-for="GarantiaMeses" class="form-control" type="number" />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="EstadoVeiculo" class="form-label"></label>
+                            <input asp-for="EstadoVeiculo" class="form-control" placeholder="Ex: Novo, Usado, Semi-novo..." />
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            @* --- SECÇÃO 3: UPLOAD DE IMAGENS --- *@
+            <div class="card shadow-sm mb-4">
+                <div class="card-header">
+                    <h4>Imagens</h4>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label asp-for="NovasImagens" class="form-label"></label>
+
+                        @* ID adicionado para o JavaScript de pré-visualização *@
+                        <input asp-for="NovasImagens" class="form-control" type="file" multiple id="novasImagensInput" />
+
+                        <span asp-validation-for="NovasImagens" class="text-danger"></span>
+                        <small class="form-text text-muted">Pode selecionar várias imagens.</small>
+                    </div>
+
+                    @* NOVO: Container para as pré-visualizações *@
+                    <div id="previewContainer"></div>
+                </div>
+            </div>
+
+
+            <hr />
+            <button type="submit" class="btn btn-primary btn-lg">Publicar Anúncio</button>
+            <a asp-controller="Home" asp-action="Index" class="btn btn-secondary">Cancelar</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        $(document).ready(function () {
+
+            // --- Script para Dropdowns em Cascata ---
+            $('#marcaSelect').on('change', function () {
+                var marcaId = $(this).val();
+                var modeloSelect = $('#modeloSelect');
+
+                modeloSelect.empty();
+                modeloSelect.append($('<option/>', { value: '', text: '-- Carregando Modelos... --' }));
+
+                if (marcaId) {
+                    $.ajax({
+                        url: '@Url.Action("GetModelosPorMarca", "Anuncio")',
+                        type: 'GET',
+                        data: { marcaId: marcaId },
+                        success: function (data) {
+                            modeloSelect.empty();
+                            modeloSelect.append($('<option/>', { value: '', text: '-- Selecione um Modelo --' }));
+                            $.each(data, function (index, modelo) {
+                                modeloSelect.append($('<option/>', {
+                                    value: modelo.modeloId,
+                                    text: modelo.nome
+                                }));
+                            });
+                        }
+                    });
+                } else {
+                    modeloSelect.empty();
+                    modeloSelect.append($('<option/>', { value: '', text: '-- Selecione um Modelo --' }));
+                }
+            });
+
+            // --- Script para pré-visualização de imagens ---
+            const inputFicheiros = document.getElementById('novasImagensInput');
+            const previewContainer = document.getElementById('previewContainer');
+
+            if (inputFicheiros) {
+                inputFicheiros.addEventListener('change', function(event) {
+
+                    previewContainer.innerHTML = ''; // Limpa as pré-visualizações antigas
+
+                    if (this.files && this.files.length > 0) {
+
+                        const title = document.createElement('label');
+                        title.className = 'form-label mt-3';
+                        title.innerText = 'Imagens a carregar:';
+                        previewContainer.appendChild(title);
+
+                        const divRow = document.createElement('div');
+                        divRow.className = 'row g-2 mb-3';
+
+                        Array.from(this.files).forEach(file => {
+                            const reader = new FileReader();
+
+                            reader.onload = function(e) {
+                                const divCol = document.createElement('div');
+                                divCol.className = 'col-auto';
+
+                                const img = document.createElement('img');
+                                img.src = e.target.result;
+                                img.style.height = '100px';
+                                img.style.width = '100px';
+                                img.style.objectFit = 'cover';
+                                img.className = 'rounded';
+
+                                divCol.appendChild(img);
+                                divRow.appendChild(divCol);
+                            }
+                            reader.readAsDataURL(file); // Lê o ficheiro
+                        });
+                        previewContainer.appendChild(divRow);
+                    }
+                });
+            }
+        });
+    </script>
+}

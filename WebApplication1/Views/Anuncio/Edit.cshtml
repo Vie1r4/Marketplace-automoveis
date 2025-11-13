@@ -1,0 +1,212 @@
+﻿@model WebApplication1.ViewModels.AnuncioCreateViewModel
+@{
+    ViewData["Title"] = "Editar Anúncio";
+}
+
+<h2>@ViewData["Title"]</h2>
+<p>Atualize os detalhes do seu anúncio.</p>
+<hr />
+
+<div class="row">
+    <div class="col-md-10">
+        @* --- 1. A CORREÇÃO ESTÁ AQUI (enctype="multipart/form-data") --- *@
+        <form asp-action="Edit" method="post" enctype="multipart/form-data">
+
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+
+            <input type="hidden" asp-for="AnuncioId" />
+
+            @* --- SECÇÃO 1: DETALHES PRINCIPAIS --- *@
+            <div class="card shadow-sm mb-4">
+                <div class="card-header">
+                    <h4>Informação Principal</h4>
+                </div>
+                <div class="card-body">
+                    <div class="form-floating mb-3">
+                        <textarea asp-for="Descricao" class="form-control" style="height: 120px;"></textarea>
+                        <label asp-for="Descricao"></label>
+                        <span asp-validation-for="Descricao" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-floating mb-3">
+                        <input asp-for="Preco" class="form-control" type="number" />
+                        <label asp-for="Preco"></label>
+                        <span asp-validation-for="Preco" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-check mb-3">
+                        <input asp-for="AceitaRetoma" class="form-check-input" type="checkbox" />
+                        <label asp-for="AceitaRetoma" class="form-check-label"></label>
+                    </div>
+                </div>
+            </div>
+
+            @* --- SECÇÃO 2: DETALHES DO VEÍCULO --- *@
+            <div class="card shadow-sm mb-4">
+                <div class="card-header">
+                    <h4>Detalhes do Veículo</h4>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="MarcaId" class="form-label"></label>
+                            <select asp-for="MarcaId" asp-items="@Model.Marcas" class="form-select" id="marcaSelect">
+                                <option value="">-- Selecione uma Marca --</option>
+                            </select>
+                            <span asp-validation-for="MarcaId" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="ModeloId" class="form-label"></label>
+                            <select asp-for="ModeloId" asp-items="@Model.Modelos" class="form-select" id="modeloSelect">
+                                <option value="">-- Selecione um Modelo --</option>
+                            </select>
+                            <span asp-validation-for="ModeloId" class="text-danger"></span>
+                        </div>
+                    </div>
+                    @* ... (Podes adicionar os outros campos aqui: Ano, Km, etc.) ... *@
+                </div>
+            </div>
+
+            @* --- SECÇÃO 3: GESTOR DE IMAGENS --- *@
+            <div class="card shadow-sm mb-4">
+                <div class="card-header">
+                    <h4>Gerir Imagens</h4>
+                </div>
+                <div class="card-body">
+
+                    @* 1. Imagens Existentes (para Apagar) *@
+                    @if (Model.ImagensExistentes.Any())
+                    {
+                        <label class="form-label">Imagens Atuais (selecione para apagar):</label>
+                        <div class="row g-2 mb-3">
+                            @foreach (var img in Model.ImagensExistentes)
+                            {
+                                <div class="col-auto">
+                                    <input type="checkbox" class="btn-check" name="ImagensARemover" value="@img.ImagemId" id="img-@img.ImagemId" autocomplete="off">
+                                    <label class="btn btn-outline-danger p-1" for="img-@img.ImagemId">
+                                        <img src="@img.ImagemUrl" style="height: 100px; width: 100px; object-fit: cover;" alt="Imagem" />
+                                        <span class="d-block small"><i class="bi bi-trash"></i> Apagar</span>
+                                    </label>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="text-muted">Este anúncio não tem imagens.</p>
+                    }
+
+                    @* 2. Adicionar Novas Imagens (com pré-visualização) *@
+                    <div class="mb-3">
+                        <label asp-for="NovasImagens" class="form-label"></label>
+                        <input asp-for="NovasImagens" class="form-control" type="file" multiple id="novasImagensInput" />
+                        <span asp-validation-for="NovasImagens" class="text-danger"></span>
+                        <small class="form-text text-muted">Pode selecionar várias imagens novas.</small>
+                    </div>
+
+                    @* Container para as pré-visualizações *@
+                    <div id="previewContainer"></div>
+
+                </div>
+            </div>
+
+            <hr />
+            <button type="submit" class="btn btn-primary btn-lg">Guardar Alterações</button>
+            <a asp-controller="Perfil" asp-action="Index" class="btn btn-secondary">Cancelar</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        $(document).ready(function () {
+
+            // --- Script para Dropdowns em Cascata ---
+
+            function carregarModelos(marcaId, modeloSelecionado) {
+                var modeloSelect = $('#modeloSelect');
+                modeloSelect.empty();
+
+                if (marcaId) {
+                    modeloSelect.append($('<option/>', { value: '', text: '-- Carregando Modelos... --' }));
+                    $.ajax({
+                        url: '@Url.Action("GetModelosPorMarca", "Anuncio")',
+                        type: 'GET',
+                        data: { marcaId: marcaId },
+                        success: function (data) {
+                            modeloSelect.empty();
+                            modeloSelect.append($('<option/>', { value: '', text: '-- Selecione um Modelo --' }));
+                            $.each(data, function (index, modelo) {
+                                var option = $('<option/>', {
+                                    value: modelo.modeloId,
+                                    text: modelo.nome,
+                                    selected: (modelo.modeloId == modeloSelecionado)
+                                });
+                                modeloSelect.append(option);
+                            });
+                        }
+                    });
+                } else {
+                    modeloSelect.empty();
+                    modeloSelect.append($('<option/>', { value: '', text: '-- Selecione um Modelo --' }));
+                }
+            }
+
+            var marcaInicial = $('#marcaSelect').val();
+            var modeloInicial = '@Model.ModeloId';
+            carregarModelos(marcaInicial, modeloInicial);
+
+            $('#marcaSelect').on('change', function () {
+                var marcaId = $(this).val();
+                carregarModelos(marcaId, 0);
+            });
+
+
+            // --- Script para pré-visualização de imagens ---
+            const inputFicheiros = document.getElementById('novasImagensInput');
+            const previewContainer = document.getElementById('previewContainer');
+
+            if (inputFicheiros) {
+                inputFicheiros.addEventListener('change', function(event) {
+
+                    previewContainer.innerHTML = '';
+
+                    if (this.files && this.files.length > 0) {
+
+                        const title = document.createElement('label');
+                        title.className = 'form-label mt-3';
+                        title.innerText = 'Novas imagens a carregar:';
+                        previewContainer.appendChild(title);
+
+                        const divRow = document.createElement('div');
+                        divRow.className = 'row g-2 mb-3';
+
+                        Array.from(this.files).forEach(file => {
+                            const reader = new FileReader();
+
+                            reader.onload = function(e) {
+                                const divCol = document.createElement('div');
+                                divCol.className = 'col-auto';
+
+                                const img = document.createElement('img');
+                                img.src = e.target.result;
+                                img.style.height = '100px';
+                                img.style.width = '100px';
+                                img.style.objectFit = 'cover';
+                                img.className = 'rounded';
+
+                                divCol.appendChild(img);
+                                divRow.appendChild(divCol);
+                            }
+                            reader.readAsDataURL(file);
+                        });
+                        previewContainer.appendChild(divRow);
+                    }
+                });
+            }
+        });
+    </script>
+}
