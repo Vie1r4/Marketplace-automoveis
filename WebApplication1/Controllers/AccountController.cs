@@ -46,10 +46,10 @@ namespace WebApplication1.Controllers
                 return View(model);
             }
 
-            // O Login continua a ser feito pelo Email (é único e mais fácil)
+            // O Login continua a ser feito pelo Email
             var user = await _context.Autenticados.FirstOrDefaultAsync(u => u.Email == model.Email);
 
-            if (user == null || !BCrypt.Verify(model.Password, user.PasswordHash))
+            if (user == null || !BCrypt.Net.BCrypt.Verify(model.Password, user.PasswordHash))
             {
                 ModelState.AddModelError("", "Email ou password inválidos.");
                 return View(model);
@@ -63,10 +63,10 @@ namespace WebApplication1.Controllers
 
             var claims = new List<Claim>
             {
-                // --- AQUI ESTÁ A MUDANÇA (Email -> Username) ---
-                // O 'User.Identity.Name' (usado no _Layout) vai buscar este ClaimTypes.Name
-                new Claim(ClaimTypes.Name, user.Username!), // <-- MUDADO
-                
+                // --- AQUI ESTÁ A CORREÇÃO (Tratamento de Nulo) ---
+                // Se o Username for nulo (contas antigas), usa o Email como fallback.
+                new Claim(ClaimTypes.Name, user.Username ?? user.Email!),
+
                 new Claim(ClaimTypes.NameIdentifier, user.AuthId.ToString()),
                 new Claim("TipoUtilizador", user.TipoUtilizador!)
             };
@@ -126,7 +126,6 @@ namespace WebApplication1.Controllers
                 return View(model);
             }
 
-            // --- ADICIONADO: Verificar Username ---
             if (await _context.Autenticados.AnyAsync(u => u.Username == model.Username))
             {
                 ModelState.AddModelError("Username", "Este nome de utilizador já está a ser utilizado.");
@@ -136,8 +135,8 @@ namespace WebApplication1.Controllers
             var autenticado = new Autenticado
             {
                 Email = model.Email,
-                Username = model.Username, // <-- ADICIONADO
-                PasswordHash = BCrypt.HashPassword(model.Password),
+                Username = model.Username,
+                PasswordHash = BCrypt.Net.BCrypt.HashPassword(model.Password),
                 TipoUtilizador = "Vendedor",
                 EstadoConta = "Ativo",
                 DataRegisto = DateTime.UtcNow
@@ -181,7 +180,6 @@ namespace WebApplication1.Controllers
                 return View(model);
             }
 
-            // --- ADICIONADO: Verificar Username ---
             if (await _context.Autenticados.AnyAsync(u => u.Username == model.Username))
             {
                 ModelState.AddModelError("Username", "Este nome de utilizador já está a ser utilizado.");
@@ -191,8 +189,8 @@ namespace WebApplication1.Controllers
             var autenticado = new Autenticado
             {
                 Email = model.Email,
-                Username = model.Username, // <-- ADICIONADO
-                PasswordHash = BCrypt.HashPassword(model.Password),
+                Username = model.Username,
+                PasswordHash = BCrypt.Net.BCrypt.HashPassword(model.Password),
                 TipoUtilizador = "Comprador",
                 EstadoConta = "Ativo",
                 DataRegisto = DateTime.UtcNow
