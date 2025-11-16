@@ -24,7 +24,7 @@ public partial class Vendedor
 
     [StringLength(20)]
     [Unicode(false)]
-    public string Telefone { get; set; } = null!;
+    public string? Telefone { get; set; }
 
     [StringLength(255)]
     [Unicode(false)]

@@ -19,6 +19,10 @@ namespace WebApplication1.ViewModels
         [EmailAddress]
         public string Email { get; set; } = string.Empty;
 
+        [Required(ErrorMessage = "O telefone é obrigatório")]
+        [Phone]
+        public string Telefone { get; set; } = string.Empty;
+
         [StringLength(9, MinimumLength = 9, ErrorMessage = "O NIF deve ter 9 dígitos")]
         public string? NIF { get; set; }
 

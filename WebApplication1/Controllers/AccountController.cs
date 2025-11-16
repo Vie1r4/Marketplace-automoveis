@@ -202,6 +202,7 @@ namespace WebApplication1.Controllers
             {
                 CompradorId = autenticado.AuthId,
                 NomeCompleto = model.NomeCompleto,
+                Telefone = model.Telefone,
                 Nif = model.NIF
             };
             _context.Compradors.Add(comprador);

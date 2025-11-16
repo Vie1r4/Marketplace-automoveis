@@ -762,7 +762,6 @@ namespace WebApplication1.Migrations
                         .HasDefaultValueSql("((0.00))");
 
                     b.Property<string>("Telefone")
-                        .IsRequired()
                         .HasMaxLength(20)
                         .IsUnicode(false)
                         .HasColumnType("varchar(20)");
