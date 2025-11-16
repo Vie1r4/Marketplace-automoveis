@@ -3,84 +3,185 @@
     ViewData["Title"] = "Página Principal";
 }
 
-@* --- SECÇÃO "HERO" (JUMBOTRON) --- *@
-<div class="container my-5">
-    <div class="row p-4 pb-0 pe-lg-0 pt-lg-5 align-items-center rounded-3 border shadow-lg bg-white">
-        <div class="col-lg-7 p-3 p-lg-5 pt-lg-3">
-            <h1 class="display-4 fw-bold lh-1 text-body-emphasis">Chassos e Vinho Verde</h1>
-            <p class="lead">Os melhores veículos usados, semi-novos e clássicos. Encontre o carro dos seus sonhos ou venda o seu connosco.</p>
-            <div class="d-grid gap-2 d-md-flex justify-content-md-start mb-4 mb-lg-3">
-                <a asp-controller="Anuncio" asp-action="Create" class="btn btn-primary btn-lg px-4 me-md-2 fw-bold">Vender o Meu Carro</a>
-                <a href="#anuncios" class="btn btn-outline-secondary btn-lg px-4">Ver Anúncios</a>
-            </div>
-        </div>
-        <div class="col-lg-4 offset-lg-1 p-0 overflow-hidden shadow-lg">
-            <img class="rounded-lg-3" src="~/images/placeholder.png" alt="Carro" width="720">
-        </div>
-    </div>
-</div>
-
-
+@* --- MENSAGENS DE SUCESSO --- *@
 @if (TempData["SuccessMessage"] != null)
 {
     <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle-fill me-2"></i>
         @TempData["SuccessMessage"]
         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
     </div>
 }
 
-<hr class="my-4" />
-
-<h2 class="display-6 text-center mb-4" id="anuncios">Anúncios Recentes</h2>
-
-@if (Model.Any())
-{
-    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4">
-        @foreach (var anuncio in Model)
-        {
-            <div class="col">
-                @* --- ALTERAÇÃO AQUI: 'h-100' REMOVIDO --- *@
-                <div class="card shadow-sm">
-
-                    @{
-                        var primeiraImagem = anuncio.ImagemAnuncios?.FirstOrDefault()?.ImagemUrl ?? "/images/placeholder.png";
-                    }
-                    <img src="@primeiraImagem" class="card-img-top" alt="@anuncio.Titulo" style="height: 200px; object-fit: cover;">
-
-                    <div class="card-body d-flex flex-column">
-                        <h5 class="card-title">@anuncio.Titulo</h5>
-                        <h4 class="text-primary mb-3">@anuncio.Preco.ToString("C", new System.Globalization.CultureInfo("pt-PT"))</h4>
-
-                        <div class="d-flex justify-content-between text-muted mb-3" style="font-size: 0.9rem;">
-                            <span title="Ano"><i class="bi bi-calendar-event"></i> @anuncio.Ano</span>
-                            <span title="Quilometragem"><i class="bi bi-speedometer2"></i> @anuncio.Quilometragem.ToString("N0") Km</span>
-                            @if (anuncio.TipoCombustivel != null)
-                            {
-                                <span title="Combustível"><i class="bi bi-fuel-pump"></i> @anuncio.TipoCombustivel.Nome</span>
-                            }
-                        </div>
-
-                        <p class="card-text flex-grow-1" style="font-size: 0.9rem;">
-                            <i class="bi bi-geo-alt"></i> @(anuncio.Localizacao ?? "N/D")
-                        </p>
-
-                        <a asp-controller="Anuncio" asp-action="Details" asp-route-id="@anuncio.AnuncioId" class="btn btn-outline-primary mt-auto">
-                            Ver Detalhes
+@* --- HERO SECTION --- *@
+<section class="hero-section mb-5">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6 mb-4 mb-lg-0">
+                <h1 class="display-3 fw-bold mb-4">
+                    Encontre o Veículo dos Seus Sonhos
+                </h1>
+                <p class="lead mb-4" style="font-size: 1.25rem; color: var(--text-secondary);">
+                    Os melhores veículos usados, semi-novos e clássicos. Uma plataforma confiável para comprar e vender com segurança.
+                </p>
+                <div class="d-flex flex-column flex-md-row gap-3">
+                    @if (User.Identity != null && User.Identity.IsAuthenticated && User.HasClaim("TipoUtilizador", "Vendedor"))
+                    {
+                        <a asp-controller="Anuncio" asp-action="Create" class="btn btn-primary btn-lg">
+                            <i class="bi bi-plus-circle me-2"></i> Criar Anúncio
                         </a>
+                    }
+                    else if (User.Identity == null || !User.Identity.IsAuthenticated)
+                    {
+                        <a asp-controller="Account" asp-action="Register" class="btn btn-primary btn-lg">
+                            <i class="bi bi-person-plus me-2"></i> Começar Agora
+                        </a>
+                    }
+                    <a href="#anuncios" class="btn btn-outline-primary btn-lg">
+                        <i class="bi bi-search me-2"></i> Explorar Anúncios
+                    </a>
+                </div>
+                <div class="mt-5 d-flex flex-wrap gap-4">
+                    <div class="d-flex align-items-center">
+                        <i class="bi bi-shield-check text-primary me-2" style="font-size: 1.5rem;"></i>
+                        <div>
+                            <strong>Seguro</strong>
+                            <br>
+                            <small class="text-muted">Transações protegidas</small>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <i class="bi bi-star-fill text-primary me-2" style="font-size: 1.5rem;"></i>
+                        <div>
+                            <strong>Qualidade</strong>
+                            <br>
+                            <small class="text-muted">Veículos verificados</small>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <i class="bi bi-lightning-charge-fill text-primary me-2" style="font-size: 1.5rem;"></i>
+                        <div>
+                            <strong>Rápido</strong>
+                            <br>
+                            <small class="text-muted">Encontre em minutos</small>
+                        </div>
                     </div>
                 </div>
             </div>
-        }
+            <div class="col-lg-6 text-center">
+                <div class="position-relative">
+                    <div class="p-4 rounded-3" style="background: linear-gradient(135deg, rgba(255, 140, 0, 0.1) 0%, rgba(255, 140, 0, 0.05) 100%);">
+                        <i class="bi bi-car-front-fill" style="font-size: 15rem; color: var(--cor-marca); opacity: 0.3;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
-}
-else
-{
-    <div class="text-center">
-        <p>Ainda não existem anúncios publicados.</p>
-        @if (User.Identity.IsAuthenticated && User.HasClaim("TipoUtilizador", "Vendedor"))
+</section>
+
+@* --- SECÇÃO DE ANÚNCIOS --- *@
+<section id="anuncios" class="mb-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="display-5 fw-bold mb-3">
+                <i class="bi bi-grid-3x3-gap text-primary me-2"></i>
+                Anúncios em Destaque
+            </h2>
+            <p class="text-muted lead">Descubra os melhores veículos disponíveis na nossa plataforma</p>
+        </div>
+
+        @if (Model != null && Model.Any())
         {
-            <p>Sê o primeiro a publicar!</p>
-            <a class="btn btn-primary" asp-controller="Anuncio" asp-action="Create">Criar Novo Anúncio</a>
+            <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 row-cols-xl-4 g-4">
+                @foreach (var anuncio in Model)
+                {
+                    <div class="col">
+                        <div class="card h-100">
+                            @{
+                                var primeiraImagem = anuncio.ImagemAnuncios?.FirstOrDefault()?.ImagemUrl ?? "/images/placeholder.png";
+                            }
+                            <div class="position-relative overflow-hidden">
+                                <img src="@primeiraImagem" class="card-img-top" alt="@anuncio.Titulo" style="height: 220px; object-fit: cover;">
+                                <div class="position-absolute top-0 end-0 m-2">
+                                    @if (anuncio.AceitaRetoma)
+                                    {
+                                        <span class="badge bg-primary">
+                                            <i class="bi bi-arrow-repeat"></i> Retoma
+                                        </span>
+                                    }
+                                </div>
+                            </div>
+
+                            <div class="card-body d-flex flex-column">
+                                <div class="mb-2">
+                                    @if (anuncio.Modelo != null && anuncio.Modelo.Marca != null)
+                                    {
+                                        <small class="text-muted text-uppercase" style="font-size: 0.75rem; letter-spacing: 0.5px;">
+                                            @anuncio.Modelo.Marca.Nome
+                                        </small>
+                                    }
+                                </div>
+                                <h5 class="card-title mb-3" style="min-height: 3rem;">@anuncio.Titulo</h5>
+                                
+                                <div class="mb-3">
+                                    <h4 class="text-primary mb-0 fw-bold">
+                                        @anuncio.Preco.ToString("C", new System.Globalization.CultureInfo("pt-PT"))
+                                    </h4>
+                                </div>
+
+                                <div class="d-flex flex-wrap gap-3 mb-3" style="font-size: 0.875rem;">
+                                    <span class="text-muted">
+                                        <i class="bi bi-calendar-event text-primary"></i> @anuncio.Ano
+                                    </span>
+                                    <span class="text-muted">
+                                        <i class="bi bi-speedometer2 text-primary"></i> @anuncio.Quilometragem.ToString("N0") km
+                                    </span>
+                                    @if (anuncio.TipoCombustivel != null)
+                                    {
+                                        <span class="text-muted">
+                                            <i class="bi bi-fuel-pump text-primary"></i> @anuncio.TipoCombustivel.Nome
+                                        </span>
+                                    }
+                                </div>
+
+                                @if (!string.IsNullOrEmpty(anuncio.Localizacao))
+                                {
+                                    <p class="card-text text-muted mb-3" style="font-size: 0.875rem;">
+                                        <i class="bi bi-geo-alt-fill text-primary"></i> @anuncio.Localizacao
+                                    </p>
+                                }
+
+                                <a asp-controller="Anuncio" asp-action="Details" asp-route-id="@anuncio.AnuncioId" 
+                                   class="btn btn-outline-primary mt-auto">
+                                    <i class="bi bi-eye me-2"></i> Ver Detalhes
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="text-center py-5">
+                <div class="mb-4">
+                    <i class="bi bi-inbox" style="font-size: 5rem; color: var(--text-muted);"></i>
+                </div>
+                <h3 class="mb-3">Ainda não existem anúncios publicados</h3>
+                <p class="text-muted mb-4">Seja o primeiro a publicar um anúncio na nossa plataforma!</p>
+                @if (User.Identity != null && User.Identity.IsAuthenticated && User.HasClaim("TipoUtilizador", "Vendedor"))
+                {
+                    <a class="btn btn-primary btn-lg" asp-controller="Anuncio" asp-action="Create">
+                        <i class="bi bi-plus-circle me-2"></i> Criar Primeiro Anúncio
+                    </a>
+                }
+                else if (User.Identity == null || !User.Identity.IsAuthenticated)
+                {
+                    <a class="btn btn-primary btn-lg" asp-controller="Account" asp-action="Register">
+                        <i class="bi bi-person-plus me-2"></i> Registar como Vendedor
+                    </a>
+                }
+            </div>
         }
     </div>
-}
+</section>

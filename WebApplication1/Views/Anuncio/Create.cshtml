@@ -3,9 +3,13 @@
     ViewData["Title"] = "Criar Novo Anúncio";
 }
 
-<h2>@ViewData["Title"]</h2>
-<p>Preencha os detalhes do veículo que pretende anunciar.</p>
-<hr />
+<div class="mb-4">
+    <h1 class="display-5 fw-bold mb-2">
+        <i class="bi bi-plus-circle text-primary me-2"></i>
+        Criar Novo Anúncio
+    </h1>
+    <p class="lead text-muted">Preenche os detalhes do veículo que pretendes anunciar</p>
+</div>
 
 <div class="row">
     <div class="col-md-10">
@@ -16,9 +20,12 @@
             <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
 
             @* --- SECÇÃO 1: DETALHES PRINCIPAIS --- *@
-            <div class="card shadow-sm mb-4">
+            <div class="card shadow-lg mb-4">
                 <div class="card-header">
-                    <h4>Informação Principal</h4>
+                    <h4 class="mb-0">
+                        <i class="bi bi-info-circle text-primary me-2"></i>
+                        Informação Principal
+                    </h4>
                 </div>
                 <div class="card-body">
                     <div class="form-floating mb-3">
@@ -41,9 +48,12 @@
             </div>
 
             @* --- SECÇÃO 2: DETALHES DO VEÍCULO --- *@
-            <div class="card shadow-sm mb-4">
+            <div class="card shadow-lg mb-4">
                 <div class="card-header">
-                    <h4>Detalhes do Veículo</h4>
+                    <h4 class="mb-0">
+                        <i class="bi bi-car-front text-primary me-2"></i>
+                        Detalhes do Veículo
+                    </h4>
                 </div>
                 <div class="card-body">
                     <div class="row">
@@ -140,9 +150,12 @@
             </div>
 
             @* --- SECÇÃO 3: UPLOAD DE IMAGENS --- *@
-            <div class="card shadow-sm mb-4">
+            <div class="card shadow-lg mb-4">
                 <div class="card-header">
-                    <h4>Imagens</h4>
+                    <h4 class="mb-0">
+                        <i class="bi bi-images text-primary me-2"></i>
+                        Imagens
+                    </h4>
                 </div>
                 <div class="card-body">
                     <div class="mb-3">
@@ -161,9 +174,14 @@
             </div>
 
 
-            <hr />
-            <button type="submit" class="btn btn-primary btn-lg">Publicar Anúncio</button>
-            <a asp-controller="Home" asp-action="Index" class="btn btn-secondary">Cancelar</a>
+            <div class="d-flex gap-3 justify-content-end mt-4">
+                <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary btn-lg">
+                    <i class="bi bi-x-circle me-2"></i>Cancelar
+                </a>
+                <button type="submit" class="btn btn-primary btn-lg">
+                    <i class="bi bi-check-circle me-2"></i>Publicar Anúncio
+                </button>
+            </div>
         </form>
     </div>
 </div>

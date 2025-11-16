@@ -2,35 +2,97 @@
     ViewData["Title"] = "Registar";
 }
 
-<div class="text-center">
-    <h2 class="display-4">@ViewData["Title"]</h2>
-    <p class="lead">Como pretende juntar-se à nossa plataforma?</p>
-</div>
-
-<hr />
-
 <div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="text-center mb-5">
+            <h1 class="display-4 fw-bold mb-3">
+                <i class="bi bi-person-plus text-primary me-2"></i>
+                Criar Conta
+            </h1>
+            <p class="lead text-muted">Escolhe o tipo de conta que melhor se adequa a ti</p>
+        </div>
 
-    @* --- Opção Vendedor --- *@
-    <div class="col-md-5 mb-3">
-        <div class="card h-100">
-            <div class="card-body text-center d-flex flex-column">
-                <h3 class="card-title">Sou Vendedor</h3>
-                <p class="card-text flex-grow-1">Quero anunciar, gerir e vender os meus veículos na plataforma.</p>
-                <a asp-controller="Account" asp-action="RegisterSeller" class="btn btn-primary mt-auto">Registar como Vendedor</a>
+        <div class="row g-4 justify-content-center">
+            @* --- Opção Vendedor --- *@
+            <div class="col-md-6 col-lg-5">
+                <div class="card h-100 shadow-lg">
+                    <div class="card-header text-center py-4" style="background: linear-gradient(135deg, var(--cor-marca) 0%, var(--cor-marca-dark) 100%);">
+                        <i class="bi bi-person-badge" style="font-size: 3rem; color: white;"></i>
+                        <h3 class="card-title text-white mt-3 mb-0">Vendedor</h3>
+                    </div>
+                    <div class="card-body text-center d-flex flex-column p-4">
+                        <div class="mb-4">
+                            <p class="card-text">Anuncia, gere e vende os teus veículos na nossa plataforma.</p>
+                            <ul class="list-unstyled text-start">
+                                <li class="mb-2">
+                                    <i class="bi bi-check-circle-fill text-primary me-2"></i>
+                                    Publica anúncios ilimitados
+                                </li>
+                                <li class="mb-2">
+                                    <i class="bi bi-check-circle-fill text-primary me-2"></i>
+                                    Recebe e gere propostas
+                                </li>
+                                <li class="mb-2">
+                                    <i class="bi bi-check-circle-fill text-primary me-2"></i>
+                                    Estatísticas dos teus anúncios
+                                </li>
+                                <li>
+                                    <i class="bi bi-check-circle-fill text-primary me-2"></i>
+                                    Comunica com compradores
+                                </li>
+                            </ul>
+                        </div>
+                        <a asp-controller="Account" asp-action="RegisterSeller" class="btn btn-primary btn-lg mt-auto">
+                            <i class="bi bi-arrow-right me-2"></i>Registar como Vendedor
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            @* --- Opção Comprador --- *@
+            <div class="col-md-6 col-lg-5">
+                <div class="card h-100 shadow-lg">
+                    <div class="card-header text-center py-4" style="background: linear-gradient(135deg, var(--gray-800) 0%, var(--gray-900) 100%);">
+                        <i class="bi bi-person" style="font-size: 3rem; color: var(--cor-marca);"></i>
+                        <h3 class="card-title text-white mt-3 mb-0">Comprador</h3>
+                    </div>
+                    <div class="card-body text-center d-flex flex-column p-4">
+                        <div class="mb-4">
+                            <p class="card-text">Explora anúncios, faz propostas e encontra o veículo perfeito.</p>
+                            <ul class="list-unstyled text-start">
+                                <li class="mb-2">
+                                    <i class="bi bi-check-circle-fill text-primary me-2"></i>
+                                    Acesso a todos os anúncios
+                                </li>
+                                <li class="mb-2">
+                                    <i class="bi bi-check-circle-fill text-primary me-2"></i>
+                                    Faz propostas aos vendedores
+                                </li>
+                                <li class="mb-2">
+                                    <i class="bi bi-check-circle-fill text-primary me-2"></i>
+                                    Guarda favoritos
+                                </li>
+                                <li>
+                                    <i class="bi bi-check-circle-fill text-primary me-2"></i>
+                                    Comunica diretamente com vendedores
+                                </li>
+                            </ul>
+                        </div>
+                        <a asp-controller="Account" asp-action="RegisterBuyer" class="btn btn-outline-primary btn-lg mt-auto">
+                            <i class="bi bi-arrow-right me-2"></i>Registar como Comprador
+                        </a>
+                    </div>
+                </div>
             </div>
         </div>
-    </div>
 
-    @* --- Opção Comprador --- *@
-    <div class="col-md-5 mb-3">
-        <div class="card h-100">
-            <div class="card-body text-center d-flex flex-column">
-                <h3 class="card-title">Sou Comprador</h3>
-                <p class="card-text flex-grow-1">Quero ver anúncios, fazer propostas e adicionar veículos aos meus favoritos.</p>
-                <a asp-controller="Account" asp-action="RegisterBuyer" class="btn btn-outline-secondary mt-auto">Registar como Comprador</a>
-            </div>
+        <div class="text-center mt-5">
+            <p class="text-muted">
+                Já tens conta? 
+                <a asp-controller="Account" asp-action="Login" class="text-primary fw-semibold">
+                    <i class="bi bi-box-arrow-in-right me-1"></i>Iniciar Sessão
+                </a>
+            </p>
         </div>
     </div>
-
 </div>

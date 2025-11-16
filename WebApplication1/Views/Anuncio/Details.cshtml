@@ -12,7 +12,7 @@
             @* 1. Carousel de Imagens *@
             @if (Model.ImagemAnuncios != null && Model.ImagemAnuncios.Any())
             {
-                <div id="carouselAnuncio" class="carousel slide shadow-sm mb-4 bg-white rounded" data-bs-ride="carousel">
+                <div id="carouselAnuncio" class="carousel slide shadow-lg mb-4 rounded" data-bs-ride="carousel">
                     <div class="carousel-indicators">
                         @for (int i = 0; i < Model.ImagemAnuncios.Count; i++)
                         {
@@ -42,23 +42,55 @@
 
         @* --- COLUNA DA DIREITA (TÍTULO, PREÇO E VENDEDOR) --- *@
         <div class="col-lg-4">
-            <div class="card shadow-sm" style="position: -webkit-sticky; position: sticky; top: 80px;">
+            <div class="card shadow-lg sticky-card">
                 <div class="card-body">
-                    <h2 class="card-title">@Model.Titulo</h2>
+                    <div class="mb-3">
+                        @if (Model.Modelo != null && Model.Modelo.Marca != null)
+                        {
+                            <small class="text-muted text-uppercase" style="font-size: 0.75rem; letter-spacing: 0.5px;">
+                                @Model.Modelo.Marca.Nome
+                            </small>
+                        }
+                    </div>
+                    <h2 class="card-title mb-3">@Model.Titulo</h2>
                     @if (Model.Modelo != null && Model.Modelo.Marca != null)
                     {
-                        <h5 class="card-subtitle mb-2 text-muted">@Model.Modelo.Marca.Nome @Model.Modelo.Nome</h5>
+                        <h5 class="card-subtitle mb-4 text-muted">
+                            <i class="bi bi-tag text-primary me-2"></i>@Model.Modelo.Marca.Nome @Model.Modelo.Nome
+                        </h5>
                     }
-                    <hr>
-                    <h2 class="card-text text-primary">@Model.Preco.ToString("C", new System.Globalization.CultureInfo("pt-PT"))</h2>
+                    <hr class="my-4">
+                    <div class="mb-4">
+                        <h2 class="price-display mb-0">@Model.Preco.ToString("C", new System.Globalization.CultureInfo("pt-PT"))</h2>
+                        @if (Model.AceitaRetoma)
+                        {
+                            <span class="badge bg-primary mt-2">
+                                <i class="bi bi-arrow-repeat"></i> Aceita Retoma
+                            </span>
+                        }
+                    </div>
 
                     @if (Model.Vendedor != null)
                     {
-                        <div class="mt-4 p-3 bg-light rounded">
-                            <strong>Vendido por:</strong>
-                            <h5>@Model.Vendedor.NomeCompleto</h5>
-                            <p class="mb-1">Telefone: @Model.Vendedor.Telefone</p>
-                            <p class="mb-0">Localização: @(Model.Localizacao ?? "N/D")</p>
+                        <div class="mt-4 p-4 rounded" style="background: rgba(255, 140, 0, 0.1); border-left: 4px solid var(--cor-marca);">
+                            <div class="d-flex align-items-center mb-3">
+                                <i class="bi bi-person-circle text-primary me-2" style="font-size: 1.5rem;"></i>
+                                <div>
+                                    <strong class="d-block">Vendido por</strong>
+                                    <h5 class="mb-0">@Model.Vendedor.NomeCompleto</h5>
+                                </div>
+                            </div>
+                            <div class="mb-2">
+                                <i class="bi bi-telephone text-primary me-2"></i>
+                                <span>@Model.Vendedor.Telefone</span>
+                            </div>
+                            @if (!string.IsNullOrEmpty(Model.Localizacao))
+                            {
+                                <div>
+                                    <i class="bi bi-geo-alt-fill text-primary me-2"></i>
+                                    <span>@Model.Localizacao</span>
+                                </div>
+                            }
                         </div>
                     }
 
@@ -152,7 +184,7 @@
     @* --- SECÇÃO INFERIOR (TABS) --- *@
     <div class="row mt-4">
         <div class="col-12">
-            <div class="card shadow-sm">
+            <div class="card shadow-lg">
                 <div class="card-header">
                     <ul class="nav nav-tabs card-header-tabs" id="myTab" role="tablist">
                         <li class="nav-item" role="presentation">
@@ -181,54 +213,60 @@
 
                     @* Tab 2: Especificações (LAYOUT CORRIGIDO) *@
                     <div class="tab-pane fade" id="specs" role="tabpanel">
-                        <div class="row">
+                        <div class="row g-3">
                             <div class="col-md-6">
-                                <dl class="row">
-                                    <dt class="col-5">Ano:</dt>
-                                    <dd class="col-7">@Model.Ano</dd>
-
-                                    <dt class="col-5">Quilometragem:</dt>
-                                    <dd class="col-7">@Model.Quilometragem.ToString("N0") Km</dd>
-
-                                    @if (Model.TipoCombustivel != null)
-                                    {
-                                        <dt class="col-5">Combustível:</dt>
-                                        <dd class="col-7">@Model.TipoCombustivel.Nome</dd>
-                                    }
-
-                                    @if (Model.TipoCaixa != null)
-                                    {
-                                        <dt class="col-5">Caixa:</dt>
-                                        <dd class="col-7">@Model.TipoCaixa.Nome</dd>
-                                    }
-                                </dl>
+                                <div class="spec-item">
+                                    <dt><i class="bi bi-calendar-event me-2"></i>Ano</dt>
+                                    <dd>@Model.Ano</dd>
+                                </div>
+                                <div class="spec-item">
+                                    <dt><i class="bi bi-speedometer2 me-2"></i>Quilometragem</dt>
+                                    <dd>@Model.Quilometragem.ToString("N0") Km</dd>
+                                </div>
+                                @if (Model.TipoCombustivel != null)
+                                {
+                                    <div class="spec-item">
+                                        <dt><i class="bi bi-fuel-pump me-2"></i>Combustível</dt>
+                                        <dd>@Model.TipoCombustivel.Nome</dd>
+                                    </div>
+                                }
+                                @if (Model.TipoCaixa != null)
+                                {
+                                    <div class="spec-item">
+                                        <dt><i class="bi bi-gear me-2"></i>Caixa</dt>
+                                        <dd>@Model.TipoCaixa.Nome</dd>
+                                    </div>
+                                }
                             </div>
                             <div class="col-md-6">
-                                <dl class="row">
-                                    @if (Model.Potencia.HasValue)
-                                    {
-                                        <dt class="col-5">Potência:</dt>
-                                        <dd class="col-7">@Model.Potencia cv</dd>
-                                    }
-
-                                    @if (Model.Cilindrada.HasValue)
-                                    {
-                                        <dt class="col-5">Cilindrada:</dt>
-                                        <dd class="col-7">@Model.Cilindrada cc</dd>
-                                    }
-
-                                    @if (!string.IsNullOrEmpty(Model.Cor))
-                                    {
-                                        <dt class="col-5">Cor:</dt>
-                                        <dd class="col-7">@Model.Cor</dd>
-                                    }
-
-                                    @if (Model.NumeroPortas.HasValue)
-                                    {
-                                        <dt class="col-5">Nº de Portas:</dt>
-                                        <dd class="col-7">@Model.NumeroPortas</dd>
-                                    }
-                                </dl>
+                                @if (Model.Potencia.HasValue)
+                                {
+                                    <div class="spec-item">
+                                        <dt><i class="bi bi-lightning-charge me-2"></i>Potência</dt>
+                                        <dd>@Model.Potencia cv</dd>
+                                    </div>
+                                }
+                                @if (Model.Cilindrada.HasValue)
+                                {
+                                    <div class="spec-item">
+                                        <dt><i class="bi bi-cpu me-2"></i>Cilindrada</dt>
+                                        <dd>@Model.Cilindrada cc</dd>
+                                    </div>
+                                }
+                                @if (!string.IsNullOrEmpty(Model.Cor))
+                                {
+                                    <div class="spec-item">
+                                        <dt><i class="bi bi-palette me-2"></i>Cor</dt>
+                                        <dd>@Model.Cor</dd>
+                                    </div>
+                                }
+                                @if (Model.NumeroPortas.HasValue)
+                                {
+                                    <div class="spec-item">
+                                        <dt><i class="bi bi-door-open me-2"></i>Nº de Portas</dt>
+                                        <dd>@Model.NumeroPortas</dd>
+                                    </div>
+                                }
                             </div>
                         </div>
                     </div>
