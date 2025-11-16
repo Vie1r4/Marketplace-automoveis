@@ -47,6 +47,20 @@ namespace WebApplication1.Controllers
                 .OrderByDescending(p => p.DataProposta)
                 .ToListAsync();
 
+            // Calcular propostas pendentes
+            var propostasPendentes = propostasRecebidas.Count(p => p.EstadoProposta == "Pendente");
+
+            // Carregar conversas do vendedor para mostrar mensagens não lidas
+            var conversas = await _context.Conversas
+                .Where(c => c.VendedorId == userId)
+                .Include(c => c.Mensagems)
+                .Include(c => c.Comprador)
+                .ToListAsync();
+
+            var mensagensNaoLidas = conversas
+                .SelectMany(c => c.Mensagems)
+                .Count(m => m.DestinatarioId == userId && m.Lida == false);
+
             var viewModel = new PerfilViewModel
             {
                 FormularioPerfil = new EditarPerfilViewModel
@@ -61,6 +75,9 @@ namespace WebApplication1.Controllers
                 MeusAnuncios = meusAnuncios,
                 PropostasRecebidas = propostasRecebidas
             };
+
+            ViewBag.PropostasPendentes = propostasPendentes;
+            ViewBag.MensagensNaoLidas = mensagensNaoLidas;
 
             return View(viewModel);
         }
