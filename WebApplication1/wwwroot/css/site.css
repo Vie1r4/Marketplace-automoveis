@@ -1,9 +1,11 @@
-/* --- Variáveis --- */
+/* --- VariÃ¡veis --- */
 :root {
     --bs-font-sans-serif: 'Inter', sans-serif;
-    --cor-marca: #004a99;
-    --cor-marca-hover: #003366;
-    --footer-height: 50px; /* Definimos uma altura fixa para o rodapé */
+    --cor-marca: #FF6600; /* Laranja */
+    --cor-marca-hover: #E55A00; /* Laranja mais escuro */
+    --cor-preto: #000000; /* Preto */
+    --cor-preto-hover: #333333; /* Preto mais claro para hover */
+    --footer-height: 50px; /* Definimos uma altura fixa para o rodapÃ© */
 }
 
 html {
@@ -18,26 +20,28 @@ html {
     }
 }
 
-/* --- CORREÇÃO PRINCIPAL PARA O RODAPÉ FIXO --- */
+/* --- CORREÃ‡ÃƒO PRINCIPAL PARA O RODAPÃ‰ FIXO --- */
 body {
     font-family: var(--bs-font-sans-serif);
-    background-color: #f4f7f6; /* Fundo cinza */
-    margin-bottom: var(--footer-height); /* Damos ao body uma margem que corresponde à altura do rodapé */
+    background-color: #1a1a1a; /* Fundo preto escuro */
+    color: #ffffff; /* Texto branco por padrÃ£o */
+    margin-bottom: var(--footer-height); /* Damos ao body uma margem que corresponde Ã  altura do rodapÃ© */
     min-height: 100vh; /* Garante que o body ocupa pelo menos 100% da viewport */
-    display: block; /* Garante que não é flexbox, para este método */
+    display: block; /* Garante que nÃ£o Ã© flexbox, para este mÃ©todo */
 }
 
-/* O rodapé agora terá uma altura fixa e ficará na parte inferior */
+/* O rodapÃ© agora terÃ¡ uma altura fixa e ficarÃ¡ na parte inferior */
 .footer {
-    position: absolute; /* Coloca o rodapé absolutamente na base do html */
+    position: absolute; /* Coloca o rodapÃ© absolutamente na base do html */
     bottom: 0; /* Colado ao fundo */
     width: 100%; /* Largura total */
     height: var(--footer-height); /* Usa a altura definida */
     line-height: var(--footer-height); /* Centra o texto verticalmente */
-    background-color: #ffffff;
-    border-top: 1px solid rgba(0, 0, 0, .05); /* Mantém a linha de topo */
+    background-color: var(--cor-preto);
+    color: #ffffff;
+    border-top: 1px solid var(--cor-marca); /* Linha laranja no topo */
     padding: 0; /* Remove qualquer padding para o controlo total da altura */
-    flex-shrink: 0; /* Apenas para garantir, embora 'absolute' já o faça */
+    flex-shrink: 0; /* Apenas para garantir, embora 'absolute' jÃ¡ o faÃ§a */
 }
 
 
@@ -45,11 +49,13 @@ body {
 .btn-primary {
     background-color: var(--cor-marca);
     border-color: var(--cor-marca);
+    color: #ffffff;
 }
 
     .btn-primary:hover {
         background-color: var(--cor-marca-hover);
         border-color: var(--cor-marca-hover);
+        color: #ffffff;
     }
 
 .text-primary {
@@ -64,37 +70,252 @@ a {
         color: var(--cor-marca-hover);
     }
 
+/* Cards jÃ¡ definidos acima, mas mantendo a transiÃ§Ã£o */
 .card {
-    border: none;
+    background-color: #2a2a2a;
+    color: #ffffff;
+    border: 1px solid #444444;
     transition: transform .2s ease-in-out, box-shadow .2s ease-in-out;
 }
 
     .card:hover {
         transform: translateY(-5px);
-        box-shadow: 0 .5rem 1rem rgba(0,0,0,.15) !important;
+        box-shadow: 0 .5rem 1rem rgba(255,102,0,.3) !important; /* Sombra laranja */
     }
 
 .card-img-top {
-    border-bottom: 1px solid #eee;
+    border-bottom: 1px solid #444444;
 }
 
 .navbar-brand {
     font-size: 1.5rem;
     font-weight: 700;
-    color: var(--cor-marca) !important;
+    color: var(--cor-marca) !important; /* Laranja */
+}
+
+.navbar-brand:hover {
+    color: var(--cor-marca-hover) !important;
 }
 
 .bg-light {
-    background-color: #f4f7f6 !important;
+    background-color: #2a2a2a !important; /* Fundo preto claro para cards */
+    color: #ffffff !important;
 }
 
-/* Espaçamento para o conteúdo, pode ser ajustado se o rodapé ainda cortar */
+/* Navbar com fundo preto */
+.navbar {
+    background-color: var(--cor-preto) !important;
+    border-bottom: 2px solid var(--cor-marca) !important; /* Linha laranja */
+}
+
+.navbar .nav-link {
+    color: #ffffff !important;
+}
+
+.navbar .nav-link:hover {
+    color: var(--cor-marca) !important; /* Laranja no hover */
+}
+
+.card-header {
+    background-color: var(--cor-preto) !important;
+    border-bottom: 1px solid var(--cor-marca) !important;
+    color: #ffffff !important;
+}
+
+/* BotÃµes secundÃ¡rios */
+.btn-outline-primary {
+    color: var(--cor-marca);
+    border-color: var(--cor-marca);
+}
+
+.btn-outline-primary:hover {
+    background-color: var(--cor-marca);
+    border-color: var(--cor-marca);
+    color: #ffffff;
+}
+
+.btn-outline-danger {
+    color: #ff4444;
+    border-color: #ff4444;
+}
+
+.btn-outline-danger:hover {
+    background-color: #ff4444;
+    border-color: #ff4444;
+    color: #ffffff;
+}
+
+.btn-outline-info {
+    color: #17a2b8;
+    border-color: #17a2b8;
+}
+
+.btn-outline-info:hover {
+    background-color: #17a2b8;
+    border-color: #17a2b8;
+    color: #ffffff;
+}
+
+.btn-success {
+    background-color: #28a745;
+    border-color: #28a745;
+    color: #ffffff;
+}
+
+.btn-success:hover {
+    background-color: #218838;
+    border-color: #1e7e34;
+    color: #ffffff;
+}
+
+/* Tabelas */
+.table {
+    color: #ffffff;
+}
+
+.table-hover tbody tr:hover {
+    background-color: #333333;
+    color: #ffffff;
+}
+
+.table thead th {
+    border-bottom: 2px solid var(--cor-marca);
+    color: #ffffff;
+}
+
+/* Inputs e formulÃ¡rios */
+.form-control {
+    background-color: #2a2a2a;
+    border-color: #444444;
+    color: #ffffff;
+}
+
+.form-control:focus {
+    background-color: #2a2a2a;
+    border-color: var(--cor-marca);
+    color: #ffffff;
+    box-shadow: 0 0 0 0.2rem rgba(255, 102, 0, 0.25);
+}
+
+.form-floating > label {
+    color: #999999;
+}
+
+.form-floating > .form-control:focus ~ label,
+.form-floating > .form-control:not(:placeholder-shown) ~ label {
+    color: var(--cor-marca);
+}
+
+/* Badges */
+.badge {
+    color: #ffffff;
+}
+
+.bg-warning {
+    background-color: var(--cor-marca) !important;
+    color: #000000 !important;
+}
+
+.bg-success {
+    background-color: #28a745 !important;
+}
+
+.bg-danger {
+    background-color: #dc3545 !important;
+}
+
+.bg-primary {
+    background-color: var(--cor-marca) !important;
+}
+
+.bg-info {
+    background-color: var(--cor-marca) !important;
+    color: #ffffff !important;
+}
+
+/* Texto */
+.text-muted {
+    color: #999999 !important;
+}
+
+.text-primary {
+    color: var(--cor-marca) !important;
+}
+
+.text-white {
+    color: #ffffff !important;
+}
+
+/* Links */
+a {
+    color: var(--cor-marca);
+}
+
+a:hover {
+    color: var(--cor-marca-hover);
+}
+
+/* Alertas */
+.alert {
+    border: 1px solid;
+}
+
+.alert-success {
+    background-color: #155724;
+    border-color: #28a745;
+    color: #ffffff;
+}
+
+.alert-danger {
+    background-color: #721c24;
+    border-color: #dc3545;
+    color: #ffffff;
+}
+
+.alert-info {
+    background-color: #0c5460;
+    border-color: #17a2b8;
+    color: #ffffff;
+}
+
+.alert-warning {
+    background-color: #856404;
+    border-color: #ffc107;
+    color: #ffffff;
+}
+
+/* EspaÃ§amento para o conteÃºdo, pode ser ajustado se o rodapÃ© ainda cortar */
 body > .container {
     padding-top: 1.5rem;
     padding-bottom: 1.5rem;
 }
 
-/* Remove a linha extra na parte superior do rodapé se a classe border-top estiver em uso */
+/* Remove a linha extra na parte superior do rodapÃ© se a classe border-top estiver em uso */
 footer.border-top {
     border-top: none !important;
+}
+
+/* List group items */
+.list-group-item {
+    background-color: #2a2a2a;
+    border-color: #444444;
+    color: #ffffff;
+}
+
+.list-group-item:hover {
+    background-color: #333333;
+    color: #ffffff;
+}
+
+.list-group-item-action:focus,
+.list-group-item-action:hover {
+    background-color: #333333;
+    color: #ffffff;
+}
+
+/* Carousel */
+.carousel-control-prev-icon,
+.carousel-control-next-icon {
+    background-color: var(--cor-marca);
+    border-radius: 50%;
 }
