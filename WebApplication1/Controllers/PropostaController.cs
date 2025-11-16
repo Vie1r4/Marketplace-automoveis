@@ -41,9 +41,11 @@ namespace WebApplication1.Controllers
 
             var compradorId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
-            // Verificar se o comprador já fez uma proposta para este anúncio
+            // Verificar se o comprador já tem uma proposta PENDENTE para este anúncio
             var propostaExistente = await _context.Proposta
-                .FirstOrDefaultAsync(p => p.CompradorId == compradorId && p.AnuncioId == anuncioId);
+                .FirstOrDefaultAsync(p => p.CompradorId == compradorId && 
+                                         p.AnuncioId == anuncioId && 
+                                         p.EstadoProposta == "Pendente");
 
             if (propostaExistente != null)
             {

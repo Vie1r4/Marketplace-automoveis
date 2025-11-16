@@ -4,46 +4,83 @@
     var userIdClaim = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier);
     var userId = userIdClaim != null ? int.Parse(userIdClaim.Value) : 0;
     var isComprador = User.HasClaim("TipoUtilizador", "Comprador");
+    
+    // Para vendedores, agrupar conversas por comprador para identificar múltiplas conversas
+    var conversasAgrupadas = isComprador 
+        ? Model.Select(c => new { Conversa = c, Grupo = c.VendedorId.ToString() })
+        : Model.GroupBy(c => c.CompradorId).SelectMany(g => g.Select(c => new { Conversa = c, Grupo = g.Key.ToString() }));
 }
 
 <div class="container mt-4">
     <div class="row">
         <div class="col-12">
-            <h2 class="mb-4"><i class="bi bi-chat-dots"></i> Minhas Conversas</h2>
+            <h2 class="mb-4">
+                <i class="bi bi-chat-dots text-primary me-2"></i>
+                Minhas Conversas
+            </h2>
 
             @if (Model.Any())
             {
                 <div class="list-group">
-                    @foreach (var conversa in Model)
+                    @foreach (var item in conversasAgrupadas)
                     {
+                        var conversa = item.Conversa;
                         string nomeOutroUtilizador = isComprador ? conversa.Vendedor.NomeCompleto : conversa.Comprador.NomeCompleto;
                         var ultimaMensagem = conversa.Mensagems.OrderByDescending(m => m.DataEnvio).FirstOrDefault();
                         var mensagensNaoLidas = conversa.Mensagems.Count(m => m.DestinatarioId == userId && m.Lida == false);
+                        
+                        // Contar quantas conversas existem com esta pessoa (para vendedores)
+                        var totalConversasComPessoa = !isComprador 
+                            ? Model.Count(c => c.CompradorId == conversa.CompradorId) 
+                            : 1;
 
                         <a asp-action="Iniciar" asp-route-anuncioId="@conversa.AnuncioId" class="list-group-item list-group-item-action">
                             <div class="d-flex w-100 justify-content-between">
                                 <div class="flex-grow-1">
-                                    <h5 class="mb-1">
-                                        @conversa.Anuncio.Titulo
+                                    <div class="d-flex align-items-center mb-2">
+                                        <h5 class="mb-0 me-2">
+                                            @conversa.Anuncio.Titulo
+                                        </h5>
                                         @if (mensagensNaoLidas > 0)
                                         {
                                             <span class="badge bg-danger">@mensagensNaoLidas</span>
                                         }
-                                    </h5>
+                                        @if (!isComprador && totalConversasComPessoa > 1)
+                                        {
+                                            <span class="badge bg-primary ms-2">
+                                                <i class="bi bi-collection"></i> @totalConversasComPessoa anúncios
+                                            </span>
+                                        }
+                                    </div>
                                     <p class="mb-1">
-                                        <strong>@(isComprador ? "Vendedor" : "Comprador"):</strong> @nomeOutroUtilizador
+                                        <strong>@(isComprador ? "Vendedor" : "Comprador"):</strong> 
+                                        <span class="text-primary">@nomeOutroUtilizador</span>
                                     </p>
+                                    @if (conversa.Anuncio.Modelo != null && conversa.Anuncio.Modelo.Marca != null)
+                                    {
+                                        <small class="text-muted d-block mb-1">
+                                            <i class="bi bi-tag"></i> @conversa.Anuncio.Modelo.Marca.Nome @conversa.Anuncio.Modelo.Nome
+                                        </small>
+                                    }
                                     @if (ultimaMensagem != null)
                                     {
                                         <small class="text-muted">
                                             @(ultimaMensagem.RemetenteId == userId ? "Tu: " : "")@(ultimaMensagem.Conteudo.Length > 50 ? ultimaMensagem.Conteudo.Substring(0, 50) + "..." : ultimaMensagem.Conteudo)
                                         </small>
                                     }
+                                    else
+                                    {
+                                        <small class="text-muted">Nenhuma mensagem ainda</small>
+                                    }
                                 </div>
-                                <div class="text-end">
+                                <div class="text-end ms-3">
                                     @if (ultimaMensagem != null)
                                     {
-                                        <small class="text-muted">@ultimaMensagem.DataEnvio?.ToString("dd/MM/yyyy HH:mm")</small>
+                                        <small class="text-muted d-block">@ultimaMensagem.DataEnvio?.ToString("dd/MM/yyyy HH:mm")</small>
+                                    }
+                                    else if (conversa.DataInicio.HasValue)
+                                    {
+                                        <small class="text-muted d-block">@conversa.DataInicio.Value.ToString("dd/MM/yyyy")</small>
                                     }
                                 </div>
                             </div>
