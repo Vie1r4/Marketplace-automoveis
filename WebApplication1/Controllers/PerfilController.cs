@@ -36,6 +36,17 @@ namespace WebApplication1.Controllers
                 .OrderByDescending(a => a.DataPublicacao)
                 .ToListAsync();
 
+            // Carregar propostas recebidas para os anúncios do vendedor
+            var anunciosIds = meusAnuncios.Select(a => a.AnuncioId).ToList();
+            var propostasRecebidas = await _context.Proposta
+                .Where(p => anunciosIds.Contains(p.AnuncioId))
+                .Include(p => p.Anuncio)
+                    .ThenInclude(a => a.Modelo)
+                        .ThenInclude(m => m.Marca)
+                .Include(p => p.Comprador)
+                .OrderByDescending(p => p.DataProposta)
+                .ToListAsync();
+
             var viewModel = new PerfilViewModel
             {
                 FormularioPerfil = new EditarPerfilViewModel
@@ -47,7 +58,8 @@ namespace WebApplication1.Controllers
                     Localidade = vendedor.Localidade,
                     CodigoPostal = vendedor.CodigoPostal
                 },
-                MeusAnuncios = meusAnuncios
+                MeusAnuncios = meusAnuncios,
+                PropostasRecebidas = propostasRecebidas
             };
 
             return View(viewModel);

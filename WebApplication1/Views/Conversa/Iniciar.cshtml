@@ -1,0 +1,142 @@
+@model WebApplication1.ViewModels.ConversaViewModel
+@{
+    ViewData["Title"] = "Conversa";
+    var userId = int.Parse(User.FindFirstValue(System.Security.Claims.ClaimTypes.NameIdentifier)!);
+    var isComprador = User.HasClaim("TipoUtilizador", "Comprador");
+    var outroUtilizador = isComprador ? Model.Conversa.Vendedor : Model.Conversa.Comprador;
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <div>
+                        <h5 class="mb-0">
+                            <i class="bi bi-chat-dots"></i> Conversa sobre: @Model.Conversa.Anuncio.Titulo
+                        </h5>
+                        <small>Com: @outroUtilizador.NomeCompleto</small>
+                    </div>
+                    <a asp-controller="Anuncio" asp-action="Details" asp-route-id="@Model.Conversa.AnuncioId" class="btn btn-light btn-sm">
+                        <i class="bi bi-arrow-left"></i> Voltar ao Anúncio
+                    </a>
+                </div>
+                <div class="card-body" style="height: 500px; overflow-y: auto;" id="chatMessages">
+                    @if (Model.Mensagens.Any())
+                    {
+                        @foreach (var mensagem in Model.Mensagens)
+                        {
+                            var isMinhaMensagem = mensagem.RemetenteId == userId;
+                            <div class="d-flex mb-3 @(isMinhaMensagem ? "justify-content-end" : "justify-content-start")">
+                                <div class="card @(isMinhaMensagem ? "bg-primary text-white" : "bg-light")" style="max-width: 70%;">
+                                    <div class="card-body p-2">
+                                        <p class="mb-1">@mensagem.Conteudo</p>
+                                        <small class="@(isMinhaMensagem ? "text-white-50" : "text-muted")">
+                                            @mensagem.DataEnvio?.ToString("dd/MM/yyyy HH:mm")
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="text-center text-muted py-5">
+                            <i class="bi bi-chat" style="font-size: 3rem;"></i>
+                            <p class="mt-3">Ainda não há mensagens nesta conversa.</p>
+                            <p>Envia a primeira mensagem!</p>
+                        </div>
+                    }
+                </div>
+                <div class="card-footer">
+                    <form id="formMensagem" onsubmit="enviarMensagem(event)">
+                        <div class="input-group">
+                            <input type="text" class="form-control" id="inputMensagem" placeholder="Escreve uma mensagem..." required>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-send"></i> Enviar
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        var conversaId = @Model.Conversa.ConversaId;
+        var userId = @userId;
+
+        // Scroll para o final ao carregar
+        $(document).ready(function() {
+            scrollToBottom();
+        });
+
+        function scrollToBottom() {
+            var chatMessages = document.getElementById('chatMessages');
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function enviarMensagem(event) {
+            event.preventDefault();
+            var mensagem = $('#inputMensagem').val().trim();
+            
+            if (!mensagem) {
+                return;
+            }
+
+            $.ajax({
+                url: '/Conversa/EnviarMensagem',
+                type: 'POST',
+                data: {
+                    conversaId: conversaId,
+                    mensagem: mensagem
+                },
+                headers: {
+                    'RequestVerificationToken': $('input[name="__RequestVerificationToken"]').val()
+                },
+                success: function(response) {
+                    if (response.success) {
+                        $('#inputMensagem').val('');
+                        adicionarMensagemAoChat(response.mensagem);
+                        scrollToBottom();
+                    } else {
+                        alert(response.message);
+                    }
+                },
+                error: function() {
+                    alert('Erro ao enviar mensagem. Por favor, tente novamente.');
+                }
+            });
+        }
+
+        function adicionarMensagemAoChat(mensagem) {
+            var isMinhaMensagem = true; // Sempre true porque acabamos de enviar
+            var html = '<div class="d-flex mb-3 justify-content-end">' +
+                      '<div class="card bg-primary text-white" style="max-width: 70%;">' +
+                      '<div class="card-body p-2">' +
+                      '<p class="mb-1">' + mensagem.conteudo + '</p>' +
+                      '<small class="text-white-50">' + mensagem.dataEnvio + '</small>' +
+                      '</div></div></div>';
+            
+            $('#chatMessages').append(html);
+        }
+
+        // Atualizar mensagens a cada 5 segundos
+        setInterval(function() {
+            atualizarMensagens();
+        }, 5000);
+
+        function atualizarMensagens() {
+            $.get('/Conversa/ObterMensagens?conversaId=' + conversaId, function(mensagens) {
+                // Implementar lógica para atualizar apenas novas mensagens
+                // Por simplicidade, recarregar a página
+                // location.reload();
+            });
+        }
+    </script>
+    
+    @Html.AntiForgeryToken()
+}
+

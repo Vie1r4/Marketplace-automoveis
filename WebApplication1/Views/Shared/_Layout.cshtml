@@ -48,6 +48,13 @@
                                 <span class="nav-link text-dark">Olá, @(User.Identity.Name ?? "Utilizador")!</span>
                             </li>
                             
+                            @* Link para conversas *@
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="Conversa" asp-action="Listar">
+                                    <i class="bi bi-chat-dots"></i> Conversas
+                                </a>
+                            </li>
+                            
                             @* Link para perfil baseado no tipo de utilizador *@
                             @if (User.HasClaim("TipoUtilizador", "Vendedor"))
                             {

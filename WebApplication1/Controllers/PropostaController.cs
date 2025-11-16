@@ -123,6 +123,32 @@ namespace WebApplication1.Controllers
             _context.Proposta.Add(proposta);
             await _context.SaveChangesAsync();
 
+            // Criar conversa automaticamente quando uma proposta é feita
+            var anuncioCompleto = await _context.Anuncios
+                .Include(a => a.Vendedor)
+                .FirstOrDefaultAsync(a => a.AnuncioId == viewModel.AnuncioId);
+
+            if (anuncioCompleto != null)
+            {
+                var conversaExistente = await _context.Conversas
+                    .FirstOrDefaultAsync(c => c.AnuncioId == viewModel.AnuncioId && 
+                                             c.CompradorId == compradorId && 
+                                             c.VendedorId == anuncioCompleto.VendedorId);
+
+                if (conversaExistente == null)
+                {
+                    var novaConversa = new Conversa
+                    {
+                        AnuncioId = viewModel.AnuncioId,
+                        CompradorId = compradorId,
+                        VendedorId = anuncioCompleto.VendedorId,
+                        DataInicio = DateTime.UtcNow
+                    };
+                    _context.Conversas.Add(novaConversa);
+                    await _context.SaveChangesAsync();
+                }
+            }
+
             TempData["SuccessMessage"] = "Proposta enviada com sucesso! O vendedor será notificado.";
             return RedirectToAction("Index", "Comprador");
         }

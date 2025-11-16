@@ -212,9 +212,26 @@
                                                 }
                                             </td>
                                             <td>
-                                                <a asp-controller="Anuncio" asp-action="Details" asp-route-id="@proposta.AnuncioId" class="btn btn-sm btn-outline-primary">
-                                                    Ver Anúncio
-                                                </a>
+                                                <div class="btn-group btn-group-sm">
+                                                    <a asp-controller="Anuncio" asp-action="Details" asp-route-id="@proposta.AnuncioId" class="btn btn-outline-primary">
+                                                        Ver Anúncio
+                                                    </a>
+                                                    @if (proposta.EstadoProposta == "Pendente")
+                                                    {
+                                                        <a asp-controller="Conversa" asp-action="Iniciar" asp-route-anuncioId="@proposta.AnuncioId" class="btn btn-outline-info">
+                                                            <i class="bi bi-chat-dots"></i> Chat
+                                                        </a>
+                                                        <button class="btn btn-outline-danger" onclick="cancelarProposta(@proposta.PropostaId)">
+                                                            Cancelar
+                                                        </button>
+                                                    }
+                                                    else
+                                                    {
+                                                        <a asp-controller="Conversa" asp-action="Iniciar" asp-route-anuncioId="@proposta.AnuncioId" class="btn btn-outline-info">
+                                                            <i class="bi bi-chat-dots"></i> Chat
+                                                        </a>
+                                                    }
+                                                </div>
                                             </td>
                                         </tr>
                                     }
@@ -238,4 +255,29 @@
 
 @section Scripts {
     @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        function cancelarProposta(propostaId) {
+            if (confirm('Tem certeza que deseja cancelar esta proposta?')) {
+                $.ajax({
+                    url: '/Proposta/Cancelar',
+                    type: 'POST',
+                    data: { propostaId: propostaId },
+                    headers: {
+                        'RequestVerificationToken': $('input[name="__RequestVerificationToken"]').val()
+                    },
+                    success: function(response) {
+                        if (response.success) {
+                            location.reload();
+                        } else {
+                            alert(response.message || 'Erro ao cancelar proposta.');
+                        }
+                    },
+                    error: function() {
+                        alert('Erro ao cancelar proposta. Por favor, tente novamente.');
+                    }
+                });
+            }
+        }
+    </script>
+    @Html.AntiForgeryToken()
 }

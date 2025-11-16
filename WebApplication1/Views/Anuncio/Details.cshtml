@@ -76,11 +76,10 @@
                                 <i class="bi bi-file-earmark-text"></i> Fazer Proposta
                             </a>
 
-                            @* Botão Contactar Vendedor (futuro: abrir conversa) *@
-                            <button class="btn btn-outline-primary w-100" disabled>
+                            @* Botão Contactar Vendedor (abrir conversa) *@
+                            <a asp-controller="Conversa" asp-action="Iniciar" asp-route-anuncioId="@Model.AnuncioId" class="btn btn-outline-primary w-100">
                                 <i class="bi bi-chat-dots"></i> Contactar Vendedor
-                            </button>
-                            <small class="text-muted d-block text-center mt-1">Em breve</small>
+                            </a>
                         </div>
                     }
                     else if (User.Identity?.IsAuthenticated == true && User.HasClaim("TipoUtilizador", "Vendedor"))
