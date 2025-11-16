@@ -1,9 +1,10 @@
 @model WebApplication1.ViewModels.ConversaViewModel
 @{
     ViewData["Title"] = "Conversa";
-    var userId = int.Parse(User.FindFirstValue(System.Security.Claims.ClaimTypes.NameIdentifier)!);
+    var userIdClaim = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier);
+    var userId = userIdClaim != null ? int.Parse(userIdClaim.Value) : 0;
     var isComprador = User.HasClaim("TipoUtilizador", "Comprador");
-    var outroUtilizador = isComprador ? Model.Conversa.Vendedor : Model.Conversa.Comprador;
+    string nomeOutroUtilizador = isComprador ? Model.Conversa.Vendedor.NomeCompleto : Model.Conversa.Comprador.NomeCompleto;
 }
 
 <div class="container mt-4">
@@ -15,7 +16,7 @@
                         <h5 class="mb-0">
                             <i class="bi bi-chat-dots"></i> Conversa sobre: @Model.Conversa.Anuncio.Titulo
                         </h5>
-                        <small>Com: @outroUtilizador.NomeCompleto</small>
+                        <small>Com: @nomeOutroUtilizador</small>
                     </div>
                     <a asp-controller="Anuncio" asp-action="Details" asp-route-id="@Model.Conversa.AnuncioId" class="btn btn-light btn-sm">
                         <i class="bi bi-arrow-left"></i> Voltar ao Anúncio

@@ -1,7 +1,8 @@
 @model IEnumerable<WebApplication1.Models.Conversa>
 @{
     ViewData["Title"] = "Minhas Conversas";
-    var userId = int.Parse(User.FindFirstValue(System.Security.Claims.ClaimTypes.NameIdentifier)!);
+    var userIdClaim = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier);
+    var userId = userIdClaim != null ? int.Parse(userIdClaim.Value) : 0;
     var isComprador = User.HasClaim("TipoUtilizador", "Comprador");
 }
 
@@ -15,7 +16,7 @@
                 <div class="list-group">
                     @foreach (var conversa in Model)
                     {
-                        var outroUtilizador = isComprador ? conversa.Vendedor : conversa.Comprador;
+                        string nomeOutroUtilizador = isComprador ? conversa.Vendedor.NomeCompleto : conversa.Comprador.NomeCompleto;
                         var ultimaMensagem = conversa.Mensagems.OrderByDescending(m => m.DataEnvio).FirstOrDefault();
                         var mensagensNaoLidas = conversa.Mensagems.Count(m => m.DestinatarioId == userId && m.Lida == false);
 
@@ -30,7 +31,7 @@
                                         }
                                     </h5>
                                     <p class="mb-1">
-                                        <strong>@(isComprador ? "Vendedor" : "Comprador"):</strong> @outroUtilizador.NomeCompleto
+                                        <strong>@(isComprador ? "Vendedor" : "Comprador"):</strong> @nomeOutroUtilizador
                                     </p>
                                     @if (ultimaMensagem != null)
                                     {
