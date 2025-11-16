@@ -3,7 +3,7 @@
     ViewData["Title"] = Model.Titulo;
 }
 
-<div classs="container mt-4">
+<div class="container mt-4">
 
     <div class="row">
         @* --- COLUNA DA ESQUERDA (IMAGENS E INFORMAÇÃO) --- *@
@@ -62,7 +62,59 @@
                         </div>
                     }
 
-                    <a href="#" class="btn btn-success btn-lg w-100 mt-3">Contactar Vendedor / Fazer Proposta</a>
+                    @* Botões de Ação para Compradores *@
+                    @if (User.Identity?.IsAuthenticated == true && User.HasClaim("TipoUtilizador", "Comprador"))
+                    {
+                        <div class="mt-3">
+                            @* Botão Favorito *@
+                            <button id="btnFavorito" class="btn btn-outline-danger w-100 mb-2" onclick="toggleFavorito(@Model.AnuncioId)">
+                                <i class="bi bi-heart" id="iconFavorito"></i> <span id="textFavorito">Adicionar aos Favoritos</span>
+                            </button>
+
+                            @* Botão Fazer Proposta *@
+                            <a asp-controller="Proposta" asp-action="Criar" asp-route-anuncioId="@Model.AnuncioId" class="btn btn-success btn-lg w-100 mb-2">
+                                <i class="bi bi-file-earmark-text"></i> Fazer Proposta
+                            </a>
+
+                            @* Botão Contactar Vendedor (futuro: abrir conversa) *@
+                            <button class="btn btn-outline-primary w-100" disabled>
+                                <i class="bi bi-chat-dots"></i> Contactar Vendedor
+                            </button>
+                            <small class="text-muted d-block text-center mt-1">Em breve</small>
+                        </div>
+                    }
+                    else if (User.Identity?.IsAuthenticated == true && User.HasClaim("TipoUtilizador", "Vendedor"))
+                    {
+                        @* Se for o próprio vendedor, mostrar botões de gestão *@
+                        var vendedorIdClaim = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier);
+                        var vendedorId = vendedorIdClaim != null ? int.Parse(vendedorIdClaim.Value) : 0;
+                        
+                        if (vendedorId > 0 && Model.VendedorId == vendedorId)
+                        {
+                            <div class="mt-3">
+                                <a asp-controller="Anuncio" asp-action="Edit" asp-route-id="@Model.AnuncioId" class="btn btn-warning w-100 mb-2">
+                                    <i class="bi bi-pencil"></i> Editar Anúncio
+                                </a>
+                                <a asp-controller="Anuncio" asp-action="Delete" asp-route-id="@Model.AnuncioId" class="btn btn-danger w-100">
+                                    <i class="bi bi-trash"></i> Apagar Anúncio
+                                </a>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="alert alert-info mt-3">
+                                <i class="bi bi-info-circle"></i> Apenas compradores podem fazer propostas.
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        @* Não logado - mostrar mensagem *@
+                        <div class="alert alert-warning mt-3">
+                            <i class="bi bi-exclamation-triangle"></i> 
+                            <a asp-controller="Account" asp-action="Login">Inicie sessão</a> como comprador para fazer propostas ou adicionar aos favoritos.
+                        </div>
+                    }
                 </div>
             </div>
         </div>
@@ -147,3 +199,124 @@
         </div>
     </div>
 </div>
+
+@section Scripts {
+    <script>
+        // Função para verificar se o anúncio está nos favoritos ao carregar a página
+        @if (User.Identity?.IsAuthenticated == true && User.HasClaim("TipoUtilizador", "Comprador"))
+        {
+            <text>
+            $(document).ready(function() {
+                verificarFavorito(@Model.AnuncioId);
+            });
+            </text>
+        }
+
+        // Verificar se o anúncio está nos favoritos
+        function verificarFavorito(anuncioId) {
+            $.get('/Favorito/Verificar?anuncioId=' + anuncioId, function(data) {
+                if (data.isFavorito) {
+                    atualizarBotaoFavorito(true);
+                } else {
+                    atualizarBotaoFavorito(false);
+                }
+            });
+        }
+
+        // Toggle favorito
+        function toggleFavorito(anuncioId) {
+            var btn = $('#btnFavorito');
+            var icon = $('#iconFavorito');
+            var text = $('#textFavorito');
+
+            // Desabilitar botão enquanto processa
+            btn.prop('disabled', true);
+
+            $.ajax({
+                url: '/Favorito/Adicionar',
+                type: 'POST',
+                data: { anuncioId: anuncioId },
+                headers: {
+                    'RequestVerificationToken': $('input[name="__RequestVerificationToken"]').val()
+                },
+                success: function(response) {
+                    if (response.success) {
+                        verificarFavorito(anuncioId);
+                        mostrarMensagem('success', response.message);
+                    } else {
+                        mostrarMensagem('warning', response.message);
+                    }
+                },
+                error: function() {
+                    mostrarMensagem('danger', 'Erro ao adicionar aos favoritos. Por favor, tente novamente.');
+                },
+                complete: function() {
+                    btn.prop('disabled', false);
+                }
+            });
+        }
+
+        // Atualizar visual do botão favorito
+        function atualizarBotaoFavorito(isFavorito) {
+            var btn = $('#btnFavorito');
+            var icon = $('#iconFavorito');
+            var text = $('#textFavorito');
+
+            if (isFavorito) {
+                btn.removeClass('btn-outline-danger').addClass('btn-danger');
+                icon.removeClass('bi-heart').addClass('bi-heart-fill');
+                text.text('Remover dos Favoritos');
+                btn.attr('onclick', 'removerFavorito(@Model.AnuncioId)');
+            } else {
+                btn.removeClass('btn-danger').addClass('btn-outline-danger');
+                icon.removeClass('bi-heart-fill').addClass('bi-heart');
+                text.text('Adicionar aos Favoritos');
+                btn.attr('onclick', 'toggleFavorito(@Model.AnuncioId)');
+            }
+        }
+
+        // Remover favorito
+        function removerFavorito(anuncioId) {
+            if (confirm('Tem certeza que deseja remover este anúncio dos favoritos?')) {
+                $.ajax({
+                    url: '/Favorito/Remover',
+                    type: 'POST',
+                    data: { anuncioId: anuncioId },
+                    headers: {
+                        'RequestVerificationToken': $('input[name="__RequestVerificationToken"]').val()
+                    },
+                    success: function(response) {
+                        if (response.success) {
+                            verificarFavorito(anuncioId);
+                            mostrarMensagem('success', response.message);
+                        }
+                    },
+                    error: function() {
+                        mostrarMensagem('danger', 'Erro ao remover dos favoritos. Por favor, tente novamente.');
+                    }
+                });
+            }
+        }
+
+        // Mostrar mensagem
+        function mostrarMensagem(tipo, mensagem) {
+            var alert = '<div class="alert alert-' + tipo + ' alert-dismissible fade show" role="alert">' +
+                       mensagem +
+                       '<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>' +
+                       '</div>';
+            $('.container').first().prepend(alert);
+
+            // Remover após 5 segundos
+            setTimeout(function() {
+                $('.alert').fadeOut(function() {
+                    $(this).remove();
+                });
+            }, 5000);
+        }
+    </script>
+    
+    @if (User.Identity?.IsAuthenticated == true && User.HasClaim("TipoUtilizador", "Comprador"))
+    {
+        @Html.AntiForgeryToken()
+    }
+}

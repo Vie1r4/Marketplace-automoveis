@@ -47,20 +47,48 @@
                             <li class="nav-item">
                                 <span class="nav-link text-dark">Olá, @(User.Identity.Name ?? "Utilizador")!</span>
                             </li>
+                            
+                            @* Link para perfil baseado no tipo de utilizador *@
+                            @if (User.HasClaim("TipoUtilizador", "Vendedor"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-controller="Perfil" asp-action="Index">
+                                        <i class="bi bi-person-circle"></i> Meu Perfil (Vendedor)
+                                    </a>
+                                </li>
+                            }
+                            else if (User.HasClaim("TipoUtilizador", "Comprador"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-controller="Comprador" asp-action="Index">
+                                        <i class="bi bi-person-circle"></i> Meu Perfil (Comprador)
+                                    </a>
+                                </li>
+                            }
+                            else
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-controller="Perfil" asp-action="Index">O Meu Perfil</a>
+                                </li>
+                            }
+                            
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Perfil" asp-action="Index">O Meu Perfil</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Account" asp-action="Logout">Logout</a>
+                                <a class="nav-link text-dark" asp-controller="Account" asp-action="Logout">
+                                    <i class="bi bi-box-arrow-right"></i> Logout
+                                </a>
                             </li>
                         }
                         else
                         {
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Account" asp-action="Login">Login</a>
+                                <a class="nav-link text-dark" asp-controller="Account" asp-action="Login">
+                                    <i class="bi bi-box-arrow-in-right"></i> Login
+                                </a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Account" asp-action="Register">Registar</a>
+                                <a class="nav-link text-dark" asp-controller="Account" asp-action="Register">
+                                    <i class="bi bi-person-plus"></i> Registar
+                                </a>
                             </li>
                         }
                     </ul>

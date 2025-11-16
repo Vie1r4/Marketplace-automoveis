@@ -1,0 +1,97 @@
+@model WebApplication1.ViewModels.CriarPropostaViewModel
+@{
+    ViewData["Title"] = "Fazer Proposta";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0"><i class="bi bi-file-earmark-text"></i> Fazer Proposta de Compra</h4>
+                </div>
+                <div class="card-body">
+                    @* Informações do Anúncio *@
+                    <div class="alert alert-info mb-4">
+                        <h5><i class="bi bi-car-front"></i> @Model.AnuncioTitulo</h5>
+                        <p class="mb-0">
+                            <strong>Preço do Anúncio:</strong> 
+                            <span class="text-primary fw-bold">@Model.PrecoAnuncio.ToString("C", new System.Globalization.CultureInfo("pt-PT"))</span>
+                        </p>
+                    </div>
+
+                    @* Mensagens *@
+                    @if (TempData["InfoMessage"] != null)
+                    {
+                        <div class="alert alert-info alert-dismissible fade show" role="alert">
+                            @TempData["InfoMessage"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    }
+
+                    @if (TempData["ErrorMessage"] != null)
+                    {
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            @TempData["ErrorMessage"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    }
+
+                    @* Formulário *@
+                    <form asp-action="Criar" method="post">
+                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                        <input type="hidden" asp-for="AnuncioId" />
+                        <input type="hidden" asp-for="AnuncioTitulo" />
+                        <input type="hidden" asp-for="PrecoAnuncio" />
+
+                        <div class="mb-3">
+                            <label asp-for="ValorProposta" class="form-label fw-bold"></label>
+                            <div class="input-group">
+                                <span class="input-group-text">€</span>
+                                <input asp-for="ValorProposta" class="form-control" type="number" step="0.01" min="0.01" />
+                            </div>
+                            <span asp-validation-for="ValorProposta" class="text-danger"></span>
+                            <small class="form-text text-muted">
+                                Preço do anúncio: <strong>@Model.PrecoAnuncio.ToString("C", new System.Globalization.CultureInfo("pt-PT"))</strong>
+                            </small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Mensagem" class="form-label fw-bold"></label>
+                            <textarea asp-for="Mensagem" class="form-control" rows="5" placeholder="Adicione uma mensagem opcional para o vendedor..."></textarea>
+                            <span asp-validation-for="Mensagem" class="text-danger"></span>
+                            <small class="form-text text-muted">Opcional. Máximo 500 caracteres.</small>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-success flex-fill">
+                                <i class="bi bi-send"></i> Enviar Proposta
+                            </button>
+                            <a asp-controller="Anuncio" asp-action="Details" asp-route-id="@Model.AnuncioId" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-left"></i> Cancelar
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            @* Dicas *@
+            <div class="card mt-3 border-info">
+                <div class="card-body">
+                    <h6 class="card-title"><i class="bi bi-lightbulb text-warning"></i> Dicas para uma boa proposta:</h6>
+                    <ul class="mb-0 small">
+                        <li>Analise bem o anúncio antes de fazer uma proposta</li>
+                        <li>Considere o estado do veículo e a quilometragem</li>
+                        <li>Uma mensagem personalizada pode ajudar</li>
+                        <li>O vendedor receberá uma notificação da sua proposta</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}
