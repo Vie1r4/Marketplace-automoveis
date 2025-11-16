@@ -295,6 +295,10 @@ namespace WebApplication1.Controllers
                 .Include(a => a.TipoCombustivel)
                 .Include(a => a.TipoCaixa)
                 .Include(a => a.ImagemAnuncios)
+                .Include(a => a.Favoritos)
+                    .ThenInclude(f => f.Comprador)
+                .Include(a => a.Proposta)
+                    .ThenInclude(p => p.Comprador)
                 //.Include(a => a.AnuncioExtras) // <-- Removido temporariamente
                 //    .ThenInclude(ae => ae.Extra) 
                 .FirstOrDefaultAsync(a => a.AnuncioId == id);
@@ -302,6 +306,24 @@ namespace WebApplication1.Controllers
             if (anuncio == null)
             {
                 return NotFound();
+            }
+
+            // Se for o vendedor dono do anúncio, passar estatísticas
+            if (User.Identity?.IsAuthenticated == true && User.HasClaim("TipoUtilizador", "Vendedor"))
+            {
+                var vendedorIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
+                if (vendedorIdClaim != null)
+                {
+                    var vendedorId = int.Parse(vendedorIdClaim.Value);
+                    if (anuncio.VendedorId == vendedorId)
+                    {
+                        ViewBag.TotalFavoritos = anuncio.Favoritos?.Count ?? 0;
+                        ViewBag.TotalPropostas = anuncio.Proposta?.Count ?? 0;
+                        ViewBag.PropostasPendentes = anuncio.Proposta?.Count(p => p.EstadoProposta == "Pendente") ?? 0;
+                        ViewBag.Propostas = anuncio.Proposta?.OrderByDescending(p => p.DataProposta).ToList();
+                        ViewBag.IsDono = true;
+                    }
+                }
             }
 
             return View(anuncio);

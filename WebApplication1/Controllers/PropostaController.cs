@@ -186,4 +186,80 @@ namespace WebApplication1.Controllers
             return View(proposta);
         }
     }
+
+    /// <summary>
+    /// Controller para gestão de propostas pelo vendedor
+    /// </summary>
+    [Authorize(Policy = "ApenasVendedores")]
+    public class PropostaVendedorController : Controller
+    {
+        private readonly MarketplaceVeiculosContext _context;
+
+        public PropostaVendedorController(MarketplaceVeiculosContext context)
+        {
+            _context = context;
+        }
+
+        /// <summary>
+        /// Aceita uma proposta recebida
+        /// </summary>
+        /// <param name="propostaId">ID da proposta</param>
+        /// <returns>JSON com resultado</returns>
+        [HttpPost]
+        public async Task<IActionResult> Aceitar(int propostaId)
+        {
+            var vendedorId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+
+            var proposta = await _context.Proposta
+                .Include(p => p.Anuncio)
+                .FirstOrDefaultAsync(p => p.PropostaId == propostaId && p.Anuncio.VendedorId == vendedorId);
+
+            if (proposta == null)
+            {
+                return Json(new { success = false, message = "Proposta não encontrada." });
+            }
+
+            if (proposta.EstadoProposta != "Pendente")
+            {
+                return Json(new { success = false, message = "Esta proposta já foi processada." });
+            }
+
+            // Aceitar a proposta
+            proposta.EstadoProposta = "Aceite";
+            await _context.SaveChangesAsync();
+
+            return Json(new { success = true, message = "Proposta aceite com sucesso!" });
+        }
+
+        /// <summary>
+        /// Recusa uma proposta recebida
+        /// </summary>
+        /// <param name="propostaId">ID da proposta</param>
+        /// <returns>JSON com resultado</returns>
+        [HttpPost]
+        public async Task<IActionResult> Recusar(int propostaId)
+        {
+            var vendedorId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+
+            var proposta = await _context.Proposta
+                .Include(p => p.Anuncio)
+                .FirstOrDefaultAsync(p => p.PropostaId == propostaId && p.Anuncio.VendedorId == vendedorId);
+
+            if (proposta == null)
+            {
+                return Json(new { success = false, message = "Proposta não encontrada." });
+            }
+
+            if (proposta.EstadoProposta != "Pendente")
+            {
+                return Json(new { success = false, message = "Esta proposta já foi processada." });
+            }
+
+            // Recusar a proposta
+            proposta.EstadoProposta = "Recusada";
+            await _context.SaveChangesAsync();
+
+            return Json(new { success = true, message = "Proposta recusada." });
+        }
+    }
 }
