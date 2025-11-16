@@ -14,55 +14,52 @@
 }
 
 @* --- HERO SECTION --- *@
-<section class="hero-section mb-5">
+<section class="hero-section mb-4" style="padding: 2rem 0;">
     <div class="container">
         <div class="row align-items-center">
             <div class="col-lg-6 mb-4 mb-lg-0">
-                <h1 class="display-3 fw-bold mb-4">
+                <h1 class="display-5 fw-bold mb-3">
                     Encontre o Veículo dos Seus Sonhos
                 </h1>
-                <p class="lead mb-4" style="font-size: 1.25rem; color: var(--text-secondary);">
+                <p class="lead mb-3" style="font-size: 1.1rem; color: var(--text-secondary);">
                     Os melhores veículos usados, semi-novos e clássicos. Uma plataforma confiável para comprar e vender com segurança.
                 </p>
-                <div class="d-flex flex-column flex-md-row gap-3">
+                <div class="d-flex flex-column flex-md-row gap-3 mb-4">
                     @if (User.Identity != null && User.Identity.IsAuthenticated && User.HasClaim("TipoUtilizador", "Vendedor"))
                     {
-                        <a asp-controller="Anuncio" asp-action="Create" class="btn btn-primary btn-lg">
+                        <a asp-controller="Anuncio" asp-action="Create" class="btn btn-primary">
                             <i class="bi bi-plus-circle me-2"></i> Criar Anúncio
                         </a>
                     }
-                    else if (User.Identity == null || !User.Identity.IsAuthenticated)
+                    else
                     {
-                        <a asp-controller="Account" asp-action="Register" class="btn btn-primary btn-lg">
+                        <a asp-controller="Account" asp-action="Register" class="btn btn-primary">
                             <i class="bi bi-person-plus me-2"></i> Começar Agora
                         </a>
                     }
-                    <a href="#anuncios" class="btn btn-outline-primary btn-lg">
+                    <a href="#anuncios" class="btn btn-outline-primary">
                         <i class="bi bi-search me-2"></i> Explorar Anúncios
                     </a>
                 </div>
-                <div class="mt-5 d-flex flex-wrap gap-4">
+                <div class="d-flex flex-wrap gap-4">
                     <div class="d-flex align-items-center">
-                        <i class="bi bi-shield-check text-primary me-2" style="font-size: 1.5rem;"></i>
+                        <i class="bi bi-shield-check text-primary me-2" style="font-size: 1.25rem;"></i>
                         <div>
-                            <strong>Seguro</strong>
-                            <br>
+                            <strong class="d-block">Seguro</strong>
                             <small class="text-muted">Transações protegidas</small>
                         </div>
                     </div>
                     <div class="d-flex align-items-center">
-                        <i class="bi bi-star-fill text-primary me-2" style="font-size: 1.5rem;"></i>
+                        <i class="bi bi-star-fill text-primary me-2" style="font-size: 1.25rem;"></i>
                         <div>
-                            <strong>Qualidade</strong>
-                            <br>
+                            <strong class="d-block">Qualidade</strong>
                             <small class="text-muted">Veículos verificados</small>
                         </div>
                     </div>
                     <div class="d-flex align-items-center">
-                        <i class="bi bi-lightning-charge-fill text-primary me-2" style="font-size: 1.5rem;"></i>
+                        <i class="bi bi-lightning-charge-fill text-primary me-2" style="font-size: 1.25rem;"></i>
                         <div>
-                            <strong>Rápido</strong>
-                            <br>
+                            <strong class="d-block">Rápido</strong>
                             <small class="text-muted">Encontre em minutos</small>
                         </div>
                     </div>
@@ -70,8 +67,8 @@
             </div>
             <div class="col-lg-6 text-center">
                 <div class="position-relative">
-                    <div class="p-4 rounded-3" style="background: rgba(217, 119, 6, 0.08);">
-                        <i class="bi bi-car-front-fill" style="font-size: 15rem; color: var(--cor-marca); opacity: 0.2;"></i>
+                    <div class="p-3 rounded-3" style="background: rgba(217, 119, 6, 0.08);">
+                        <i class="bi bi-car-front-fill" style="font-size: 8rem; color: var(--cor-marca); opacity: 0.2;"></i>
                     </div>
                 </div>
             </div>

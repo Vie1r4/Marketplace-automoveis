@@ -768,8 +768,8 @@ body > .container {
 .hero-section {
     background-color: var(--cor-preto);
     border-radius: var(--radius-xl);
-    padding: var(--spacing-3xl);
-    margin-bottom: var(--spacing-2xl);
+    padding: var(--spacing-xl);
+    margin-bottom: var(--spacing-lg);
     position: relative;
     overflow: hidden;
 }
