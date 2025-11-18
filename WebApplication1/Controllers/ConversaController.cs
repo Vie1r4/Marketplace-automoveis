@@ -69,14 +69,14 @@ namespace WebApplication1.Controllers
                     .ToListAsync();
 
                 // Carregar propostas relacionadas
-                var propostasRelacionadas = await _context.Proposta
+                var propostasRelacionadasConversa = await _context.Proposta
                     .Include(p => p.Comprador)
                     .Where(p => p.AnuncioId == conversa.AnuncioId && 
                                p.CompradorId == conversa.CompradorId)
                     .OrderByDescending(p => p.DataProposta)
                     .ToListAsync();
 
-                var propostaAtiva = propostasRelacionadas.FirstOrDefault(p => p.EstadoProposta == "Pendente");
+                var propostaAtivaConversa = propostasRelacionadasConversa.FirstOrDefault(p => p.EstadoProposta == "Pendente");
 
                 // Marcar mensagens como lidas
                 var mensagensNaoLidasConversa = mensagensConversa.Where(m => m.DestinatarioId == userId && m.Lida == false).ToList();
@@ -91,8 +91,8 @@ namespace WebApplication1.Controllers
                     Conversa = conversa,
                     Mensagens = mensagensConversa,
                     PropostaId = propostaId,
-                    Propostas = propostasRelacionadas,
-                    PropostaAtiva = propostaAtiva
+                    Propostas = propostasRelacionadasConversa,
+                    PropostaAtiva = propostaAtivaConversa
                 };
 
                 return View(viewModelConversa);
