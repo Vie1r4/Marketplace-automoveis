@@ -46,13 +46,9 @@
 
                                     @if (isComprador && proposta.EstadoProposta == "Pendente")
                                     {
-                                        <form asp-controller="Proposta" asp-action="Cancelar" method="post" class="d-inline">
-                                            @Html.AntiForgeryToken()
-                                            <input type="hidden" name="propostaId" value="@proposta.PropostaId" />
-                                            <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Tem certeza que deseja cancelar esta proposta?');">
-                                                <i class="bi bi-x-circle me-1"></i> Cancelar
-                                            </button>
-                                        </form>
+                                        <button class="btn btn-sm btn-outline-danger" onclick="cancelarProposta(@proposta.PropostaId)">
+                                            <i class="bi bi-x-circle me-1"></i> Cancelar
+                                        </button>
                                     }
                                     
                                     @if (!isComprador && proposta.EstadoProposta == "Pendente")
@@ -231,6 +227,35 @@
                 "'": '&#039;'
             };
             return text.replace(/[&<>"']/g, function(m) { return map[m]; });
+        }
+
+        @if (isComprador)
+        {
+            <text>
+            function cancelarProposta(propostaId) {
+                if (confirm('Tem certeza que deseja cancelar esta proposta?')) {
+                    $.ajax({
+                        url: '/Proposta/Cancelar',
+                        type: 'POST',
+                        data: { propostaId: propostaId },
+                        headers: {
+                            'X-Requested-With': 'XMLHttpRequest'
+                        },
+                        success: function(response) {
+                            if (response.success) {
+                                alert(response.message);
+                                location.reload();
+                            } else {
+                                alert(response.message || 'Erro ao cancelar proposta.');
+                            }
+                        },
+                        error: function() {
+                            alert('Erro ao cancelar proposta. Por favor, tente novamente.');
+                        }
+                    });
+                }
+            }
+            </text>
         }
 
         @if (!isComprador)
