@@ -5,6 +5,7 @@ using WebApplication1.Models;
 using WebApplication1.ViewModels;
 using Microsoft.AspNetCore.Authorization; // Para proteger as páginas
 using System.Security.Claims; // Para encontrar o ID do utilizador logado
+using System.Linq;
 
 namespace WebApplication1.Controllers
 {
@@ -81,8 +82,8 @@ namespace WebApplication1.Controllers
             _context.Anuncios.Add(anuncio);
             await _context.SaveChangesAsync(); // Guardar para obter o AnuncioId
 
-            // Processar as Imagens
-            if (viewModel.NovasImagens != null && viewModel.NovasImagens.Count > 0)
+            // Processar as Imagens (simplificado e mais robusto)
+            if (viewModel.NovasImagens != null && viewModel.NovasImagens.Length > 0)
             {
                 string uploadsDir = Path.Combine(_webHostEnvironment.WebRootPath, "uploads/anuncios");
                 Directory.CreateDirectory(uploadsDir);
@@ -90,25 +91,46 @@ namespace WebApplication1.Controllers
                 int ordem = 1;
                 foreach (var imagemFile in viewModel.NovasImagens)
                 {
-                    string uniqueFileName = Guid.NewGuid().ToString() + "_" + imagemFile.FileName;
-                    string filePath = Path.Combine(uploadsDir, uniqueFileName);
+                    // Validar que é uma imagem válida
+                    if (imagemFile == null || imagemFile.Length == 0)
+                        continue;
 
-                    using (var fs = new FileStream(filePath, FileMode.Create))
+                    // Validar extensão
+                    var allowedExtensions = new[] { ".jpg", ".jpeg", ".png", ".gif", ".webp" };
+                    var fileExtension = Path.GetExtension(imagemFile.FileName).ToLowerInvariant();
+                    if (!allowedExtensions.Contains(fileExtension))
+                        continue;
+
+                    try
                     {
-                        await imagemFile.CopyToAsync(fs);
+                        string uniqueFileName = Guid.NewGuid().ToString() + fileExtension;
+                        string filePath = Path.Combine(uploadsDir, uniqueFileName);
+
+                        using (var fs = new FileStream(filePath, FileMode.Create))
+                        {
+                            await imagemFile.CopyToAsync(fs);
+                        }
+
+                        var imagemBD = new ImagemAnuncio
+                        {
+                            AnuncioId = anuncio.AnuncioId,
+                            ImagemUrl = "/uploads/anuncios/" + uniqueFileName,
+                            Ordem = ordem
+                        };
+                        _context.ImagemAnuncios.Add(imagemBD);
+                        ordem++;
                     }
-
-                    var imagemBD = new ImagemAnuncio
+                    catch
                     {
-                        AnuncioId = anuncio.AnuncioId,
-                        ImagemUrl = "/uploads/anuncios/" + uniqueFileName,
-                        Ordem = ordem
-                    };
-                    _context.ImagemAnuncios.Add(imagemBD);
-                    ordem++;
+                        // Ignorar erros de upload individual e continuar
+                        continue;
+                    }
                 }
 
-                await _context.SaveChangesAsync();
+                if (ordem > 1) // Se pelo menos uma imagem foi adicionada
+                {
+                    await _context.SaveChangesAsync();
+                }
             }
 
             TempData["SuccessMessage"] = "Anúncio criado com sucesso!";
@@ -179,7 +201,7 @@ namespace WebApplication1.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(AnuncioCreateViewModel viewModel)
         {
-            // Remover validação obrigatória para NovasImagens durante a edição
+            // Remover validação para NovasImagens - campo totalmente opcional na edição
             ModelState.Remove(nameof(viewModel.NovasImagens));
             
             if (!ModelState.IsValid)
@@ -223,32 +245,58 @@ namespace WebApplication1.Controllers
                 }
             }
 
-            // Adicionar novas imagens
-            if (viewModel.NovasImagens != null && viewModel.NovasImagens.Count > 0)
+            // Adicionar novas imagens (simplificado e mais robusto)
+            if (viewModel.NovasImagens != null && viewModel.NovasImagens.Length > 0)
             {
                 string uploadsDir = Path.Combine(_webHostEnvironment.WebRootPath, "uploads/anuncios");
                 Directory.CreateDirectory(uploadsDir);
 
-                int ordem = (anuncio.ImagemAnuncios.Any() ? anuncio.ImagemAnuncios.Max(i => i.Ordem ?? 0) : 0) + 1;
+                int ordemInicial = anuncio.ImagemAnuncios.Any() ? anuncio.ImagemAnuncios.Max(i => i.Ordem ?? 0) : 0;
+                int ordem = ordemInicial + 1;
+                bool imagensAdicionadas = false;
 
                 foreach (var imagemFile in viewModel.NovasImagens)
                 {
-                    string uniqueFileName = Guid.NewGuid().ToString() + "_" + imagemFile.FileName;
-                    string filePath = Path.Combine(uploadsDir, uniqueFileName);
+                    // Validar que é uma imagem válida
+                    if (imagemFile == null || imagemFile.Length == 0)
+                        continue;
 
-                    using (var fs = new FileStream(filePath, FileMode.Create))
+                    // Validar extensão
+                    var allowedExtensions = new[] { ".jpg", ".jpeg", ".png", ".gif", ".webp" };
+                    var fileExtension = Path.GetExtension(imagemFile.FileName).ToLowerInvariant();
+                    if (!allowedExtensions.Contains(fileExtension))
+                        continue;
+
+                    try
                     {
-                        await imagemFile.CopyToAsync(fs);
+                        string uniqueFileName = Guid.NewGuid().ToString() + fileExtension;
+                        string filePath = Path.Combine(uploadsDir, uniqueFileName);
+
+                        using (var fs = new FileStream(filePath, FileMode.Create))
+                        {
+                            await imagemFile.CopyToAsync(fs);
+                        }
+
+                        var imagemBD = new ImagemAnuncio
+                        {
+                            AnuncioId = anuncio.AnuncioId,
+                            ImagemUrl = "/uploads/anuncios/" + uniqueFileName,
+                            Ordem = ordem
+                        };
+                        _context.ImagemAnuncios.Add(imagemBD);
+                        ordem++;
+                        imagensAdicionadas = true;
                     }
-
-                    var imagemBD = new ImagemAnuncio
+                    catch
                     {
-                        AnuncioId = anuncio.AnuncioId,
-                        ImagemUrl = "/uploads/anuncios/" + uniqueFileName,
-                        Ordem = ordem
-                    };
-                    _context.ImagemAnuncios.Add(imagemBD);
-                    ordem++;
+                        // Ignorar erros de upload individual e continuar
+                        continue;
+                    }
+                }
+
+                if (imagensAdicionadas)
+                {
+                    await _context.SaveChangesAsync();
                 }
             }
 

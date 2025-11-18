@@ -97,12 +97,11 @@
                         <p class="text-muted">Este anúncio não tem imagens.</p>
                     }
 
-                    @* 2. Adicionar Novas Imagens (com pré-visualização) *@
+                    @* 2. Adicionar Novas Imagens (opcional) *@
                     <div class="mb-3">
-                        <label asp-for="NovasImagens" class="form-label"></label>
-                        <input asp-for="NovasImagens" class="form-control" type="file" multiple id="novasImagensInput" />
-                        <span asp-validation-for="NovasImagens" class="text-danger"></span>
-                        <small class="form-text text-muted">Pode selecionar várias imagens novas.</small>
+                        <label asp-for="NovasImagens" class="form-label">Adicionar Novas Imagens (opcional)</label>
+                        <input asp-for="NovasImagens" class="form-control" type="file" multiple accept="image/*" id="novasImagensInput" />
+                        <small class="form-text text-muted">Pode selecionar várias imagens novas. Formatos aceites: JPG, PNG, GIF, WEBP</small>
                     </div>
 
                     @* Container para as pré-visualizações *@

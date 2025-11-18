@@ -159,13 +159,9 @@
                 </div>
                 <div class="card-body">
                     <div class="mb-3">
-                        <label asp-for="NovasImagens" class="form-label"></label>
-
-                        @* ID adicionado para o JavaScript de pré-visualização *@
-                        <input asp-for="NovasImagens" class="form-control" type="file" multiple id="novasImagensInput" />
-
-                        <span asp-validation-for="NovasImagens" class="text-danger"></span>
-                        <small class="form-text text-muted">Pode selecionar várias imagens.</small>
+                        <label asp-for="NovasImagens" class="form-label">Adicionar Imagens</label>
+                        <input asp-for="NovasImagens" class="form-control" type="file" multiple accept="image/*" id="novasImagensInput" />
+                        <small class="form-text text-muted">Pode selecionar várias imagens. Formatos aceites: JPG, PNG, GIF, WEBP</small>
                     </div>
 
                     @* NOVO: Container para as pré-visualizações *@

@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.AspNetCore.Http;
 using WebApplication1.Models; // <-- Importante
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
@@ -70,10 +71,9 @@ namespace WebApplication1.ViewModels
         [StringLength(100)]
         public string? Localizacao { get; set; }
 
-        // --- AQUI ESTÁ A CORREÇÃO ---
-        // A propriedade [Required] foi removida.
+        // Campo opcional para novas imagens - sem validação obrigatória
         [Display(Name = "Adicionar Novas Imagens")]
-        public List<IFormFile> NovasImagens { get; set; } = new List<IFormFile>();
+        public IFormFile[]? NovasImagens { get; set; }
 
         // --- Lista para MOSTRAR imagens existentes ---
         public List<ImagemAnuncio> ImagensExistentes { get; set; } = new List<ImagemAnuncio>();
