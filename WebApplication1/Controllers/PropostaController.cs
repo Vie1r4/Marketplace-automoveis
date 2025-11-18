@@ -262,6 +262,7 @@ namespace WebApplication1.Controllers
         /// <param name="propostaId">ID da proposta</param>
         /// <returns>JSON com resultado</returns>
         [HttpPost]
+        [IgnoreAntiforgeryToken]
         public async Task<IActionResult> Aceitar(int propostaId)
         {
             var vendedorId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
@@ -315,6 +316,7 @@ namespace WebApplication1.Controllers
         /// <param name="propostaId">ID da proposta</param>
         /// <returns>JSON com resultado</returns>
         [HttpPost]
+        [IgnoreAntiforgeryToken]
         public async Task<IActionResult> Recusar(int propostaId)
         {
             var vendedorId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
