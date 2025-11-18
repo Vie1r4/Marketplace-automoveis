@@ -64,7 +64,79 @@
                             <span asp-validation-for="ModeloId" class="text-danger"></span>
                         </div>
                     </div>
-                    @* ... (Podes adicionar os outros campos aqui: Ano, Km, etc.) ... *@
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Versao" class="form-label"></label>
+                            <input asp-for="Versao" class="form-control" />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Ano" class="form-label"></label>
+                            <input asp-for="Ano" class="form-control" type="number" />
+                            <span asp-validation-for="Ano" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Quilometragem" class="form-label"></label>
+                            <input asp-for="Quilometragem" class="form-control" type="number" />
+                            <span asp-validation-for="Quilometragem" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="TipoCombustivelId" class="form-label"></label>
+                            <select asp-for="TipoCombustivelId" asp-items="@Model.TiposCombustivel" class="form-select">
+                                <option value="">-- Selecione o Combustível --</option>
+                            </select>
+                            <span asp-validation-for="TipoCombustivelId" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="TipoCaixaId" class="form-label"></label>
+                            <select asp-for="TipoCaixaId" asp-items="@Model.TiposCaixa" class="form-select">
+                                <option value="">-- Selecione o Tipo de Caixa --</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Potencia" class="form-label"></label>
+                            <input asp-for="Potencia" class="form-control" type="number" />
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Cilindrada" class="form-label"></label>
+                            <input asp-for="Cilindrada" class="form-control" type="number" />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Cor" class="form-label"></label>
+                            <input asp-for="Cor" class="form-control" />
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="NumeroPortas" class="form-label"></label>
+                            <input asp-for="NumeroPortas" class="form-control" type="number" />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Localizacao" class="form-label"></label>
+                            <input asp-for="Localizacao" class="form-control" />
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="GarantiaMeses" class="form-label"></label>
+                            <input asp-for="GarantiaMeses" class="form-control" type="number" />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="EstadoVeiculo" class="form-label"></label>
+                            <input asp-for="EstadoVeiculo" class="form-control" placeholder="Ex: Novo, Usado, Semi-novo..." />
+                        </div>
+                    </div>
                 </div>
             </div>
 
