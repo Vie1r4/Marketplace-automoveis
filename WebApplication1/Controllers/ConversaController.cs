@@ -60,7 +60,7 @@ namespace WebApplication1.Controllers
                 }
 
                 // Carregar mensagens
-                var mensagens = await _context.Mensagems
+                var mensagensConversa = await _context.Mensagems
                     .Include(m => m.Remetente)
                     .Include(m => m.Destinatario)
                     .Where(m => m.ConversaId == conversa.ConversaId)
@@ -68,21 +68,21 @@ namespace WebApplication1.Controllers
                     .ToListAsync();
 
                 // Marcar mensagens como lidas
-                var mensagensNaoLidas = mensagens.Where(m => m.DestinatarioId == userId && m.Lida == false).ToList();
-                foreach (var msg in mensagensNaoLidas)
+                var mensagensNaoLidasConversa = mensagensConversa.Where(m => m.DestinatarioId == userId && m.Lida == false).ToList();
+                foreach (var msg in mensagensNaoLidasConversa)
                 {
                     msg.Lida = true;
                 }
                 await _context.SaveChangesAsync();
 
-                var viewModel = new ConversaViewModel
+                var viewModelConversa = new ConversaViewModel
                 {
                     Conversa = conversa,
-                    Mensagens = mensagens,
+                    Mensagens = mensagensConversa,
                     PropostaId = propostaId
                 };
 
-                return View(viewModel);
+                return View(viewModelConversa);
             }
 
             // Se não tem conversaId, precisa de anuncioId
@@ -106,7 +106,7 @@ namespace WebApplication1.Controllers
             {
                 // Comprador iniciando conversa
                 conversa = await _context.Conversas
-                    .FirstOrDefaultAsync(c => c.AnuncioId == anuncioId && 
+                    .FirstOrDefaultAsync(c => c.AnuncioId == anuncioId.Value && 
                                              c.CompradorId == userId && 
                                              c.VendedorId == anuncio.VendedorId);
 
@@ -115,7 +115,7 @@ namespace WebApplication1.Controllers
                     // Criar nova conversa
                     conversa = new Conversa
                     {
-                        AnuncioId = anuncioId,
+                        AnuncioId = anuncioId.Value,
                         CompradorId = userId,
                         VendedorId = anuncio.VendedorId,
                         DataInicio = DateTime.UtcNow
@@ -129,7 +129,7 @@ namespace WebApplication1.Controllers
                 // Vendedor acedendo à conversa
                 // Primeiro, tentar encontrar conversa existente para este anúncio e vendedor
                 conversa = await _context.Conversas
-                    .Where(c => c.AnuncioId == anuncioId && c.VendedorId == userId)
+                    .Where(c => c.AnuncioId == anuncioId.Value && c.VendedorId == userId)
                     .FirstOrDefaultAsync();
 
                 // Se não encontrou conversa e tem propostaId, criar nova conversa baseada na proposta
@@ -137,12 +137,12 @@ namespace WebApplication1.Controllers
                 {
                     var proposta = await _context.Proposta
                         .Include(p => p.Comprador)
-                        .FirstOrDefaultAsync(p => p.PropostaId == propostaId.Value && p.AnuncioId == anuncioId);
+                        .FirstOrDefaultAsync(p => p.PropostaId == propostaId.Value && p.AnuncioId == anuncioId.Value);
 
                     if (proposta != null)
                     {
                         conversa = await _context.Conversas
-                            .FirstOrDefaultAsync(c => c.AnuncioId == anuncioId && 
+                            .FirstOrDefaultAsync(c => c.AnuncioId == anuncioId.Value && 
                                                      c.CompradorId == proposta.CompradorId && 
                                                      c.VendedorId == userId);
 
@@ -150,7 +150,7 @@ namespace WebApplication1.Controllers
                         {
                             conversa = new Conversa
                             {
-                                AnuncioId = anuncioId,
+                                AnuncioId = anuncioId.Value,
                                 CompradorId = proposta.CompradorId,
                                 VendedorId = userId,
                                 DataInicio = DateTime.UtcNow
@@ -166,7 +166,7 @@ namespace WebApplication1.Controllers
                 if (conversa == null)
                 {
                     conversa = await _context.Conversas
-                        .Where(c => c.AnuncioId == anuncioId && c.VendedorId == userId)
+                        .Where(c => c.AnuncioId == anuncioId.Value && c.VendedorId == userId)
                         .OrderByDescending(c => c.DataInicio)
                         .FirstOrDefaultAsync();
                 }
