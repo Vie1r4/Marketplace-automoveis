@@ -23,27 +23,84 @@ namespace WebApplication1.Controllers
         /// <summary>
         /// Inicia ou retorna uma conversa existente entre comprador e vendedor sobre um anúncio
         /// </summary>
-        /// <param name="anuncioId">ID do anúncio</param>
+        /// <param name="anuncioId">ID do anúncio (opcional se conversaId for fornecido)</param>
+        /// <param name="conversaId">ID da conversa (opcional, usado quando se abre uma conversa existente)</param>
         /// <param name="propostaId">ID da proposta (opcional)</param>
         /// <returns>View da conversa</returns>
         [HttpGet]
-        public async Task<IActionResult> Iniciar(int anuncioId, int? propostaId = null)
+        public async Task<IActionResult> Iniciar(int? anuncioId = null, int? conversaId = null, int? propostaId = null)
         {
             var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
             var tipoUtilizador = User.FindFirstValue("TipoUtilizador");
+
+            Conversa? conversa = null;
+
+            // Se conversaId foi fornecido, carregar a conversa diretamente
+            if (conversaId.HasValue)
+            {
+                conversa = await _context.Conversas
+                    .Include(c => c.Anuncio)
+                        .ThenInclude(a => a.Modelo)
+                            .ThenInclude(m => m.Marca)
+                    .Include(c => c.Anuncio)
+                        .ThenInclude(a => a.Vendedor)
+                    .Include(c => c.Comprador)
+                    .Include(c => c.Vendedor)
+                    .FirstOrDefaultAsync(c => c.ConversaId == conversaId.Value);
+
+                if (conversa == null)
+                {
+                    return NotFound("Conversa não encontrada.");
+                }
+
+                // Verificar se o utilizador tem permissão para ver esta conversa
+                if (conversa.CompradorId != userId && conversa.VendedorId != userId)
+                {
+                    return Forbid("Não tem permissão para ver esta conversa.");
+                }
+
+                // Carregar mensagens
+                var mensagens = await _context.Mensagems
+                    .Include(m => m.Remetente)
+                    .Include(m => m.Destinatario)
+                    .Where(m => m.ConversaId == conversa.ConversaId)
+                    .OrderBy(m => m.DataEnvio)
+                    .ToListAsync();
+
+                // Marcar mensagens como lidas
+                var mensagensNaoLidas = mensagens.Where(m => m.DestinatarioId == userId && m.Lida == false).ToList();
+                foreach (var msg in mensagensNaoLidas)
+                {
+                    msg.Lida = true;
+                }
+                await _context.SaveChangesAsync();
+
+                var viewModel = new ConversaViewModel
+                {
+                    Conversa = conversa,
+                    Mensagens = mensagens,
+                    PropostaId = propostaId
+                };
+
+                return View(viewModel);
+            }
+
+            // Se não tem conversaId, precisa de anuncioId
+            if (!anuncioId.HasValue)
+            {
+                return BadRequest("É necessário fornecer o ID do anúncio ou da conversa.");
+            }
 
             var anuncio = await _context.Anuncios
                 .Include(a => a.Vendedor)
                 .Include(a => a.Modelo)
                     .ThenInclude(m => m.Marca)
-                .FirstOrDefaultAsync(a => a.AnuncioId == anuncioId);
+                .FirstOrDefaultAsync(a => a.AnuncioId == anuncioId.Value);
 
             if (anuncio == null)
             {
                 return NotFound("Anúncio não encontrado.");
             }
-
-            Conversa? conversa = null;
 
             if (tipoUtilizador == "Comprador")
             {
@@ -70,38 +127,48 @@ namespace WebApplication1.Controllers
             else if (tipoUtilizador == "Vendedor")
             {
                 // Vendedor acedendo à conversa
-                if (propostaId.HasValue)
+                // Primeiro, tentar encontrar conversa existente para este anúncio e vendedor
+                conversa = await _context.Conversas
+                    .Where(c => c.AnuncioId == anuncioId && c.VendedorId == userId)
+                    .FirstOrDefaultAsync();
+
+                // Se não encontrou conversa e tem propostaId, criar nova conversa baseada na proposta
+                if (conversa == null && propostaId.HasValue)
                 {
                     var proposta = await _context.Proposta
                         .Include(p => p.Comprador)
                         .FirstOrDefaultAsync(p => p.PropostaId == propostaId.Value && p.AnuncioId == anuncioId);
 
-                    if (proposta == null)
+                    if (proposta != null)
                     {
-                        return NotFound("Proposta não encontrada.");
-                    }
+                        conversa = await _context.Conversas
+                            .FirstOrDefaultAsync(c => c.AnuncioId == anuncioId && 
+                                                     c.CompradorId == proposta.CompradorId && 
+                                                     c.VendedorId == userId);
 
-                    conversa = await _context.Conversas
-                        .FirstOrDefaultAsync(c => c.AnuncioId == anuncioId && 
-                                                 c.CompradorId == proposta.CompradorId && 
-                                                 c.VendedorId == userId);
-
-                    if (conversa == null)
-                    {
-                        conversa = new Conversa
+                        if (conversa == null)
                         {
-                            AnuncioId = anuncioId,
-                            CompradorId = proposta.CompradorId,
-                            VendedorId = userId,
-                            DataInicio = DateTime.UtcNow
-                        };
-                        _context.Conversas.Add(conversa);
-                        await _context.SaveChangesAsync();
+                            conversa = new Conversa
+                            {
+                                AnuncioId = anuncioId,
+                                CompradorId = proposta.CompradorId,
+                                VendedorId = userId,
+                                DataInicio = DateTime.UtcNow
+                            };
+                            _context.Conversas.Add(conversa);
+                            await _context.SaveChangesAsync();
+                        }
                     }
                 }
-                else
+                
+                // Se ainda não encontrou conversa e não tem propostaId, verificar se há alguma conversa para este anúncio
+                // (pode ter sido criada pelo comprador)
+                if (conversa == null)
                 {
-                    return BadRequest("Para vendedores, é necessário especificar uma proposta.");
+                    conversa = await _context.Conversas
+                        .Where(c => c.AnuncioId == anuncioId && c.VendedorId == userId)
+                        .OrderByDescending(c => c.DataInicio)
+                        .FirstOrDefaultAsync();
                 }
             }
 

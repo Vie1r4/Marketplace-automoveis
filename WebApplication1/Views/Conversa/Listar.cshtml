@@ -34,7 +34,7 @@
                             ? Model.Count(c => c.CompradorId == conversa.CompradorId) 
                             : 1;
 
-                        <a asp-action="Iniciar" asp-route-anuncioId="@conversa.AnuncioId" class="list-group-item list-group-item-action">
+                        <a asp-action="Iniciar" asp-route-conversaId="@conversa.ConversaId" class="list-group-item list-group-item-action">
                             <div class="d-flex w-100 justify-content-between">
                                 <div class="flex-grow-1">
                                     <div class="d-flex align-items-center mb-2">
