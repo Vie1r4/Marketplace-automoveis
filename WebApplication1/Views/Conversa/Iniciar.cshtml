@@ -9,7 +9,96 @@
 
 <div class="container mt-4">
     <div class="row">
-        <div class="col-12">
+        @* Coluna de Propostas (lateral) *@
+        <div class="col-lg-4 mb-4">
+            <div class="card shadow-lg h-100">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="bi bi-file-earmark-text text-primary me-2"></i>
+                        Propostas
+                    </h5>
+                </div>
+                <div class="card-body" style="max-height: 600px; overflow-y: auto;">
+                    @if (Model.Propostas.Any())
+                    {
+                        @foreach (var proposta in Model.Propostas)
+                        {
+                            <div class="card mb-3 @(proposta.EstadoProposta == "Pendente" ? "border-warning" : proposta.EstadoProposta == "Aceite" ? "border-success" : proposta.EstadoProposta == "Recusada" ? "border-danger" : "border-secondary")">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <div>
+                                            <h6 class="mb-0">
+                                                @proposta.ValorProposta.ToString("C", new System.Globalization.CultureInfo("pt-PT"))
+                                            </h6>
+                                            <small class="text-muted">
+                                                @proposta.DataProposta?.ToString("dd/MM/yyyy HH:mm")
+                                            </small>
+                                        </div>
+                                        <span class="badge @(proposta.EstadoProposta == "Pendente" ? "bg-warning text-dark" : proposta.EstadoProposta == "Aceite" ? "bg-success" : proposta.EstadoProposta == "Recusada" ? "bg-danger" : "bg-secondary")">
+                                            @proposta.EstadoProposta
+                                        </span>
+                                    </div>
+                                    
+                                    @if (!string.IsNullOrEmpty(proposta.Mensagem))
+                                    {
+                                        <p class="mb-2 small text-muted">@proposta.Mensagem</p>
+                                    }
+
+                                    @if (isComprador && proposta.EstadoProposta == "Pendente")
+                                    {
+                                        <form asp-controller="Proposta" asp-action="Cancelar" method="post" class="d-inline">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="propostaId" value="@proposta.PropostaId" />
+                                            <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Tem certeza que deseja cancelar esta proposta?');">
+                                                <i class="bi bi-x-circle me-1"></i> Cancelar
+                                            </button>
+                                        </form>
+                                    }
+                                    
+                                    @if (!isComprador && proposta.EstadoProposta == "Pendente")
+                                    {
+                                        <div class="btn-group btn-group-sm w-100 mt-2">
+                                            <button class="btn btn-success" onclick="aceitarProposta(@proposta.PropostaId)">
+                                                <i class="bi bi-check-circle me-1"></i> Aceitar
+                                            </button>
+                                            <button class="btn btn-danger" onclick="recusarProposta(@proposta.PropostaId)">
+                                                <i class="bi bi-x-circle me-1"></i> Recusar
+                                            </button>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        }
+
+                        @* Botão para criar nova proposta (apenas comprador, se não tiver proposta pendente) *@
+                        @if (isComprador && Model.PropostaAtiva == null)
+                        {
+                            <div class="mt-3">
+                                <a asp-controller="Proposta" asp-action="Criar" asp-route-anuncioId="@Model.Conversa.AnuncioId" class="btn btn-primary w-100">
+                                    <i class="bi bi-plus-circle me-2"></i> Fazer Nova Proposta
+                                </a>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="text-center py-4">
+                            <i class="bi bi-file-earmark-text" style="font-size: 2rem; opacity: 0.3;"></i>
+                            <p class="text-muted mt-2">Nenhuma proposta ainda</p>
+                            @if (isComprador)
+                            {
+                                <a asp-controller="Proposta" asp-action="Criar" asp-route-anuncioId="@Model.Conversa.AnuncioId" class="btn btn-primary btn-sm mt-2">
+                                    <i class="bi bi-plus-circle me-1"></i> Fazer Proposta
+                                </a>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        @* Coluna de Chat (principal) *@
+        <div class="col-lg-8">
             <div class="card shadow-lg">
                 <div class="card-header d-flex justify-content-between align-items-center">
                     <div>
@@ -31,8 +120,16 @@
                         @foreach (var mensagem in Model.Mensagens)
                         {
                             var isMinhaMensagem = mensagem.RemetenteId == userId;
+                            var isProposta = mensagem.PropostaId.HasValue;
                             <div class="d-flex mb-3 @(isMinhaMensagem ? "justify-content-end" : "justify-content-start")">
-                                <div class="@(isMinhaMensagem ? "bg-primary text-white" : "bg-light") rounded p-3" style="max-width: 70%;">
+                                <div class="@(isMinhaMensagem ? "bg-primary text-white" : "bg-light") rounded p-3" style="max-width: 70%; position: relative;">
+                                    @if (isProposta)
+                                    {
+                                        <div class="mb-2">
+                                            <i class="bi bi-file-earmark-text me-1"></i>
+                                            <small class="@(isMinhaMensagem ? "text-white-50" : "text-muted")">Mensagem relacionada a uma proposta</small>
+                                        </div>
+                                    }
                                     <p class="mb-1 @(isMinhaMensagem ? "text-white" : "text-primary")">@mensagem.Conteudo</p>
                                     <small class="@(isMinhaMensagem ? "text-white-50" : "text-muted")">
                                         @mensagem.DataEnvio?.ToString("dd/MM/yyyy HH:mm")
@@ -69,6 +166,7 @@
     <script>
         var conversaId = @Model.Conversa.ConversaId;
         var userId = @userId;
+        var isComprador = @(isComprador ? "true" : "false");
 
         // Scroll para o final ao carregar
         $(document).ready(function() {
@@ -77,7 +175,9 @@
 
         function scrollToBottom() {
             var chatMessages = document.getElementById('chatMessages');
-            chatMessages.scrollTop = chatMessages.scrollHeight;
+            if (chatMessages) {
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
         }
 
         function enviarMensagem(event) {
@@ -113,7 +213,7 @@
 
         function adicionarMensagemAoChat(mensagem) {
             var html = '<div class="d-flex mb-3 justify-content-end">' +
-                      '<div class="bg-primary text-white rounded p-3" style="max-width: 70%; border: 1px solid var(--border-color);">' +
+                      '<div class="bg-primary text-white rounded p-3" style="max-width: 70%;">' +
                       '<p class="mb-1 text-white">' + escapeHtml(mensagem.conteudo) + '</p>' +
                       '<small class="text-white-50">' + mensagem.dataEnvio + '</small>' +
                       '</div></div>';
@@ -133,6 +233,59 @@
             return text.replace(/[&<>"']/g, function(m) { return map[m]; });
         }
 
+        @if (!isComprador)
+        {
+            <text>
+            function aceitarProposta(propostaId) {
+                if (confirm('Tem certeza que deseja aceitar esta proposta?')) {
+                    $.ajax({
+                        url: '/PropostaVendedor/Aceitar',
+                        type: 'POST',
+                        data: { propostaId: propostaId },
+                        headers: {
+                            'RequestVerificationToken': $('input[name="__RequestVerificationToken"]').val()
+                        },
+                        success: function(response) {
+                            if (response.success) {
+                                alert(response.message);
+                                location.reload();
+                            } else {
+                                alert(response.message);
+                            }
+                        },
+                        error: function() {
+                            alert('Erro ao processar a proposta. Por favor, tente novamente.');
+                        }
+                    });
+                }
+            }
+
+            function recusarProposta(propostaId) {
+                if (confirm('Tem certeza que deseja recusar esta proposta?')) {
+                    $.ajax({
+                        url: '/PropostaVendedor/Recusar',
+                        type: 'POST',
+                        data: { propostaId: propostaId },
+                        headers: {
+                            'RequestVerificationToken': $('input[name="__RequestVerificationToken"]').val()
+                        },
+                        success: function(response) {
+                            if (response.success) {
+                                alert(response.message);
+                                location.reload();
+                            } else {
+                                alert(response.message);
+                            }
+                        },
+                        error: function() {
+                            alert('Erro ao processar a proposta. Por favor, tente novamente.');
+                        }
+                    });
+                }
+            }
+            </text>
+        }
+
         // Atualizar mensagens a cada 5 segundos
         setInterval(function() {
             atualizarMensagens();
@@ -149,4 +302,3 @@
     
     @Html.AntiForgeryToken()
 }
-

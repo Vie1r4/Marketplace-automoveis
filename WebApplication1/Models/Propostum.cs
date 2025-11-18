@@ -37,4 +37,7 @@ public partial class Propostum
     [ForeignKey("CompradorId")]
     [InverseProperty("Proposta")]
     public virtual Comprador Comprador { get; set; } = null!;
+
+    [InverseProperty("Proposta")]
+    public virtual ICollection<Mensagem> Mensagems { get; set; } = new List<Mensagem>();
 }

@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
 using WebApplication1.Models;
 using WebApplication1.ViewModels;
+using System.Globalization;
 
 namespace WebApplication1.Controllers
 {
@@ -125,6 +126,8 @@ namespace WebApplication1.Controllers
             _context.Proposta.Add(proposta);
             await _context.SaveChangesAsync();
 
+            Conversa? conversa = null;
+
             // Criar conversa automaticamente quando uma proposta é feita
             var anuncioCompleto = await _context.Anuncios
                 .Include(a => a.Vendedor)
@@ -139,19 +142,44 @@ namespace WebApplication1.Controllers
 
                 if (conversaExistente == null)
                 {
-                    var novaConversa = new Conversa
+                    conversa = new Conversa
                     {
                         AnuncioId = viewModel.AnuncioId,
                         CompradorId = compradorId,
                         VendedorId = anuncioCompleto.VendedorId,
                         DataInicio = DateTime.UtcNow
                     };
-                    _context.Conversas.Add(novaConversa);
+                    _context.Conversas.Add(conversa);
                     await _context.SaveChangesAsync();
                 }
+                else
+                {
+                    conversa = conversaExistente;
+                }
+
+                // Criar mensagem automática sobre a proposta
+                var mensagemProposta = new Mensagem
+                {
+                    ConversaId = conversa.ConversaId,
+                    RemetenteId = compradorId,
+                    DestinatarioId = anuncioCompleto.VendedorId,
+                    PropostaId = proposta.PropostaId,
+                    Conteudo = $"Fiz uma proposta de {proposta.ValorProposta.ToString("C", new CultureInfo("pt-PT"))}" + 
+                               (!string.IsNullOrEmpty(proposta.Mensagem) ? $": {proposta.Mensagem}" : ""),
+                    DataEnvio = DateTime.UtcNow,
+                    Lida = false
+                };
+                _context.Mensagems.Add(mensagemProposta);
+                await _context.SaveChangesAsync();
             }
 
             TempData["SuccessMessage"] = "Proposta enviada com sucesso! O vendedor será notificado.";
+            
+            if (conversa != null)
+            {
+                return RedirectToAction("Iniciar", "Conversa", new { conversaId = conversa.ConversaId });
+            }
+            
             return RedirectToAction("Index", "Comprador");
         }
 
@@ -256,6 +284,28 @@ namespace WebApplication1.Controllers
             proposta.EstadoProposta = "Aceite";
             await _context.SaveChangesAsync();
 
+            // Criar mensagem automática sobre a aceitação
+            var conversa = await _context.Conversas
+                .FirstOrDefaultAsync(c => c.AnuncioId == proposta.AnuncioId && 
+                                         c.CompradorId == proposta.CompradorId && 
+                                         c.VendedorId == vendedorId);
+
+            if (conversa != null)
+            {
+                var mensagemAceite = new Mensagem
+                {
+                    ConversaId = conversa.ConversaId,
+                    RemetenteId = vendedorId,
+                    DestinatarioId = proposta.CompradorId,
+                    PropostaId = proposta.PropostaId,
+                    Conteudo = $"✅ Proposta de {proposta.ValorProposta.ToString("C", new CultureInfo("pt-PT"))} foi ACEITE!",
+                    DataEnvio = DateTime.UtcNow,
+                    Lida = false
+                };
+                _context.Mensagems.Add(mensagemAceite);
+                await _context.SaveChangesAsync();
+            }
+
             return Json(new { success = true, message = "Proposta aceite com sucesso!" });
         }
 
@@ -286,6 +336,28 @@ namespace WebApplication1.Controllers
             // Recusar a proposta
             proposta.EstadoProposta = "Recusada";
             await _context.SaveChangesAsync();
+
+            // Criar mensagem automática sobre a recusa
+            var conversa = await _context.Conversas
+                .FirstOrDefaultAsync(c => c.AnuncioId == proposta.AnuncioId && 
+                                         c.CompradorId == proposta.CompradorId && 
+                                         c.VendedorId == vendedorId);
+
+            if (conversa != null)
+            {
+                var mensagemRecusa = new Mensagem
+                {
+                    ConversaId = conversa.ConversaId,
+                    RemetenteId = vendedorId,
+                    DestinatarioId = proposta.CompradorId,
+                    PropostaId = proposta.PropostaId,
+                    Conteudo = $"❌ Proposta de {proposta.ValorProposta.ToString("C", new CultureInfo("pt-PT"))} foi RECUSADA.",
+                    DataEnvio = DateTime.UtcNow,
+                    Lida = false
+                };
+                _context.Mensagems.Add(mensagemRecusa);
+                await _context.SaveChangesAsync();
+            }
 
             return Json(new { success = true, message = "Proposta recusada." });
         }

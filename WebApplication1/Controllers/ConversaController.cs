@@ -63,9 +63,20 @@ namespace WebApplication1.Controllers
                 var mensagensConversa = await _context.Mensagems
                     .Include(m => m.Remetente)
                     .Include(m => m.Destinatario)
+                    .Include(m => m.Proposta)
                     .Where(m => m.ConversaId == conversa.ConversaId)
                     .OrderBy(m => m.DataEnvio)
                     .ToListAsync();
+
+                // Carregar propostas relacionadas
+                var propostasRelacionadas = await _context.Proposta
+                    .Include(p => p.Comprador)
+                    .Where(p => p.AnuncioId == conversa.AnuncioId && 
+                               p.CompradorId == conversa.CompradorId)
+                    .OrderByDescending(p => p.DataProposta)
+                    .ToListAsync();
+
+                var propostaAtiva = propostasRelacionadas.FirstOrDefault(p => p.EstadoProposta == "Pendente");
 
                 // Marcar mensagens como lidas
                 var mensagensNaoLidasConversa = mensagensConversa.Where(m => m.DestinatarioId == userId && m.Lida == false).ToList();
@@ -79,7 +90,9 @@ namespace WebApplication1.Controllers
                 {
                     Conversa = conversa,
                     Mensagens = mensagensConversa,
-                    PropostaId = propostaId
+                    PropostaId = propostaId,
+                    Propostas = propostasRelacionadas,
+                    PropostaAtiva = propostaAtiva
                 };
 
                 return View(viewModelConversa);
@@ -195,9 +208,20 @@ namespace WebApplication1.Controllers
             var mensagens = await _context.Mensagems
                 .Include(m => m.Remetente)
                 .Include(m => m.Destinatario)
+                .Include(m => m.Proposta)
                 .Where(m => m.ConversaId == conversa.ConversaId)
                 .OrderBy(m => m.DataEnvio)
                 .ToListAsync();
+
+            // Carregar propostas relacionadas
+            var propostasRelacionadas = await _context.Proposta
+                .Include(p => p.Comprador)
+                .Where(p => p.AnuncioId == conversa.AnuncioId && 
+                           p.CompradorId == conversa.CompradorId)
+                .OrderByDescending(p => p.DataProposta)
+                .ToListAsync();
+
+            var propostaAtiva = propostasRelacionadas.FirstOrDefault(p => p.EstadoProposta == "Pendente");
 
             // Marcar mensagens como lidas
             var mensagensNaoLidas = mensagens.Where(m => m.DestinatarioId == userId && m.Lida == false).ToList();
@@ -211,7 +235,9 @@ namespace WebApplication1.Controllers
             {
                 Conversa = conversa,
                 Mensagens = mensagens,
-                PropostaId = propostaId
+                PropostaId = propostaId,
+                Propostas = propostasRelacionadas,
+                PropostaAtiva = propostaAtiva
             };
 
             return View(viewModel);

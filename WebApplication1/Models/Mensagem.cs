@@ -22,6 +22,9 @@ public partial class Mensagem
     [Column("DestinatarioID")]
     public int DestinatarioId { get; set; }
 
+    [Column("PropostaID")]
+    public int? PropostaId { get; set; }
+
     [Column(TypeName = "text")]
     public string Conteudo { get; set; } = null!;
 
@@ -40,4 +43,8 @@ public partial class Mensagem
     [ForeignKey("RemetenteId")]
     [InverseProperty("MensagemRemetentes")]
     public virtual Autenticado Remetente { get; set; } = null!;
+
+    [ForeignKey("PropostaId")]
+    [InverseProperty("Mensagems")]
+    public virtual Propostum? Proposta { get; set; }
 }

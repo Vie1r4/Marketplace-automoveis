@@ -11,6 +11,8 @@ namespace WebApplication1.ViewModels
         public List<Mensagem> Mensagens { get; set; } = new();
         public string? NovaMensagem { get; set; }
         public int? PropostaId { get; set; } // ID da proposta relacionada, se existir
+        public List<Propostum> Propostas { get; set; } = new(); // Lista de propostas relacionadas
+        public Propostum? PropostaAtiva { get; set; } // Proposta pendente ativa, se existir
     }
 }
 
