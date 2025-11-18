@@ -584,6 +584,10 @@ namespace WebApplication1.Migrations
                         .HasColumnType("int")
                         .HasColumnName("RemetenteID");
 
+                    b.Property<int?>("PropostaId")
+                        .HasColumnType("int")
+                        .HasColumnName("PropostaID");
+
                     b.HasKey("MensagemId")
                         .HasName("PK__Mensagem__7C0322E6EDA04538");
 
@@ -592,6 +596,8 @@ namespace WebApplication1.Migrations
                     b.HasIndex("DestinatarioId");
 
                     b.HasIndex("RemetenteId");
+
+                    b.HasIndex("PropostaId");
 
                     b.ToTable("Mensagem");
                 });
@@ -976,9 +982,17 @@ namespace WebApplication1.Migrations
                         .IsRequired()
                         .HasConstraintName("FK__Mensagem__Remete__08B54D69");
 
+                    b.HasOne("WebApplication1.Models.Propostum", "Proposta")
+                        .WithMany("Mensagems")
+                        .HasForeignKey("PropostaId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("FK_Mensagem_Proposta_PropostaID");
+
                     b.Navigation("Conversa");
 
                     b.Navigation("Destinatario");
+
+                    b.Navigation("Proposta");
 
                     b.Navigation("Remetente");
                 });
