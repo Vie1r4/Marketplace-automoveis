@@ -10,32 +10,33 @@
 <div class="container mt-4">
     <div class="row">
         <div class="col-12">
-            <div class="card shadow-sm">
-                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+            <div class="card shadow-lg">
+                <div class="card-header d-flex justify-content-between align-items-center">
                     <div>
                         <h5 class="mb-0">
-                            <i class="bi bi-chat-dots"></i> Conversa sobre: @Model.Conversa.Anuncio.Titulo
+                            <i class="bi bi-chat-dots text-primary me-2"></i> 
+                            Conversa sobre: <span class="text-primary">@Model.Conversa.Anuncio.Titulo</span>
                         </h5>
-                        <small>Com: @nomeOutroUtilizador</small>
+                        <small class="text-muted">
+                            <i class="bi bi-person me-1"></i> Com: @nomeOutroUtilizador
+                        </small>
                     </div>
-                    <a asp-controller="Anuncio" asp-action="Details" asp-route-id="@Model.Conversa.AnuncioId" class="btn btn-light btn-sm">
-                        <i class="bi bi-arrow-left"></i> Voltar ao Anúncio
+                    <a asp-controller="Anuncio" asp-action="Details" asp-route-id="@Model.Conversa.AnuncioId" class="btn btn-outline-primary btn-sm">
+                        <i class="bi bi-arrow-left me-1"></i> Ver Anúncio
                     </a>
                 </div>
-                <div class="card-body" style="height: 500px; overflow-y: auto;" id="chatMessages">
+                <div class="card-body" style="height: 500px; overflow-y: auto; background-color: var(--bg-secondary);" id="chatMessages">
                     @if (Model.Mensagens.Any())
                     {
                         @foreach (var mensagem in Model.Mensagens)
                         {
                             var isMinhaMensagem = mensagem.RemetenteId == userId;
                             <div class="d-flex mb-3 @(isMinhaMensagem ? "justify-content-end" : "justify-content-start")">
-                                <div class="card @(isMinhaMensagem ? "bg-primary text-white" : "bg-light")" style="max-width: 70%;">
-                                    <div class="card-body p-2">
-                                        <p class="mb-1">@mensagem.Conteudo</p>
-                                        <small class="@(isMinhaMensagem ? "text-white-50" : "text-muted")">
-                                            @mensagem.DataEnvio?.ToString("dd/MM/yyyy HH:mm")
-                                        </small>
-                                    </div>
+                                <div class="@(isMinhaMensagem ? "bg-primary text-white" : "bg-light") rounded p-3" style="max-width: 70%;">
+                                    <p class="mb-1 @(isMinhaMensagem ? "text-white" : "text-primary")">@mensagem.Conteudo</p>
+                                    <small class="@(isMinhaMensagem ? "text-white-50" : "text-muted")">
+                                        @mensagem.DataEnvio?.ToString("dd/MM/yyyy HH:mm")
+                                    </small>
                                 </div>
                             </div>
                         }
@@ -43,7 +44,7 @@
                     else
                     {
                         <div class="text-center text-muted py-5">
-                            <i class="bi bi-chat" style="font-size: 3rem;"></i>
+                            <i class="bi bi-chat" style="font-size: 3rem; opacity: 0.3;"></i>
                             <p class="mt-3">Ainda não há mensagens nesta conversa.</p>
                             <p>Envia a primeira mensagem!</p>
                         </div>
@@ -52,9 +53,9 @@
                 <div class="card-footer">
                     <form id="formMensagem" onsubmit="enviarMensagem(event)">
                         <div class="input-group">
-                            <input type="text" class="form-control" id="inputMensagem" placeholder="Escreve uma mensagem..." required>
+                            <input type="text" class="form-control" id="inputMensagem" placeholder="Escreve uma mensagem..." required autocomplete="off">
                             <button type="submit" class="btn btn-primary">
-                                <i class="bi bi-send"></i> Enviar
+                                <i class="bi bi-send me-1"></i> Enviar
                             </button>
                         </div>
                     </form>
@@ -90,12 +91,10 @@
             $.ajax({
                 url: '/Conversa/EnviarMensagem',
                 type: 'POST',
+                contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
                 data: {
                     conversaId: conversaId,
                     mensagem: mensagem
-                },
-                headers: {
-                    'RequestVerificationToken': $('input[name="__RequestVerificationToken"]').val()
                 },
                 success: function(response) {
                     if (response.success) {
@@ -113,15 +112,25 @@
         }
 
         function adicionarMensagemAoChat(mensagem) {
-            var isMinhaMensagem = true; // Sempre true porque acabamos de enviar
             var html = '<div class="d-flex mb-3 justify-content-end">' +
-                      '<div class="card bg-primary text-white" style="max-width: 70%;">' +
-                      '<div class="card-body p-2">' +
-                      '<p class="mb-1">' + mensagem.conteudo + '</p>' +
+                      '<div class="bg-primary text-white rounded p-3" style="max-width: 70%; border: 1px solid var(--border-color);">' +
+                      '<p class="mb-1 text-white">' + escapeHtml(mensagem.conteudo) + '</p>' +
                       '<small class="text-white-50">' + mensagem.dataEnvio + '</small>' +
-                      '</div></div></div>';
+                      '</div></div>';
             
             $('#chatMessages').append(html);
+            scrollToBottom();
+        }
+
+        function escapeHtml(text) {
+            var map = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            };
+            return text.replace(/[&<>"']/g, function(m) { return map[m]; });
         }
 
         // Atualizar mensagens a cada 5 segundos

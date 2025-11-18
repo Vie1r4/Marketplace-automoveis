@@ -1,0 +1,134 @@
+@model IEnumerable<WebApplication1.Models.Favorito>
+@{
+    ViewData["Title"] = "Meus Favoritos";
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="mb-0">
+                    <i class="bi bi-heart-fill text-primary me-2"></i>
+                    Meus Favoritos
+                </h2>
+                <a asp-controller="Home" asp-action="Index" class="btn btn-outline-primary">
+                    <i class="bi bi-arrow-left me-2"></i> Voltar
+                </a>
+            </div>
+
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    <i class="bi bi-check-circle-fill me-2"></i>
+                    @TempData["SuccessMessage"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
+
+            @if (TempData["ErrorMessage"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <i class="bi bi-exclamation-circle-fill me-2"></i>
+                    @TempData["ErrorMessage"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
+
+            @if (Model != null && Model.Any())
+            {
+                <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 row-cols-xl-4 g-4">
+                    @foreach (var favorito in Model)
+                    {
+                        var anuncio = favorito.Anuncio;
+                        <div class="col">
+                            <div class="card h-100">
+                                @{
+                                    var primeiraImagem = anuncio.ImagemAnuncios?.FirstOrDefault()?.ImagemUrl ?? "/images/placeholder.png";
+                                }
+                                <div class="position-relative overflow-hidden">
+                                    <img src="@primeiraImagem" class="card-img-top" alt="@anuncio.Titulo" style="height: 220px; object-fit: cover;">
+                                    <div class="position-absolute top-0 end-0 m-2">
+                                        <a asp-controller="Favorito" asp-action="RemoverGet" asp-route-anuncioId="@anuncio.AnuncioId" 
+                                           class="btn btn-danger btn-sm" 
+                                           onclick="return confirm('Tem certeza que deseja remover dos favoritos?');">
+                                            <i class="bi bi-heart-fill"></i>
+                                        </a>
+                                    </div>
+                                    @if (anuncio.AceitaRetoma == true)
+                                    {
+                                        <div class="position-absolute top-0 start-0 m-2">
+                                            <span class="badge bg-primary">
+                                                <i class="bi bi-arrow-repeat"></i> Retoma
+                                            </span>
+                                        </div>
+                                    }
+                                </div>
+
+                                <div class="card-body d-flex flex-column">
+                                    <div class="mb-2">
+                                        @if (anuncio.Modelo != null && anuncio.Modelo.Marca != null)
+                                        {
+                                            <small class="text-muted text-uppercase" style="font-size: 0.75rem; letter-spacing: 0.5px;">
+                                                @anuncio.Modelo.Marca.Nome
+                                            </small>
+                                        }
+                                    </div>
+                                    <h5 class="card-title mb-3" style="min-height: 3rem;">@anuncio.Titulo</h5>
+                                    
+                                    <div class="mb-3">
+                                        <h4 class="text-primary mb-0 fw-bold">
+                                            @anuncio.Preco.ToString("C", new System.Globalization.CultureInfo("pt-PT"))
+                                        </h4>
+                                    </div>
+
+                                    <div class="d-flex flex-wrap gap-3 mb-3" style="font-size: 0.875rem;">
+                                        <span class="text-muted">
+                                            <i class="bi bi-calendar-event text-primary"></i> @anuncio.Ano
+                                        </span>
+                                        <span class="text-muted">
+                                            <i class="bi bi-speedometer2 text-primary"></i> @anuncio.Quilometragem.ToString("N0") km
+                                        </span>
+                                        @if (anuncio.TipoCombustivel != null)
+                                        {
+                                            <span class="text-muted">
+                                                <i class="bi bi-fuel-pump text-primary"></i> @anuncio.TipoCombustivel.Nome
+                                            </span>
+                                        }
+                                    </div>
+
+                                    @if (!string.IsNullOrEmpty(anuncio.Localizacao))
+                                    {
+                                        <p class="card-text text-muted mb-3" style="font-size: 0.875rem;">
+                                            <i class="bi bi-geo-alt-fill text-primary"></i> @anuncio.Localizacao
+                                        </p>
+                                    }
+
+                                    <div class="mt-auto d-grid gap-2">
+                                        <a asp-controller="Anuncio" asp-action="Details" asp-route-id="@anuncio.AnuncioId" 
+                                           class="btn btn-outline-primary">
+                                            <i class="bi bi-eye me-2"></i> Ver Detalhes
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-5">
+                    <div class="mb-4">
+                        <i class="bi bi-heart" style="font-size: 5rem; color: var(--text-muted);"></i>
+                    </div>
+                    <h3 class="mb-3">Ainda não tens favoritos</h3>
+                    <p class="text-muted mb-4">Adiciona anúncios aos teus favoritos para os encontrares facilmente depois!</p>
+                    <a asp-controller="Home" asp-action="Index" class="btn btn-primary btn-lg">
+                        <i class="bi bi-search me-2"></i> Explorar Anúncios
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+

@@ -135,5 +135,29 @@ namespace WebApplication1.Controllers
 
             return Json(new { isFavorito = existe });
         }
+
+        /// <summary>
+        /// Exibe a lista de favoritos do comprador
+        /// </summary>
+        /// <returns>View com lista de favoritos</returns>
+        [HttpGet]
+        public async Task<IActionResult> Index()
+        {
+            var compradorId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+
+            var favoritos = await _context.Favoritos
+                .Where(f => f.CompradorId == compradorId)
+                .Include(f => f.Anuncio)
+                    .ThenInclude(a => a.Modelo)
+                        .ThenInclude(m => m.Marca)
+                .Include(f => f.Anuncio)
+                    .ThenInclude(a => a.ImagemAnuncios)
+                .Include(f => f.Anuncio)
+                    .ThenInclude(a => a.Vendedor)
+                .OrderByDescending(f => f.DataAdicionado)
+                .ToListAsync();
+
+            return View(favoritos);
+        }
     }
 }

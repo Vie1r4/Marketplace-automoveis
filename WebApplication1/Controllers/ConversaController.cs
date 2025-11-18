@@ -157,6 +157,7 @@ namespace WebApplication1.Controllers
         /// <param name="mensagem">Conteúdo da mensagem</param>
         /// <returns>JSON com resultado</returns>
         [HttpPost]
+        [IgnoreAntiforgeryToken]
         public async Task<IActionResult> EnviarMensagem(int conversaId, string mensagem)
         {
             if (string.IsNullOrWhiteSpace(mensagem))
