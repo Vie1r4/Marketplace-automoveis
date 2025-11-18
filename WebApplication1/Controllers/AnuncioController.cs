@@ -179,6 +179,9 @@ namespace WebApplication1.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(AnuncioCreateViewModel viewModel)
         {
+            // Remover validação obrigatória para NovasImagens durante a edição
+            ModelState.Remove(nameof(viewModel.NovasImagens));
+            
             if (!ModelState.IsValid)
             {
                 await PopularDropdownsVM(viewModel);
