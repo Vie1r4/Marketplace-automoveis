@@ -99,13 +99,13 @@
 
                     @* 2. Adicionar Novas Imagens (opcional) *@
                     <div class="mb-3">
-                        <label asp-for="NovasImagens" class="form-label">Adicionar Novas Imagens (opcional)</label>
-                        <input asp-for="NovasImagens" class="form-control" type="file" multiple accept="image/*" id="novasImagensInput" />
-                        <small class="form-text text-muted">Pode selecionar várias imagens novas. Formatos aceites: JPG, PNG, GIF, WEBP</small>
+                        <label for="novasImagensInput" class="form-label fw-bold">📷 Adicionar Novas Imagens <span class="text-muted">(opcional)</span></label>
+                        <input asp-for="NovasImagens" class="form-control form-control-lg" type="file" multiple accept="image/*" id="novasImagensInput" />
+                        <small class="form-text text-muted d-block mt-2">
+                            <i class="bi bi-info-circle"></i> Pode selecionar várias imagens (JPG, PNG, GIF, WEBP)
+                        </small>
                     </div>
-
-                    @* Container para as pré-visualizações *@
-                    <div id="previewContainer"></div>
+                    <div id="previewContainer" class="mt-3"></div>
 
                 </div>
             </div>
