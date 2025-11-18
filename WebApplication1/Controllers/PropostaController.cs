@@ -158,19 +158,26 @@ namespace WebApplication1.Controllers
                 }
 
                 // Criar mensagem automática sobre a proposta
-                var mensagemProposta = new Mensagem
+                try
                 {
-                    ConversaId = conversa.ConversaId,
-                    RemetenteId = compradorId,
-                    DestinatarioId = anuncioCompleto.VendedorId,
-                    PropostaId = proposta.PropostaId,
-                    Conteudo = $"Fiz uma proposta de {proposta.ValorProposta.ToString("C", new CultureInfo("pt-PT"))}" + 
-                               (!string.IsNullOrEmpty(proposta.Mensagem) ? $": {proposta.Mensagem}" : ""),
-                    DataEnvio = DateTime.UtcNow,
-                    Lida = false
-                };
-                _context.Mensagems.Add(mensagemProposta);
-                await _context.SaveChangesAsync();
+                    var mensagemProposta = new Mensagem
+                    {
+                        ConversaId = conversa.ConversaId,
+                        RemetenteId = compradorId,
+                        DestinatarioId = anuncioCompleto.VendedorId,
+                        PropostaId = proposta.PropostaId,
+                        Conteudo = $"Fiz uma proposta de {proposta.ValorProposta.ToString("C", new CultureInfo("pt-PT"))}" + 
+                                   (!string.IsNullOrEmpty(proposta.Mensagem) ? $": {proposta.Mensagem}" : ""),
+                        DataEnvio = DateTime.UtcNow,
+                        Lida = false
+                    };
+                    _context.Mensagems.Add(mensagemProposta);
+                    await _context.SaveChangesAsync();
+                }
+                catch (Exception)
+                {
+                    // Se falhar ao criar mensagem, continua mesmo assim - a proposta já foi criada
+                }
             }
 
             TempData["SuccessMessage"] = "Proposta enviada com sucesso! O vendedor será notificado.";
