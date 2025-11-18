@@ -1,4 +1,4 @@
-﻿@model IEnumerable<WebApplication1.Models.Anuncio>
+﻿@model WebApplication1.ViewModels.FiltroAnunciosViewModel
 @{
     ViewData["Title"] = "Página Principal";
 }
@@ -76,21 +76,114 @@
     </div>
 </section>
 
+@* --- SECÇÃO DE FILTROS --- *@
+<section id="filtros" class="mb-4">
+    <div class="container">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">
+                    <i class="bi bi-funnel me-2"></i>Filtrar Anúncios
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="get" asp-action="Index" id="filtroForm">
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <label class="form-label">Marca</label>
+                            <select asp-for="MarcaId" asp-items="Model.Marcas" class="form-select" id="marcaSelect">
+                                <option value="">Todas as marcas</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Modelo</label>
+                            <select asp-for="ModeloId" asp-items="Model.Modelos" class="form-select" id="modeloSelect">
+                                <option value="">Todos os modelos</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Combustível</label>
+                            <select asp-for="TipoCombustivelId" asp-items="Model.TiposCombustivel" class="form-select">
+                                <option value="">Todos</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Tipo de Caixa</label>
+                            <select asp-for="TipoCaixaId" asp-items="Model.TiposCaixa" class="form-select">
+                                <option value="">Todos</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Preço Mínimo (€)</label>
+                            <input asp-for="PrecoMinimo" type="number" class="form-control" min="0" step="100" />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Preço Máximo (€)</label>
+                            <input asp-for="PrecoMaximo" type="number" class="form-control" min="0" step="100" />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Ano Mínimo</label>
+                            <input asp-for="AnoMinimo" type="number" class="form-control" min="1900" max="2026" />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Ano Máximo</label>
+                            <input asp-for="AnoMaximo" type="number" class="form-control" min="1900" max="2026" />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Quilometragem Máxima (km)</label>
+                            <input asp-for="QuilometragemMaxima" type="number" class="form-control" min="0" step="1000" />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Localização</label>
+                            <input asp-for="Localizacao" type="text" class="form-control" placeholder="Ex: Lisboa, Porto..." />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Aceita Retoma</label>
+                            <select asp-for="AceitaRetoma" class="form-select">
+                                <option value="">Todos</option>
+                                <option value="true">Sim</option>
+                                <option value="false">Não</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3 d-flex align-items-end">
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="bi bi-search me-2"></i>Filtrar
+                            </button>
+                        </div>
+                    </div>
+                    @if (Model.MarcaId.HasValue || Model.ModeloId.HasValue || Model.PrecoMinimo.HasValue || Model.PrecoMaximo.HasValue)
+                    {
+                        <div class="mt-3">
+                            <a asp-action="Index" class="btn btn-outline-secondary btn-sm">
+                                <i class="bi bi-x-circle me-2"></i>Limpar Filtros
+                            </a>
+                        </div>
+                    }
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
 @* --- SECÇÃO DE ANÚNCIOS --- *@
 <section id="anuncios" class="mb-5">
     <div class="container">
-        <div class="text-center mb-5">
-            <h2 class="display-5 fw-bold mb-3">
-                <i class="bi bi-grid-3x3-gap text-primary me-2"></i>
-                Anúncios em Destaque
-            </h2>
-            <p class="text-muted lead">Descubra os melhores veículos disponíveis na nossa plataforma</p>
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2 class="display-5 fw-bold mb-2">
+                    <i class="bi bi-grid-3x3-gap text-primary me-2"></i>
+                    Anúncios
+                </h2>
+                @if (Model.TotalResultados > 0)
+                {
+                    <p class="text-muted">Encontrados <strong>@Model.TotalResultados</strong> anúncio(s)</p>
+                }
+            </div>
         </div>
 
-        @if (Model != null && Model.Any())
+        @if (Model.Anuncios != null && Model.Anuncios.Any())
         {
             <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 row-cols-xl-4 g-4">
-                @foreach (var anuncio in Model)
+                @foreach (var anuncio in Model.Anuncios)
                 {
                     <div class="col">
                         <div class="card h-100">
@@ -182,3 +275,43 @@
         }
     </div>
 </section>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            // Dropdowns em cascata: Marca -> Modelo
+            $('#marcaSelect').on('change', function () {
+                var marcaId = $(this).val();
+                var modeloSelect = $('#modeloSelect');
+                
+                modeloSelect.empty();
+                modeloSelect.append($('<option/>', { value: '', text: 'Todos os modelos' }));
+                
+                if (marcaId) {
+                    modeloSelect.append($('<option/>', { value: '', text: '-- Carregando... --' }));
+                    
+                    $.ajax({
+                        url: '@Url.Action("GetModelosPorMarca", "Home")',
+                        type: 'GET',
+                        data: { marcaId: marcaId },
+                        success: function (data) {
+                            modeloSelect.empty();
+                            modeloSelect.append($('<option/>', { value: '', text: 'Todos os modelos' }));
+                            
+                            $.each(data, function (index, modelo) {
+                                modeloSelect.append($('<option/>', {
+                                    value: modelo.modeloId,
+                                    text: modelo.nome
+                                }));
+                            });
+                        },
+                        error: function () {
+                            modeloSelect.empty();
+                            modeloSelect.append($('<option/>', { value: '', text: 'Erro ao carregar modelos' }));
+                        }
+                    });
+                }
+            });
+        });
+    </script>
+}

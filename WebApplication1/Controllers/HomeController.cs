@@ -1,7 +1,10 @@
 using Microsoft.AspNetCore.Mvc;
 using System.Diagnostics;
-using WebApplication1.Models; // Importa os teus Modelos
-using Microsoft.EntityFrameworkCore; // Importa o Entity Framework
+using WebApplication1.Models;
+using WebApplication1.ViewModels;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using System.Linq;
 
 namespace WebApplication1.Controllers
 {
@@ -14,20 +17,107 @@ namespace WebApplication1.Controllers
             _context = context;
         }
 
-        // Método Index ATUALIZADO
-        public async Task<IActionResult> Index()
+        // MÃ©todo Index com filtros
+        public async Task<IActionResult> Index(int? marcaId, int? modeloId, int? tipoCombustivelId, 
+            int? tipoCaixaId, decimal? precoMinimo, decimal? precoMaximo, 
+            int? anoMinimo, int? anoMaximo, int? quilometragemMaxima, 
+            bool? aceitaRetoma, string? localizacao)
         {
-            var anuncios = await _context.Anuncios
+            var viewModel = new FiltroAnunciosViewModel
+            {
+                MarcaId = marcaId,
+                ModeloId = modeloId,
+                TipoCombustivelId = tipoCombustivelId,
+                TipoCaixaId = tipoCaixaId,
+                PrecoMinimo = precoMinimo,
+                PrecoMaximo = precoMaximo,
+                AnoMinimo = anoMinimo,
+                AnoMaximo = anoMaximo,
+                QuilometragemMaxima = quilometragemMaxima,
+                AceitaRetoma = aceitaRetoma,
+                Localizacao = localizacao
+            };
+
+            // Popular dropdowns
+            viewModel.Marcas = new SelectList(await _context.Marcas.OrderBy(m => m.Nome).ToListAsync(), "MarcaId", "Nome", marcaId);
+            viewModel.TiposCombustivel = new SelectList(await _context.TipoCombustivels.ToListAsync(), "TipoCombustivelId", "Nome", tipoCombustivelId);
+            viewModel.TiposCaixa = new SelectList(await _context.TipoCaixas.ToListAsync(), "TipoCaixaId", "Nome", tipoCaixaId);
+
+            // Carregar modelos se houver marca selecionada
+            if (marcaId.HasValue)
+            {
+                viewModel.Modelos = new SelectList(
+                    await _context.Modelos.Where(m => m.MarcaId == marcaId.Value).OrderBy(m => m.Nome).ToListAsync(),
+                    "ModeloId", "Nome", modeloId);
+            }
+            else
+            {
+                viewModel.Modelos = new SelectList(new List<Modelo>(), "ModeloId", "Nome");
+            }
+
+            // Aplicar filtros
+            var query = _context.Anuncios
                 .Include(a => a.Modelo)
                     .ThenInclude(m => m.Marca)
                 .Include(a => a.Vendedor)
                 .Include(a => a.ImagemAnuncios)
-                .Include(a => a.TipoCombustivel) // <-- Inclui o combustível
+                .Include(a => a.TipoCombustivel)
+                .Where(a => a.EstadoAnuncio == "Ativo")
+                .AsQueryable();
+
+            if (marcaId.HasValue)
+                query = query.Where(a => a.Modelo.MarcaId == marcaId.Value);
+
+            if (modeloId.HasValue)
+                query = query.Where(a => a.ModeloId == modeloId.Value);
+
+            if (tipoCombustivelId.HasValue)
+                query = query.Where(a => a.TipoCombustivelId == tipoCombustivelId.Value);
+
+            if (tipoCaixaId.HasValue)
+                query = query.Where(a => a.TipoCaixaId == tipoCaixaId.Value);
+
+            if (precoMinimo.HasValue)
+                query = query.Where(a => a.Preco >= precoMinimo.Value);
+
+            if (precoMaximo.HasValue)
+                query = query.Where(a => a.Preco <= precoMaximo.Value);
+
+            if (anoMinimo.HasValue)
+                query = query.Where(a => a.Ano >= anoMinimo.Value);
+
+            if (anoMaximo.HasValue)
+                query = query.Where(a => a.Ano <= anoMaximo.Value);
+
+            if (quilometragemMaxima.HasValue)
+                query = query.Where(a => a.Quilometragem <= quilometragemMaxima.Value);
+
+            if (aceitaRetoma.HasValue)
+                query = query.Where(a => a.AceitaRetoma == aceitaRetoma.Value);
+
+            if (!string.IsNullOrWhiteSpace(localizacao))
+                query = query.Where(a => a.Localizacao != null && a.Localizacao.Contains(localizacao));
+
+            viewModel.Anuncios = await query
                 .OrderByDescending(a => a.DataPublicacao)
-                .Take(12)
                 .ToListAsync();
 
-            return View(anuncios);
+            viewModel.TotalResultados = viewModel.Anuncios.Count();
+
+            return View(viewModel);
+        }
+
+        // MÃ©todo AJAX para carregar modelos por marca
+        [HttpGet]
+        public async Task<IActionResult> GetModelosPorMarca(int marcaId)
+        {
+            var modelos = await _context.Modelos
+                .Where(m => m.MarcaId == marcaId)
+                .OrderBy(m => m.Nome)
+                .Select(m => new { m.ModeloId, m.Nome })
+                .ToListAsync();
+
+            return Json(modelos);
         }
 
         public IActionResult Privacy()
@@ -38,7 +128,6 @@ namespace WebApplication1.Controllers
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
         public IActionResult Error()
         {
-            // Isto usa o Models/ErrorViewModel.cs
             return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
         }
     }
