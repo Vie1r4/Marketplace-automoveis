@@ -194,9 +194,9 @@ namespace WebApplication1.Controllers
         /// Cancela uma proposta pendente
         /// </summary>
         /// <param name="propostaId">ID da proposta</param>
-        /// <returns>Redireciona para o perfil</returns>
+        /// <returns>JSON ou redireciona para o perfil</returns>
         [HttpPost]
-        [ValidateAntiForgeryToken]
+        [IgnoreAntiforgeryToken]
         public async Task<IActionResult> Cancelar(int propostaId)
         {
             var compradorId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
@@ -206,18 +206,34 @@ namespace WebApplication1.Controllers
 
             if (proposta == null)
             {
+                // Se for requisição AJAX, retorna JSON
+                if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
+                {
+                    return Json(new { success = false, message = "Proposta não encontrada." });
+                }
                 TempData["ErrorMessage"] = "Proposta não encontrada.";
                 return RedirectToAction("Index", "Comprador");
             }
 
             if (proposta.EstadoProposta != "Pendente")
             {
+                // Se for requisição AJAX, retorna JSON
+                if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
+                {
+                    return Json(new { success = false, message = "Apenas propostas pendentes podem ser canceladas." });
+                }
                 TempData["ErrorMessage"] = "Apenas propostas pendentes podem ser canceladas.";
                 return RedirectToAction("Index", "Comprador");
             }
 
             proposta.EstadoProposta = "Cancelada";
             await _context.SaveChangesAsync();
+
+            // Se for requisição AJAX, retorna JSON
+            if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
+            {
+                return Json(new { success = true, message = "Proposta cancelada com sucesso." });
+            }
 
             TempData["SuccessMessage"] = "Proposta cancelada com sucesso.";
             return RedirectToAction("Index", "Comprador");
