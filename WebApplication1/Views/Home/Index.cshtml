@@ -79,14 +79,21 @@
 @* --- SECÇÃO DE FILTROS --- *@
 <section id="filtros" class="mb-4">
     <div class="container">
-        <div class="card shadow-sm">
-            <div class="card-header bg-primary text-white">
-                <h5 class="mb-0">
-                    <i class="bi bi-funnel me-2"></i>Filtrar Anúncios
-                </h5>
-            </div>
-            <div class="card-body">
-                <form method="get" asp-action="Index" id="filtroForm">
+        <div class="text-center mb-3">
+            <button type="button" class="btn btn-primary btn-lg" data-bs-toggle="collapse" data-bs-target="#painelFiltros" aria-expanded="false" aria-controls="painelFiltros" id="btnFiltrar">
+                <i class="bi bi-funnel me-2"></i>Filtrar Anúncios
+            </button>
+        </div>
+        
+        <div class="collapse" id="painelFiltros">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-funnel me-2"></i>Filtros de Pesquisa
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="get" asp-action="Index" id="filtroForm">
                     <div class="row g-3">
                         <div class="col-md-3">
                             <label class="form-label">Marca</label>
@@ -158,7 +165,8 @@
                             </a>
                         </div>
                     }
-                </form>
+                    </form>
+                </div>
             </div>
         </div>
     </div>
@@ -279,6 +287,21 @@
 @section Scripts {
     <script>
         $(document).ready(function () {
+            // Expandir painel de filtros se houver filtros ativos
+            @{
+                bool temFiltros = Model.MarcaId.HasValue || Model.ModeloId.HasValue || Model.TipoCombustivelId.HasValue || 
+                    Model.TipoCaixaId.HasValue || Model.PrecoMinimo.HasValue || Model.PrecoMaximo.HasValue || 
+                    Model.AnoMinimo.HasValue || Model.AnoMaximo.HasValue || Model.QuilometragemMaxima.HasValue || 
+                    Model.AceitaRetoma.HasValue || !string.IsNullOrWhiteSpace(Model.Localizacao);
+            }
+            
+            @if (temFiltros)
+            {
+                <text>
+                $('#painelFiltros').collapse('show');
+                </text>
+            }
+            
             // Dropdowns em cascata: Marca -> Modelo
             $('#marcaSelect').on('change', function () {
                 var marcaId = $(this).val();
