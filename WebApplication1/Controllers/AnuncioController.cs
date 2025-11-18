@@ -363,6 +363,43 @@ namespace WebApplication1.Controllers
             var vendedorId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
             if (anuncio.VendedorId != vendedorId) return Forbid();
 
+            // 1. Apagar mensagens relacionadas às conversas deste anúncio
+            var conversas = await _context.Conversas
+                .Where(c => c.AnuncioId == id)
+                .Include(c => c.Mensagems)
+                .ToListAsync();
+
+            foreach (var conversa in conversas)
+            {
+                _context.Mensagems.RemoveRange(conversa.Mensagems);
+            }
+
+            // 2. Apagar conversas relacionadas ao anúncio
+            _context.Conversas.RemoveRange(conversas);
+
+            // 3. Apagar propostas relacionadas ao anúncio
+            var propostas = await _context.Proposta
+                .Where(p => p.AnuncioId == id)
+                .ToListAsync();
+            _context.Proposta.RemoveRange(propostas);
+
+            // 4. Apagar favoritos relacionados ao anúncio
+            var favoritos = await _context.Favoritos
+                .Where(f => f.AnuncioId == id)
+                .ToListAsync();
+            _context.Favoritos.RemoveRange(favoritos);
+
+            // 5. Apagar avaliações relacionadas ao anúncio
+            var avaliacoes = await _context.AvaliacaoVendedors
+                .Where(a => a.AnuncioId == id)
+                .ToListAsync();
+            _context.AvaliacaoVendedors.RemoveRange(avaliacoes);
+
+            // 6. Apagar relações AnuncioExtra (tabela de junção) usando SQL direto
+            await _context.Database.ExecuteSqlRawAsync(
+                "DELETE FROM Anuncio_Extra WHERE AnuncioID = {0}", id);
+
+            // 7. Apagar imagens físicas e registos
             foreach (var imagem in anuncio.ImagemAnuncios)
             {
                 string filePath = Path.Combine(_webHostEnvironment.WebRootPath, imagem.ImagemUrl.TrimStart('/'));
@@ -371,7 +408,9 @@ namespace WebApplication1.Controllers
                     System.IO.File.Delete(filePath);
                 }
             }
+            _context.ImagemAnuncios.RemoveRange(anuncio.ImagemAnuncios);
 
+            // 8. Por fim, apagar o anúncio
             _context.Anuncios.Remove(anuncio);
             await _context.SaveChangesAsync();
 
