@@ -1026,6 +1026,8 @@ namespace WebApplication1.Migrations
                     b.Navigation("Anuncio");
 
                     b.Navigation("Comprador");
+
+                    b.Navigation("Mensagems");
                 });
 
             modelBuilder.Entity("WebApplication1.Models.Vendedor", b =>
