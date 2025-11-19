@@ -24,21 +24,12 @@
                 <p class="lead mb-3" style="font-size: 1.1rem; color: var(--text-secondary);">
                     Os melhores veículos usados, semi-novos e clássicos. Uma plataforma confiável para comprar e vender com segurança.
                 </p>
-                <div class="d-flex flex-column flex-md-row gap-3 mb-4">
-                    @if (User.Identity != null && User.Identity.IsAuthenticated)
+                <div class="d-flex flex-column flex-md-row gap-3 mb-4 justify-content-center">
+                    @if (User.Identity != null && User.Identity.IsAuthenticated && User.HasClaim("TipoUtilizador", "Vendedor"))
                     {
-                        @if (User.HasClaim("TipoUtilizador", "Vendedor"))
-                        {
-                            <a asp-controller="Anuncio" asp-action="Create" class="btn btn-primary">
-                                <i class="bi bi-plus-circle me-2"></i> Criar Anúncio
-                            </a>
-                        }
-                        else
-                        {
-                            <a href="#anuncios" class="btn btn-primary" onclick="document.getElementById('anuncios').scrollIntoView({behavior: 'smooth'}); return false;">
-                                <i class="bi bi-search me-2"></i> Ver Anúncios
-                            </a>
-                        }
+                        <a asp-controller="Anuncio" asp-action="Create" class="btn btn-primary">
+                            <i class="bi bi-plus-circle me-2"></i> Criar Anúncio
+                        </a>
                     }
                     else
                     {
@@ -46,7 +37,7 @@
                             <i class="bi bi-person-plus me-2"></i> Começar Agora
                         </a>
                     }
-                    <a href="#anuncios" class="btn btn-outline-primary" onclick="document.getElementById('anuncios').scrollIntoView({behavior: 'smooth'}); return false;">
+                    <a href="#anuncios" class="btn btn-outline-primary" id="btnExplorar">
                         <i class="bi bi-search me-2"></i> Explorar Anúncios
                     </a>
                 </div>
@@ -296,6 +287,15 @@
 @section Scripts {
     <script>
         $(document).ready(function () {
+            // Botão Explorar Anúncios - scroll suave
+            $('#btnExplorar').on('click', function(e) {
+                e.preventDefault();
+                var target = document.getElementById('anuncios');
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+            
             // Expandir painel de filtros se houver filtros ativos
             @{
                 bool temFiltros = Model.MarcaId.HasValue || Model.ModeloId.HasValue || Model.TipoCombustivelId.HasValue || 
