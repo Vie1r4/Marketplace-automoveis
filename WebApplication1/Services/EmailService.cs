@@ -33,10 +33,17 @@ namespace WebApplication1.Services
                     return false;
                 }
 
+                // Remover espaços da senha (senha de app pode ter espaços)
+                var senhaLimpa = _emailSettings.SmtpPassword?.Replace(" ", "") ?? string.Empty;
+
+                _logger.LogInformation("Tentando enviar email para: {Para}, Assunto: {Assunto}", para, assunto);
+                _logger.LogInformation("SMTP Server: {Server}, Port: {Port}, Username: {Username}", 
+                    _emailSettings.SmtpServer, _emailSettings.SmtpPort, _emailSettings.SmtpUsername);
+
                 using (var client = new SmtpClient(_emailSettings.SmtpServer, _emailSettings.SmtpPort))
                 {
                     client.EnableSsl = _emailSettings.EnableSsl;
-                    client.Credentials = new NetworkCredential(_emailSettings.SmtpUsername, _emailSettings.SmtpPassword);
+                    client.Credentials = new NetworkCredential(_emailSettings.SmtpUsername, senhaLimpa);
 
                     using (var mensagem = new MailMessage())
                     {
