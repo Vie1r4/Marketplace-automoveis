@@ -96,59 +96,97 @@
         @* Coluna de Chat (principal) *@
         <div class="col-lg-8">
             <div class="card shadow-lg">
-                <div class="card-header d-flex justify-content-between align-items-center">
-                    <div>
-                        <h5 class="mb-0">
-                            <i class="bi bi-chat-dots text-primary me-2"></i> 
-                            Conversa sobre: <span class="text-primary">@Model.Conversa.Anuncio.Titulo</span>
-                        </h5>
-                        <small class="text-muted">
-                            <i class="bi bi-person me-1"></i> Com: @nomeOutroUtilizador
-                        </small>
+                <div class="card-header bg-white border-bottom d-flex justify-content-between align-items-center py-3">
+                    <div class="d-flex align-items-center">
+                        <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center me-3" style="width: 45px; height: 45px; font-weight: bold; font-size: 1rem;">
+                            @(!string.IsNullOrEmpty(nomeOutroUtilizador) ? nomeOutroUtilizador.Substring(0, 1).ToUpper() : "?")
+                        </div>
+                        <div>
+                            <h5 class="mb-0 fw-bold">
+                                <i class="bi bi-chat-dots text-primary me-2"></i> 
+                                @Model.Conversa.Anuncio.Titulo
+                            </h5>
+                            <small class="text-muted">
+                                <i class="bi bi-person me-1"></i> Com: <span class="text-primary fw-semibold">@nomeOutroUtilizador</span>
+                            </small>
+                        </div>
                     </div>
-                    <a asp-controller="Anuncio" asp-action="Details" asp-route-id="@Model.Conversa.AnuncioId" class="btn btn-outline-primary btn-sm">
+                    <a asp-controller="Anuncio" asp-action="Details" asp-route-id="@Model.Conversa.AnuncioId" class="btn btn-outline-primary btn-sm rounded-pill">
                         <i class="bi bi-arrow-left me-1"></i> Ver Anúncio
                     </a>
                 </div>
-                <div class="card-body" style="height: 500px; overflow-y: auto; background-color: var(--bg-secondary);" id="chatMessages">
-                    @if (Model.Mensagens.Any())
-                    {
-                        @foreach (var mensagem in Model.Mensagens)
+                <div class="card-body p-0" style="height: 500px; overflow-y: auto; background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);" id="chatMessages">
+                    <div class="p-3">
+                        @if (Model.Mensagens.Any())
                         {
-                            var isMinhaMensagem = mensagem.RemetenteId == userId;
-                            var isProposta = mensagem.PropostaId.HasValue;
-                            <div class="d-flex mb-3 @(isMinhaMensagem ? "justify-content-end" : "justify-content-start")">
-                                <div class="@(isMinhaMensagem ? "bg-primary text-white" : "bg-light") rounded p-3" style="max-width: 70%; position: relative;">
-                                    @if (isProposta)
+                            @foreach (var mensagem in Model.Mensagens)
+                            {
+                                var isMinhaMensagem = mensagem.RemetenteId == userId;
+                                var isProposta = mensagem.PropostaId.HasValue;
+                                var nomeRemetente = isMinhaMensagem ? "Tu" : (isComprador ? Model.Conversa.Vendedor.NomeCompleto : Model.Conversa.Comprador.NomeCompleto);
+                                var inicialRemetente = !string.IsNullOrEmpty(nomeRemetente) ? nomeRemetente.Substring(0, 1).ToUpper() : "?";
+                                
+                                <div class="d-flex mb-4 @(isMinhaMensagem ? "justify-content-end" : "justify-content-start")">
+                                    @if (!isMinhaMensagem)
                                     {
-                                        <div class="mb-2">
-                                            <i class="bi bi-file-earmark-text me-1"></i>
-                                            <small class="@(isMinhaMensagem ? "text-white-50" : "text-muted")">Mensagem relacionada a uma proposta</small>
+                                        <div class="d-flex align-items-end me-2">
+                                            <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center" style="width: 40px; height: 40px; font-weight: bold; font-size: 0.9rem;">
+                                                @inicialRemetente
+                                            </div>
                                         </div>
                                     }
-                                    <p class="mb-1 @(isMinhaMensagem ? "text-white" : "text-primary")">@mensagem.Conteudo</p>
-                                    <small class="@(isMinhaMensagem ? "text-white-50" : "text-muted")">
-                                        @mensagem.DataEnvio?.ToString("dd/MM/yyyy HH:mm")
-                                    </small>
+                                    <div class="@(isMinhaMensagem ? "bg-primary text-white" : "bg-white shadow-sm") rounded-4 p-3" style="max-width: 70%; position: relative; border-radius: 18px !important;">
+                                        @if (isProposta)
+                                        {
+                                            <div class="mb-2 pb-2 border-bottom @(isMinhaMensagem ? "border-white border-opacity-25" : "border-secondary border-opacity-25")">
+                                                <i class="bi bi-file-earmark-text me-1"></i>
+                                                <small class="@(isMinhaMensagem ? "text-white-50" : "text-muted") fw-bold">Mensagem relacionada a uma proposta</small>
+                                            </div>
+                                        }
+                                        <p class="mb-2 @(isMinhaMensagem ? "text-white" : "text-dark")" style="word-wrap: break-word; line-height: 1.5;">@mensagem.Conteudo</p>
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <small class="@(isMinhaMensagem ? "text-white-50" : "text-muted")" style="font-size: 0.75rem;">
+                                                @mensagem.DataEnvio?.ToString("HH:mm")
+                                            </small>
+                                            @if (isMinhaMensagem && mensagem.Lida == true)
+                                            {
+                                                <i class="bi bi-check2-all text-white-50 ms-2" style="font-size: 0.75rem;"></i>
+                                            }
+                                            else if (isMinhaMensagem)
+                                            {
+                                                <i class="bi bi-check2 text-white-50 ms-2" style="font-size: 0.75rem;"></i>
+                                            }
+                                        </div>
+                                    </div>
+                                    @if (isMinhaMensagem)
+                                    {
+                                        <div class="d-flex align-items-end ms-2">
+                                            <div class="rounded-circle bg-success text-white d-flex align-items-center justify-content-center" style="width: 40px; height: 40px; font-weight: bold; font-size: 0.9rem;">
+                                                T
+                                            </div>
+                                        </div>
+                                    }
                                 </div>
+                            }
+                        }
+                        else
+                        {
+                            <div class="text-center text-muted py-5">
+                                <div class="mb-4">
+                                    <i class="bi bi-chat-dots" style="font-size: 4rem; opacity: 0.2;"></i>
+                                </div>
+                                <h5 class="text-muted">Ainda não há mensagens</h5>
+                                <p class="text-muted">Envia a primeira mensagem para começar a conversa!</p>
                             </div>
                         }
-                    }
-                    else
-                    {
-                        <div class="text-center text-muted py-5">
-                            <i class="bi bi-chat" style="font-size: 3rem; opacity: 0.3;"></i>
-                            <p class="mt-3">Ainda não há mensagens nesta conversa.</p>
-                            <p>Envia a primeira mensagem!</p>
-                        </div>
-                    }
+                    </div>
                 </div>
-                <div class="card-footer">
+                <div class="card-footer bg-white border-top p-3">
                     <form id="formMensagem" onsubmit="enviarMensagem(event)">
                         <div class="input-group">
-                            <input type="text" class="form-control" id="inputMensagem" placeholder="Escreve uma mensagem..." required autocomplete="off">
-                            <button type="submit" class="btn btn-primary">
-                                <i class="bi bi-send me-1"></i> Enviar
+                            <input type="text" class="form-control form-control-lg border-0 rounded-start-pill" id="inputMensagem" placeholder="Escreve uma mensagem..." required autocomplete="off" style="background-color: #f8f9fa;">
+                            <button type="submit" class="btn btn-primary rounded-end-pill px-4" style="border-radius: 0 50px 50px 0 !important;">
+                                <i class="bi bi-send-fill me-1"></i> Enviar
                             </button>
                         </div>
                     </form>
@@ -208,13 +246,19 @@
         }
 
         function adicionarMensagemAoChat(mensagem) {
-            var html = '<div class="d-flex mb-3 justify-content-end">' +
-                      '<div class="bg-primary text-white rounded p-3" style="max-width: 70%;">' +
-                      '<p class="mb-1 text-white">' + escapeHtml(mensagem.conteudo) + '</p>' +
-                      '<small class="text-white-50">' + mensagem.dataEnvio + '</small>' +
+            var hora = new Date(mensagem.dataEnvio).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' });
+            var html = '<div class="d-flex mb-4 justify-content-end">' +
+                      '<div class="bg-primary text-white rounded-4 p-3" style="max-width: 70%; border-radius: 18px !important;">' +
+                      '<p class="mb-2 text-white" style="word-wrap: break-word; line-height: 1.5;">' + escapeHtml(mensagem.conteudo) + '</p>' +
+                      '<div class="d-flex justify-content-between align-items-center">' +
+                      '<small class="text-white-50" style="font-size: 0.75rem;">' + hora + '</small>' +
+                      '<i class="bi bi-check2 text-white-50 ms-2" style="font-size: 0.75rem;"></i>' +
+                      '</div></div>' +
+                      '<div class="d-flex align-items-end ms-2">' +
+                      '<div class="rounded-circle bg-success text-white d-flex align-items-center justify-content-center" style="width: 40px; height: 40px; font-weight: bold; font-size: 0.9rem;">T</div>' +
                       '</div></div>';
             
-            $('#chatMessages').append(html);
+            $('#chatMessages > div').append(html);
             scrollToBottom();
         }
 
