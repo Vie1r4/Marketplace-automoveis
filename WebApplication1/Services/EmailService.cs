@@ -1,7 +1,6 @@
 using System.Net;
 using System.Net.Mail;
 using Microsoft.Extensions.Options;
-using Microsoft.AspNetCore.Hosting;
 
 namespace WebApplication1.Services
 {
