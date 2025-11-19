@@ -370,6 +370,15 @@ namespace WebApplication1.Controllers
                     return Json(new { success = false, message = "Esta proposta já foi processada." });
                 }
 
+                // Verificar se RemetenteId e DestinatarioId existem na tabela Autenticado
+                var remetenteExiste = await _context.Autenticados.AnyAsync(a => a.AuthId == vendedorId);
+                var destinatarioExiste = await _context.Autenticados.AnyAsync(a => a.AuthId == proposta.CompradorId);
+
+                if (!remetenteExiste || !destinatarioExiste)
+                {
+                    return Json(new { success = false, message = "Erro: IDs de utilizador inválidos." });
+                }
+
                 // Recusar a proposta
                 proposta.EstadoProposta = "Recusada";
                 await _context.SaveChangesAsync();
@@ -398,16 +407,30 @@ namespace WebApplication1.Controllers
                         await _context.SaveChangesAsync();
                     }
                 }
-                catch (Exception)
+                catch (Exception exMsg)
                 {
                     // Se falhar ao criar mensagem, continua mesmo assim - a proposta já foi recusada
+                    // Log do erro mas não bloqueia a operação
+                    System.Diagnostics.Debug.WriteLine($"Erro ao criar mensagem de recusa: {exMsg.Message}");
                 }
 
                 return Json(new { success = true, message = "Proposta recusada." });
             }
+            catch (Microsoft.EntityFrameworkCore.DbUpdateException dbEx)
+            {
+                // Capturar exceção específica do Entity Framework
+                var innerMessage = dbEx.InnerException?.Message ?? dbEx.Message;
+                return Json(new { success = false, message = $"Erro ao salvar alterações: {innerMessage}" });
+            }
             catch (Exception ex)
             {
-                return Json(new { success = false, message = $"Erro ao recusar proposta: {ex.Message}" });
+                // Capturar exceção interna se existir
+                var errorMessage = ex.Message;
+                if (ex.InnerException != null)
+                {
+                    errorMessage += $" Detalhes: {ex.InnerException.Message}";
+                }
+                return Json(new { success = false, message = $"Erro ao recusar proposta: {errorMessage}" });
             }
         }
     }
