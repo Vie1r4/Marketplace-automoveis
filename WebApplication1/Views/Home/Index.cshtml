@@ -37,7 +37,7 @@
                             <i class="bi bi-person-plus me-2"></i> Começar Agora
                         </a>
                     }
-                    <a href="#anuncios" class="btn btn-outline-primary">
+                    <a href="#anuncios" class="btn btn-outline-primary" onclick="document.getElementById('anuncios').scrollIntoView({behavior: 'smooth'}); return false;">
                         <i class="bi bi-search me-2"></i> Explorar Anúncios
                     </a>
                 </div>
@@ -79,7 +79,7 @@
 @* --- SECÇÃO DE FILTROS --- *@
 <section id="filtros" class="mb-4">
     <div class="container">
-        <div class="text-center mb-3">
+        <div class="mb-3">
             <button type="button" class="btn btn-primary btn-lg" data-bs-toggle="collapse" data-bs-target="#painelFiltros" aria-expanded="false" aria-controls="painelFiltros" id="btnFiltrar">
                 <i class="bi bi-funnel me-2"></i>Filtrar Anúncios
             </button>
