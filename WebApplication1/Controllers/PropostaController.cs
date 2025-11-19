@@ -32,7 +32,7 @@ namespace WebApplication1.Controllers
         {
             var anuncio = await _context.Anuncios
                 .Include(a => a.Modelo)
-                    .ThenInclude(m => m.Marca)
+                    .ThenInclude(m => m.Marca)image.png
                 .FirstOrDefaultAsync(a => a.AnuncioId == anuncioId);
 
             if (anuncio == null)
@@ -342,49 +342,73 @@ namespace WebApplication1.Controllers
         [IgnoreAntiforgeryToken]
         public async Task<IActionResult> Recusar(int propostaId)
         {
-            var vendedorId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-
-            var proposta = await _context.Proposta
-                .Include(p => p.Anuncio)
-                .FirstOrDefaultAsync(p => p.PropostaId == propostaId && p.Anuncio.VendedorId == vendedorId);
-
-            if (proposta == null)
+            try
             {
-                return Json(new { success = false, message = "Proposta não encontrada." });
-            }
+                var vendedorId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
-            if (proposta.EstadoProposta != "Pendente")
-            {
-                return Json(new { success = false, message = "Esta proposta já foi processada." });
-            }
+                var proposta = await _context.Proposta
+                    .Include(p => p.Anuncio)
+                    .FirstOrDefaultAsync(p => p.PropostaId == propostaId);
 
-            // Recusar a proposta
-            proposta.EstadoProposta = "Recusada";
-            await _context.SaveChangesAsync();
-
-            // Criar mensagem automática sobre a recusa
-            var conversa = await _context.Conversas
-                .FirstOrDefaultAsync(c => c.AnuncioId == proposta.AnuncioId && 
-                                         c.CompradorId == proposta.CompradorId && 
-                                         c.VendedorId == vendedorId);
-
-            if (conversa != null)
-            {
-                var mensagemRecusa = new Mensagem
+                if (proposta == null)
                 {
-                    ConversaId = conversa.ConversaId,
-                    RemetenteId = vendedorId,
-                    DestinatarioId = proposta.CompradorId,
-                    PropostaId = proposta.PropostaId,
-                    Conteudo = $"❌ Proposta de {proposta.ValorProposta.ToString("C", new CultureInfo("pt-PT"))} foi RECUSADA.",
-                    DataEnvio = DateTime.UtcNow,
-                    Lida = false
-                };
-                _context.Mensagems.Add(mensagemRecusa);
-                await _context.SaveChangesAsync();
-            }
+                    return Json(new { success = false, message = "Proposta não encontrada." });
+                }
 
-            return Json(new { success = true, message = "Proposta recusada." });
+                if (proposta.Anuncio == null)
+                {
+                    return Json(new { success = false, message = "Anúncio associado à proposta não encontrado." });
+                }
+
+                if (proposta.Anuncio.VendedorId != vendedorId)
+                {
+                    return Json(new { success = false, message = "Não tem permissão para recusar esta proposta." });
+                }
+
+                if (proposta.EstadoProposta != "Pendente")
+                {
+                    return Json(new { success = false, message = "Esta proposta já foi processada." });
+                }
+
+                // Recusar a proposta
+                proposta.EstadoProposta = "Recusada";
+                await _context.SaveChangesAsync();
+
+                // Criar mensagem automática sobre a recusa (se houver conversa)
+                try
+                {
+                    var conversa = await _context.Conversas
+                        .FirstOrDefaultAsync(c => c.AnuncioId == proposta.AnuncioId && 
+                                                 c.CompradorId == proposta.CompradorId && 
+                                                 c.VendedorId == vendedorId);
+
+                    if (conversa != null)
+                    {
+                        var mensagemRecusa = new Mensagem
+                        {
+                            ConversaId = conversa.ConversaId,
+                            RemetenteId = vendedorId,
+                            DestinatarioId = proposta.CompradorId,
+                            PropostaId = proposta.PropostaId,
+                            Conteudo = $"❌ Proposta de {proposta.ValorProposta.ToString("C", new CultureInfo("pt-PT"))} foi RECUSADA.",
+                            DataEnvio = DateTime.UtcNow,
+                            Lida = false
+                        };
+                        _context.Mensagems.Add(mensagemRecusa);
+                        await _context.SaveChangesAsync();
+                    }
+                }
+                catch (Exception)
+                {
+                    // Se falhar ao criar mensagem, continua mesmo assim - a proposta já foi recusada
+                }
+
+                return Json(new { success = true, message = "Proposta recusada." });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = $"Erro ao recusar proposta: {ex.Message}" });
+            }
         }
     }
 }
