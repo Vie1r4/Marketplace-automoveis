@@ -790,6 +790,13 @@ body > .container {
     color: var(--text-primary);
 }
 
+.hero-section .btn,
+.hero-section a,
+.hero-section .d-flex {
+    position: relative;
+    z-index: 2;
+}
+
 /* --- RESPONSIVIDADE --- */
 @media (max-width: 768px) {
     .hero-section {
