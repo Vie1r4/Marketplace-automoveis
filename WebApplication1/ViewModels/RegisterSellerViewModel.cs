@@ -26,6 +26,18 @@ namespace WebApplication1.ViewModels
         [StringLength(9, MinimumLength = 9, ErrorMessage = "O NIF deve ter 9 dígitos")]
         public string? NIF { get; set; }
 
+        [Display(Name = "Morada")]
+        [StringLength(255, ErrorMessage = "A morada não pode exceder 255 caracteres")]
+        public string? Morada { get; set; }
+
+        [Display(Name = "Localidade")]
+        [StringLength(100, ErrorMessage = "A localidade não pode exceder 100 caracteres")]
+        public string? Localidade { get; set; }
+
+        [Display(Name = "Código Postal")]
+        [StringLength(10, ErrorMessage = "O código postal não pode exceder 10 caracteres")]
+        public string? CodigoPostal { get; set; }
+
         [Required(ErrorMessage = "A password é obrigatória")]
         [DataType(DataType.Password)]
         [StringLength(100, MinimumLength = 6, ErrorMessage = "A password deve ter pelo menos 6 caracteres")]

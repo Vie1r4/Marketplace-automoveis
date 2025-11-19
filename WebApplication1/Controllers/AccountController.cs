@@ -149,7 +149,10 @@ namespace WebApplication1.Controllers
                 VendedorId = autenticado.AuthId,
                 NomeCompleto = model.NomeCompleto,
                 Telefone = model.Telefone,
-                Nif = model.NIF
+                Nif = model.NIF,
+                Morada = model.Morada,
+                Localidade = model.Localidade,
+                CodigoPostal = model.CodigoPostal
             };
             _context.Vendedors.Add(vendedor);
             await _context.SaveChangesAsync();
@@ -203,7 +206,10 @@ namespace WebApplication1.Controllers
                 CompradorId = autenticado.AuthId,
                 NomeCompleto = model.NomeCompleto,
                 Telefone = model.Telefone,
-                Nif = model.NIF
+                Nif = model.NIF,
+                Morada = model.Morada,
+                Localidade = model.Localidade,
+                CodigoPostal = model.CodigoPostal
             };
             _context.Compradors.Add(comprador);
             await _context.SaveChangesAsync();
