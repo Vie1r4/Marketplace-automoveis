@@ -370,15 +370,6 @@ namespace WebApplication1.Controllers
                     return Json(new { success = false, message = "Esta proposta já foi processada." });
                 }
 
-                // Verificar se RemetenteId e DestinatarioId existem na tabela Autenticado
-                var remetenteExiste = await _context.Autenticados.AnyAsync(a => a.AuthId == vendedorId);
-                var destinatarioExiste = await _context.Autenticados.AnyAsync(a => a.AuthId == proposta.CompradorId);
-
-                if (!remetenteExiste || !destinatarioExiste)
-                {
-                    return Json(new { success = false, message = "Erro: IDs de utilizador inválidos." });
-                }
-
                 // Recusar a proposta
                 proposta.EstadoProposta = "Recusada";
                 await _context.SaveChangesAsync();
