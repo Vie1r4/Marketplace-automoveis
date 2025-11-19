@@ -19,6 +19,9 @@ namespace WebApplication1.ViewModels
         public bool? AceitaRetoma { get; set; }
         public string? Localizacao { get; set; }
 
+        // Ordenação
+        public string? OrdenarPor { get; set; }
+
         // Dropdowns
         public SelectList? Marcas { get; set; }
         public SelectList? Modelos { get; set; }

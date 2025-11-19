@@ -21,7 +21,7 @@ namespace WebApplication1.Controllers
         public async Task<IActionResult> Index(int? marcaId, int? modeloId, int? tipoCombustivelId, 
             int? tipoCaixaId, decimal? precoMinimo, decimal? precoMaximo, 
             int? anoMinimo, int? anoMaximo, int? quilometragemMaxima, 
-            bool? aceitaRetoma, string? localizacao)
+            bool? aceitaRetoma, string? localizacao, string? ordenarPor)
         {
             var viewModel = new FiltroAnunciosViewModel
             {
@@ -35,7 +35,8 @@ namespace WebApplication1.Controllers
                 AnoMaximo = anoMaximo,
                 QuilometragemMaxima = quilometragemMaxima,
                 AceitaRetoma = aceitaRetoma,
-                Localizacao = localizacao
+                Localizacao = localizacao,
+                OrdenarPor = ordenarPor ?? "DataDesc"
             };
 
             // Popular dropdowns
@@ -98,9 +99,23 @@ namespace WebApplication1.Controllers
             if (!string.IsNullOrWhiteSpace(localizacao))
                 query = query.Where(a => a.Localizacao != null && a.Localizacao.Contains(localizacao));
 
-            viewModel.Anuncios = await query
-                .OrderByDescending(a => a.DataPublicacao)
-                .ToListAsync();
+            // Ordenação
+            var ordem = ordenarPor ?? "DataDesc";
+            query = ordem switch
+            {
+                "PrecoAsc" => query.OrderBy(a => a.Preco),
+                "PrecoDesc" => query.OrderByDescending(a => a.Preco),
+                "AnoDesc" => query.OrderByDescending(a => a.Ano),
+                "AnoAsc" => query.OrderBy(a => a.Ano),
+                "QuilometragemAsc" => query.OrderBy(a => a.Quilometragem),
+                "QuilometragemDesc" => query.OrderByDescending(a => a.Quilometragem),
+                "MarcaAsc" => query.OrderBy(a => a.Modelo.Marca.Nome).ThenBy(a => a.Modelo.Nome),
+                "MarcaDesc" => query.OrderByDescending(a => a.Modelo.Marca.Nome).ThenBy(a => a.Modelo.Nome),
+                "DataAsc" => query.OrderBy(a => a.DataPublicacao),
+                _ => query.OrderByDescending(a => a.DataPublicacao) // DataDesc ou padrão
+            };
+
+            viewModel.Anuncios = await query.ToListAsync();
 
             viewModel.TotalResultados = viewModel.Anuncios.Count();
 
