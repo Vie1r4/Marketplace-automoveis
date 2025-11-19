@@ -2,15 +2,21 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using WebApplication1.Models;
 using WebApplication1.Data; // Importar o Seeder
+using WebApplication1.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// --- Configuração da Base de Dados ---
+// --- Configuraï¿½ï¿½o da Base de Dados ---
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 builder.Services.AddDbContext<MarketplaceVeiculosContext>(options =>
     options.UseSqlServer(connectionString));
 
-// --- Configuração da Autenticação ---
+// --- Configurao do ServiÃ§o de Email ---
+builder.Services.Configure<EmailSettings>(
+    builder.Configuration.GetSection("EmailSettings"));
+builder.Services.AddScoped<IEmailService, EmailService>();
+
+// --- Configuraï¿½ï¿½o da Autenticaï¿½ï¿½o ---
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
     {
@@ -21,7 +27,7 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
         options.SlidingExpiration = true;
     });
 
-// --- Configuração da Autorização (Regras) ---
+// --- Configuraï¿½ï¿½o da Autorizaï¿½ï¿½o (Regras) ---
 builder.Services.AddAuthorization(options =>
 {
     options.AddPolicy("ApenasVendedores", policy =>
@@ -46,13 +52,13 @@ using (var scope = app.Services.CreateScope())
         var context = services.GetRequiredService<MarketplaceVeiculosContext>();
         var env = services.GetRequiredService<IWebHostEnvironment>();
 
-        // --- ALTERAÇÃO AQUI ---
+        // --- ALTERAï¿½ï¿½O AQUI ---
         // 1. Chama o Seeder de Tipos Comuns
         await DataSeeder.SeedTiposComunsAsync(context);
 
         // 2. Chama o Seeder de Marcas/Modelos (que usa o JSON)
         await DataSeeder.SeedMarcasEModelosAsync(context, env);
-        // --- FIM DA ALTERAÇÃO ---
+        // --- FIM DA ALTERAï¿½ï¿½O ---
     }
     catch (Exception ex)
     {

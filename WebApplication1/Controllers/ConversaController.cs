@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
 using WebApplication1.Models;
 using WebApplication1.ViewModels;
+using WebApplication1.Services;
 
 namespace WebApplication1.Controllers
 {
@@ -14,10 +15,12 @@ namespace WebApplication1.Controllers
     public class ConversaController : Controller
     {
         private readonly MarketplaceVeiculosContext _context;
+        private readonly IEmailService _emailService;
 
-        public ConversaController(MarketplaceVeiculosContext context)
+        public ConversaController(MarketplaceVeiculosContext context, IEmailService emailService)
         {
             _context = context;
+            _emailService = emailService;
         }
 
         /// <summary>
@@ -261,6 +264,11 @@ namespace WebApplication1.Controllers
             var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
             var conversa = await _context.Conversas
+                .Include(c => c.Anuncio)
+                .Include(c => c.Comprador)
+                    .ThenInclude(comp => comp.CompradorNavigation)
+                .Include(c => c.Vendedor)
+                    .ThenInclude(vend => vend.VendedorNavigation)
                 .FirstOrDefaultAsync(c => c.ConversaId == conversaId);
 
             if (conversa == null)
@@ -294,6 +302,46 @@ namespace WebApplication1.Controllers
             var mensagemCompleta = await _context.Mensagems
                 .Include(m => m.Remetente)
                 .FirstOrDefaultAsync(m => m.MensagemId == novaMensagem.MensagemId);
+
+            // Enviar notificação por email ao destinatário
+            try
+            {
+                Autenticado? destinatario = null;
+                string nomeRemetente = "";
+                
+                if (conversa.CompradorId == userId)
+                {
+                    // Remetente é comprador, destinatário é vendedor
+                    destinatario = conversa.Vendedor?.VendedorNavigation;
+                    nomeRemetente = conversa.Comprador?.NomeCompleto ?? conversa.Comprador?.CompradorNavigation?.Username ?? "Comprador";
+                }
+                else
+                {
+                    // Remetente é vendedor, destinatário é comprador
+                    destinatario = conversa.Comprador?.CompradorNavigation;
+                    nomeRemetente = conversa.Vendedor?.NomeCompleto ?? conversa.Vendedor?.VendedorNavigation?.Username ?? "Vendedor";
+                }
+
+                if (destinatario != null && !string.IsNullOrEmpty(destinatario.Email))
+                {
+                    string nomeDestinatario = conversa.CompradorId == destinatarioId 
+                        ? (conversa.Comprador?.NomeCompleto ?? destinatario.Username ?? "Utilizador")
+                        : (conversa.Vendedor?.NomeCompleto ?? destinatario.Username ?? "Utilizador");
+
+                    await _emailService.EnviarNotificacaoNovaMensagemAsync(
+                        destinatario.Email,
+                        nomeDestinatario,
+                        nomeRemetente,
+                        novaMensagem.Conteudo,
+                        conversa.Anuncio?.Titulo ?? "Anúncio",
+                        conversa.ConversaId
+                    );
+                }
+            }
+            catch (Exception)
+            {
+                // Se falhar ao enviar email, continua mesmo assim - não bloqueia a operação
+            }
 
             return Json(new 
             { 

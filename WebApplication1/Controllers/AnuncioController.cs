@@ -6,6 +6,7 @@ using WebApplication1.ViewModels;
 using Microsoft.AspNetCore.Authorization; // Para proteger as páginas
 using System.Security.Claims; // Para encontrar o ID do utilizador logado
 using System.Linq;
+using WebApplication1.Services;
 
 namespace WebApplication1.Controllers
 {
@@ -14,11 +15,13 @@ namespace WebApplication1.Controllers
     {
         private readonly MarketplaceVeiculosContext _context;
         private readonly IWebHostEnvironment _webHostEnvironment;
+        private readonly IEmailService _emailService;
 
-        public AnuncioController(MarketplaceVeiculosContext context, IWebHostEnvironment webHostEnvironment)
+        public AnuncioController(MarketplaceVeiculosContext context, IWebHostEnvironment webHostEnvironment, IEmailService emailService)
         {
             _context = context;
             _webHostEnvironment = webHostEnvironment;
+            _emailService = emailService;
         }
 
         // --- 1. MOSTRAR O FORMULÁRIO DE CRIAÇÃO [GET] ---
@@ -84,6 +87,29 @@ namespace WebApplication1.Controllers
 
             // Processar imagens usando método helper unificado
             await ProcessarImagensAsync(anuncio.AnuncioId, viewModel.NovasImagens);
+
+            // Enviar notificação por email ao vendedor sobre o status do anúncio
+            try
+            {
+                var vendedor = await _context.Vendedors
+                    .Include(v => v.VendedorNavigation)
+                    .FirstOrDefaultAsync(v => v.VendedorId == vendedorId);
+
+                if (vendedor?.VendedorNavigation != null && !string.IsNullOrEmpty(vendedor.VendedorNavigation.Email))
+                {
+                    await _emailService.EnviarNotificacaoStatusAnuncioAsync(
+                        vendedor.VendedorNavigation.Email,
+                        vendedor.NomeCompleto,
+                        anuncio.Titulo,
+                        anuncio.EstadoAnuncio,
+                        anuncio.AnuncioId
+                    );
+                }
+            }
+            catch (Exception)
+            {
+                // Se falhar ao enviar email, continua mesmo assim - não bloqueia a operação
+            }
 
             TempData["SuccessMessage"] = "Anúncio criado com sucesso!";
             return RedirectToAction("Index", "Home");

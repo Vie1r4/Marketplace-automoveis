@@ -6,6 +6,7 @@ using System.Security.Claims;
 using WebApplication1.Models;
 using WebApplication1.ViewModels;
 using System.Globalization;
+using WebApplication1.Services;
 
 namespace WebApplication1.Controllers
 {
@@ -16,10 +17,12 @@ namespace WebApplication1.Controllers
     public class PropostaController : Controller
     {
         private readonly MarketplaceVeiculosContext _context;
+        private readonly IEmailService _emailService;
 
-        public PropostaController(MarketplaceVeiculosContext context)
+        public PropostaController(MarketplaceVeiculosContext context, IEmailService emailService)
         {
             _context = context;
+            _emailService = emailService;
         }
 
         /// <summary>
@@ -131,9 +134,18 @@ namespace WebApplication1.Controllers
             // Criar conversa automaticamente quando uma proposta é feita
             var anuncioCompleto = await _context.Anuncios
                 .Include(a => a.Vendedor)
+                    .ThenInclude(v => v.VendedorNavigation)
+                .Include(a => a.Proposta)
+                    .ThenInclude(p => p.Comprador)
+                        .ThenInclude(c => c.CompradorNavigation)
                 .FirstOrDefaultAsync(a => a.AnuncioId == viewModel.AnuncioId);
 
-            if (anuncioCompleto != null)
+            // Buscar dados do comprador para notificação
+            var comprador = await _context.Compradors
+                .Include(c => c.CompradorNavigation)
+                .FirstOrDefaultAsync(c => c.CompradorId == compradorId);
+
+            if (anuncioCompleto != null && comprador != null)
             {
                 var conversaExistente = await _context.Conversas
                     .FirstOrDefaultAsync(c => c.AnuncioId == viewModel.AnuncioId && 
@@ -177,6 +189,27 @@ namespace WebApplication1.Controllers
                 catch (Exception)
                 {
                     // Se falhar ao criar mensagem, continua mesmo assim - a proposta já foi criada
+                }
+
+                // Enviar notificação por email ao vendedor
+                try
+                {
+                    var vendedor = anuncioCompleto.Vendedor;
+                    if (vendedor?.VendedorNavigation != null && !string.IsNullOrEmpty(vendedor.VendedorNavigation.Email))
+                    {
+                        await _emailService.EnviarNotificacaoNovaPropostaAsync(
+                            vendedor.VendedorNavigation.Email,
+                            vendedor.NomeCompleto,
+                            comprador.NomeCompleto,
+                            proposta.ValorProposta,
+                            anuncioCompleto.Titulo,
+                            anuncioCompleto.AnuncioId
+                        );
+                    }
+                }
+                catch (Exception)
+                {
+                    // Se falhar ao enviar email, continua mesmo assim - não bloqueia a operação
                 }
             }
 
@@ -273,10 +306,12 @@ namespace WebApplication1.Controllers
     public class PropostaVendedorController : Controller
     {
         private readonly MarketplaceVeiculosContext _context;
+        private readonly IEmailService _emailService;
 
-        public PropostaVendedorController(MarketplaceVeiculosContext context)
+        public PropostaVendedorController(MarketplaceVeiculosContext context, IEmailService emailService)
         {
             _context = context;
+            _emailService = emailService;
         }
 
         /// <summary>
@@ -292,6 +327,8 @@ namespace WebApplication1.Controllers
 
             var proposta = await _context.Proposta
                 .Include(p => p.Anuncio)
+                .Include(p => p.Comprador)
+                    .ThenInclude(c => c.CompradorNavigation)
                 .FirstOrDefaultAsync(p => p.PropostaId == propostaId && p.Anuncio.VendedorId == vendedorId);
 
             if (proposta == null)
@@ -303,6 +340,11 @@ namespace WebApplication1.Controllers
             {
                 return Json(new { success = false, message = "Esta proposta já foi processada." });
             }
+
+            // Buscar dados do vendedor
+            var vendedor = await _context.Vendedors
+                .Include(v => v.VendedorNavigation)
+                .FirstOrDefaultAsync(v => v.VendedorId == vendedorId);
 
             // Aceitar a proposta
             proposta.EstadoProposta = "Aceite";
@@ -330,6 +372,28 @@ namespace WebApplication1.Controllers
                 await _context.SaveChangesAsync();
             }
 
+            // Enviar notificação por email ao comprador
+            try
+            {
+                if (proposta.Comprador?.CompradorNavigation != null && 
+                    vendedor != null && 
+                    !string.IsNullOrEmpty(proposta.Comprador.CompradorNavigation.Email))
+                {
+                    await _emailService.EnviarNotificacaoPropostaAceiteAsync(
+                        proposta.Comprador.CompradorNavigation.Email,
+                        proposta.Comprador.NomeCompleto,
+                        vendedor.NomeCompleto,
+                        proposta.ValorProposta,
+                        proposta.Anuncio.Titulo,
+                        proposta.AnuncioId
+                    );
+                }
+            }
+            catch (Exception)
+            {
+                // Se falhar ao enviar email, continua mesmo assim - não bloqueia a operação
+            }
+
             return Json(new { success = true, message = "Proposta aceite com sucesso!" });
         }
 
@@ -348,6 +412,8 @@ namespace WebApplication1.Controllers
 
                 var proposta = await _context.Proposta
                     .Include(p => p.Anuncio)
+                    .Include(p => p.Comprador)
+                        .ThenInclude(c => c.CompradorNavigation)
                     .FirstOrDefaultAsync(p => p.PropostaId == propostaId);
 
                 if (proposta == null)
@@ -369,6 +435,11 @@ namespace WebApplication1.Controllers
                 {
                     return Json(new { success = false, message = "Esta proposta já foi processada." });
                 }
+
+                // Buscar dados do vendedor
+                var vendedor = await _context.Vendedors
+                    .Include(v => v.VendedorNavigation)
+                    .FirstOrDefaultAsync(v => v.VendedorId == vendedorId);
 
                 // Recusar a proposta
                 proposta.EstadoProposta = "Recusada";
@@ -403,6 +474,28 @@ namespace WebApplication1.Controllers
                     // Se falhar ao criar mensagem, continua mesmo assim - a proposta já foi recusada
                     // Log do erro mas não bloqueia a operação
                     System.Diagnostics.Debug.WriteLine($"Erro ao criar mensagem de recusa: {exMsg.Message}");
+                }
+
+                // Enviar notificação por email ao comprador
+                try
+                {
+                    if (proposta.Comprador?.CompradorNavigation != null && 
+                        vendedor != null && 
+                        !string.IsNullOrEmpty(proposta.Comprador.CompradorNavigation.Email))
+                    {
+                        await _emailService.EnviarNotificacaoPropostaRecusadaAsync(
+                            proposta.Comprador.CompradorNavigation.Email,
+                            proposta.Comprador.NomeCompleto,
+                            vendedor.NomeCompleto,
+                            proposta.ValorProposta,
+                            proposta.Anuncio.Titulo,
+                            proposta.AnuncioId
+                        );
+                    }
+                }
+                catch (Exception)
+                {
+                    // Se falhar ao enviar email, continua mesmo assim - não bloqueia a operação
                 }
 
                 return Json(new { success = true, message = "Proposta recusada." });
