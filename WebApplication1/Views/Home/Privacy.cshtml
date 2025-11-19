@@ -1,6 +1,291 @@
 ﻿@{
-    ViewData["Title"] = "Privacy Policy";
+    ViewData["Title"] = "Política de Privacidade";
 }
-<h1>@ViewData["Title"]</h1>
 
-<p>Use this page to detail your site's privacy policy.</p>
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card border-0 shadow-lg" style="background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%); border-radius: 15px;">
+                <div class="card-body p-5">
+                    <div class="text-center mb-5">
+                        <i class="bi bi-shield-check text-warning" style="font-size: 3rem;"></i>
+                        <h1 class="mt-3 mb-2">@ViewData["Title"]</h1>
+                        <p class="text-muted">Última atualização: @DateTime.Now.ToString("dd/MM/yyyy")</p>
+                    </div>
+
+                    <div class="privacy-content" style="line-height: 1.8; color: #e0e0e0;">
+                        
+                        <!-- 1. Introdução -->
+                        <section class="mb-5">
+                            <h2 class="text-warning mb-3">
+                                <i class="bi bi-info-circle me-2"></i>1. Introdução
+                            </h2>
+                            <p>
+                                A <strong>Chassos e Vinho Verde</strong> ("nós", "nosso" ou "plataforma") respeita a sua privacidade e está comprometida em proteger os seus dados pessoais. Esta Política de Privacidade explica como recolhemos, usamos, partilhamos e protegemos as suas informações quando utiliza o nosso marketplace de veículos.
+                            </p>
+                            <p>
+                                Ao utilizar a nossa plataforma, concorda com a recolha e utilização de informações de acordo com esta política. Se não concordar com esta política, por favor, não utilize os nossos serviços.
+                            </p>
+                        </section>
+
+                        <!-- 2. Informações que Recolhemos -->
+                        <section class="mb-5">
+                            <h2 class="text-warning mb-3">
+                                <i class="bi bi-database me-2"></i>2. Informações que Recolhemos
+                            </h2>
+                            
+                            <h4 class="mt-4 mb-3">2.1. Informações Fornecidas por Si</h4>
+                            <ul>
+                                <li><strong>Dados de Registo:</strong> Nome completo, email, nome de utilizador, palavra-passe, número de telefone</li>
+                                <li><strong>Informações de Perfil:</strong> NIF, morada, localidade, código postal, foto de perfil (opcional)</li>
+                                <li><strong>Informações de Anúncios:</strong> Dados do veículo (marca, modelo, ano, quilometragem, preço, imagens, descrição, localização)</li>
+                                <li><strong>Mensagens:</strong> Conteúdo das mensagens trocadas entre compradores e vendedores na plataforma</li>
+                                <li><strong>Propostas:</strong> Valor das propostas, mensagens associadas, histórico de negociações</li>
+                            </ul>
+
+                            <h4 class="mt-4 mb-3">2.2. Informações Recolhidas Automaticamente</h4>
+                            <ul>
+                                <li><strong>Dados de Utilização:</strong> Páginas visitadas, tempo de permanência, pesquisas realizadas, interações com anúncios</li>
+                                <li><strong>Dados Técnicos:</strong> Endereço IP, tipo de navegador, sistema operativo, dispositivo utilizado</li>
+                                <li><strong>Cookies e Tecnologias Similares:</strong> Informações recolhidas através de cookies, pixels e outras tecnologias de rastreamento</li>
+                                <li><strong>Localização:</strong> Dados de localização (quando permitido pelas definições do dispositivo)</li>
+                            </ul>
+                        </section>
+
+                        <!-- 3. Como Utilizamos as Suas Informações -->
+                        <section class="mb-5">
+                            <h2 class="text-warning mb-3">
+                                <i class="bi bi-gear me-2"></i>3. Como Utilizamos as Suas Informações
+                            </h2>
+                            <p>Utilizamos as suas informações para os seguintes fins:</p>
+                            <ul>
+                                <li><strong>Prestação de Serviços:</strong> Criar e gerir a sua conta, publicar e gerir anúncios, facilitar comunicações entre utilizadores</li>
+                                <li><strong>Melhorar a Plataforma:</strong> Analisar padrões de utilização, desenvolver novas funcionalidades, personalizar a experiência</li>
+                                <li><strong>Comunicações:</strong> Enviar notificações sobre anúncios, propostas, mensagens e atualizações importantes</li>
+                                <li><strong>Segurança:</strong> Prevenir fraudes, verificar identidades, proteger contra atividades maliciosas</li>
+                                <li><strong>Análise e Investigação:</strong> Realizar estudos de mercado, análises estatísticas e melhorias no serviço</li>
+                                <li><strong>Cumprimento Legal:</strong> Cumprir obrigações legais, responder a solicitações de autoridades competentes</li>
+                            </ul>
+                        </section>
+
+                        <!-- 4. Partilha de Informações -->
+                        <section class="mb-5">
+                            <h2 class="text-warning mb-3">
+                                <i class="bi bi-share me-2"></i>4. Partilha de Informações
+                            </h2>
+                            <p>Podemos partilhar as suas informações nas seguintes situações:</p>
+                            <ul>
+                                <li><strong>Entre Utilizadores:</strong> Quando publica um anúncio, as informações fornecidas são visíveis a outros utilizadores. Ao iniciar uma conversa, o seu nome e perfil ficam visíveis ao outro utilizador</li>
+                                <li><strong>Prestadores de Serviços:</strong> Empresas que nos ajudam a operar a plataforma (hospedagem, processamento de pagamentos, envio de emails)</li>
+                                <li><strong>Cumprimento Legal:</strong> Quando exigido por lei, ordem judicial ou autoridade competente</li>
+                                <li><strong>Proteção de Direitos:</strong> Para proteger os nossos direitos, propriedade ou segurança, bem como dos nossos utilizadores</li>
+                                <li><strong>Transferências Empresariais:</strong> Em caso de fusão, aquisição ou venda de ativos, as informações podem ser transferidas</li>
+                                <li><strong>Com o Seu Consentimento:</strong> Em qualquer outra situação com o seu consentimento explícito</li>
+                            </ul>
+                            <p class="alert alert-info mt-3" style="background-color: rgba(217, 119, 6, 0.15); border-color: var(--cor-marca); color: #FFE8D6;">
+                                <strong>Nota:</strong> Nunca vendemos os seus dados pessoais a terceiros para fins de marketing.
+                            </p>
+                        </section>
+
+                        <!-- 5. Cookies e Tecnologias Similares -->
+                        <section class="mb-5">
+                            <h2 class="text-warning mb-3">
+                                <i class="bi bi-cookie me-2"></i>5. Cookies e Tecnologias Similares
+                            </h2>
+                            <p>
+                                Utilizamos cookies e tecnologias similares para melhorar a sua experiência, analisar o tráfego do site e personalizar conteúdo. Os tipos de cookies que utilizamos incluem:
+                            </p>
+                            <ul>
+                                <li><strong>Cookies Essenciais:</strong> Necessários para o funcionamento básico da plataforma</li>
+                                <li><strong>Cookies de Desempenho:</strong> Recolhem informações sobre como utiliza o site</li>
+                                <li><strong>Cookies de Funcionalidade:</strong> Permitem que o site se lembre das suas preferências</li>
+                                <li><strong>Cookies de Publicidade:</strong> Utilizados para fornecer anúncios relevantes (apenas com o seu consentimento)</li>
+                            </ul>
+                            <p>
+                                Pode gerir ou desativar cookies através das definições do seu navegador. No entanto, desativar cookies pode afetar a funcionalidade do site.
+                            </p>
+                        </section>
+
+                        <!-- 6. Segurança dos Dados -->
+                        <section class="mb-5">
+                            <h2 class="text-warning mb-3">
+                                <i class="bi bi-lock me-2"></i>6. Segurança dos Dados
+                            </h2>
+                            <p>
+                                Implementamos medidas de segurança técnicas e organizacionais adequadas para proteger os seus dados pessoais contra acesso não autorizado, alteração, divulgação ou destruição:
+                            </p>
+                            <ul>
+                                <li>Criptografia de dados em trânsito e em repouso</li>
+                                <li>Palavras-passe hasheadas utilizando algoritmos seguros (BCrypt)</li>
+                                <li>Controlos de acesso rigorosos</li>
+                                <li>Monitorização regular de segurança</li>
+                                <li>Backups regulares dos dados</li>
+                                <li>Proteção contra ataques comuns (SQL injection, XSS, CSRF)</li>
+                            </ul>
+                            <p class="alert alert-warning mt-3" style="background-color: rgba(255, 193, 7, 0.15); border-color: #ffc107; color: #fff3cd;">
+                                <strong>Aviso:</strong> Embora nos esforcemos para proteger os seus dados, nenhum método de transmissão pela Internet é 100% seguro. Utilize palavras-passe fortes e não partilhe as suas credenciais de acesso.
+                            </p>
+                        </section>
+
+                        <!-- 7. Os Seus Direitos -->
+                        <section class="mb-5">
+                            <h2 class="text-warning mb-3">
+                                <i class="bi bi-person-check me-2"></i>7. Os Seus Direitos (RGPD)
+                            </h2>
+                            <p>
+                                De acordo com o Regulamento Geral sobre a Proteção de Dados (RGPD), tem os seguintes direitos:
+                            </p>
+                            <ul>
+                                <li><strong>Direito de Acesso:</strong> Solicitar uma cópia dos dados pessoais que temos sobre si</li>
+                                <li><strong>Direito de Retificação:</strong> Corrigir dados pessoais inexatos ou incompletos</li>
+                                <li><strong>Direito ao Apagamento:</strong> Solicitar a eliminação dos seus dados pessoais (em certas circunstâncias)</li>
+                                <li><strong>Direito à Limitação do Tratamento:</strong> Restringir o tratamento dos seus dados pessoais</li>
+                                <li><strong>Direito à Portabilidade:</strong> Receber os seus dados num formato estruturado e comumente utilizado</li>
+                                <li><strong>Direito de Oposição:</strong> Opor-se ao tratamento dos seus dados pessoais para certas finalidades</li>
+                                <li><strong>Direito de Retirar Consentimento:</strong> Retirar o consentimento dado para o tratamento de dados</li>
+                            </ul>
+                            <p>
+                                Para exercer estes direitos, contacte-nos através do email indicado na secção "Contacto" abaixo.
+                            </p>
+                        </section>
+
+                        <!-- 8. Retenção de Dados -->
+                        <section class="mb-5">
+                            <h2 class="text-warning mb-3">
+                                <i class="bi bi-clock-history me-2"></i>8. Retenção de Dados
+                            </h2>
+                            <p>
+                                Conservamos os seus dados pessoais apenas durante o tempo necessário para cumprir as finalidades descritas nesta política, salvo se um período de retenção mais longo for exigido ou permitido por lei. Os critérios para determinar o período de retenção incluem:
+                            </p>
+                            <ul>
+                                <li>Enquanto mantiver uma conta ativa na plataforma</li>
+                                <li>Durante o período necessário para cumprir obrigações legais</li>
+                                <li>Para resolver disputas e fazer cumprir os nossos acordos</li>
+                                <li>Quando a eliminação for solicitada, procedemos dentro de prazos razoáveis</li>
+                            </ul>
+                        </section>
+
+                        <!-- 9. Dados de Menores -->
+                        <section class="mb-5">
+                            <h2 class="text-warning mb-3">
+                                <i class="bi bi-shield-exclamation me-2"></i>9. Proteção de Menores
+                            </h2>
+                            <p>
+                                Os nossos serviços são destinados a utilizadores com idade igual ou superior a 18 anos. Não recolhemos intencionalmente dados pessoais de menores de idade. Se tomarmos conhecimento de que recolhemos dados de um menor sem consentimento parental, tomaremos medidas para eliminar essas informações o mais rapidamente possível.
+                            </p>
+                        </section>
+
+                        <!-- 10. Transferências Internacionais -->
+                        <section class="mb-5">
+                            <h2 class="text-warning mb-3">
+                                <i class="bi bi-globe me-2"></i>10. Transferências Internacionais
+                            </h2>
+                            <p>
+                                Os seus dados podem ser processados e armazenados em servidores localizados fora do Espaço Económico Europeu (EEE). Quando isso acontece, garantimos que são implementadas salvaguardas adequadas, incluindo o uso de cláusulas contratuais padrão aprovadas pela Comissão Europeia, para proteger os seus dados.
+                            </p>
+                        </section>
+
+                        <!-- 11. Alterações a Esta Política -->
+                        <section class="mb-5">
+                            <h2 class="text-warning mb-3">
+                                <i class="bi bi-arrow-repeat me-2"></i>11. Alterações a Esta Política
+                            </h2>
+                            <p>
+                                Podemos atualizar esta Política de Privacidade periodicamente para refletir mudanças nas nossas práticas ou por outros motivos operacionais, legais ou regulamentares. Notificaremos sobre alterações significativas através de:
+                            </p>
+                            <ul>
+                                <li>Notificação no site com destaque</li>
+                                <li>Email para o endereço associado à sua conta</li>
+                                <li>Atualização da data de "Última atualização" no topo desta página</li>
+                            </ul>
+                            <p>
+                                A continuação da utilização dos nossos serviços após as alterações constitui aceitação da política atualizada.
+                            </p>
+                        </section>
+
+                        <!-- 12. Contacto -->
+                        <section class="mb-4">
+                            <h2 class="text-warning mb-3">
+                                <i class="bi bi-envelope me-2"></i>12. Contacto
+                            </h2>
+                            <p>
+                                Se tiver questões, preocupações ou pedidos relacionados com esta Política de Privacidade ou com o tratamento dos seus dados pessoais, contacte-nos:
+                            </p>
+                            <div class="contact-info p-4 rounded" style="background-color: rgba(217, 119, 6, 0.1); border-left: 4px solid var(--cor-marca);">
+                                <p class="mb-2">
+                                    <strong><i class="bi bi-building me-2"></i>Chassos e Vinho Verde</strong>
+                                </p>
+                                <p class="mb-2">
+                                    <i class="bi bi-envelope me-2"></i><strong>Email:</strong> privacidade@chassosvinhoverde.pt
+                                </p>
+                                <p class="mb-0">
+                                    <i class="bi bi-clock me-2"></i><strong>Horário de Atendimento:</strong> Segunda a Sexta, 9h - 18h
+                                </p>
+                            </div>
+                            <p class="mt-3">
+                                Também tem o direito de apresentar uma queixa à <strong>Comissão Nacional de Proteção de Dados (CNPD)</strong> se considerar que o tratamento dos seus dados pessoais viola a legislação aplicável:
+                            </p>
+                            <p class="ms-4">
+                                <strong>CNPD</strong><br>
+                                Rua de São Bento, nº 148, 3º, 1200-821 Lisboa<br>
+                                Email: geral@cnpd.pt<br>
+                                Website: <a href="https://www.cnpd.pt" target="_blank" class="text-warning">www.cnpd.pt</a>
+                            </p>
+                        </section>
+
+                        <!-- Conclusão -->
+                        <div class="text-center mt-5 pt-4 border-top border-secondary">
+                            <p class="text-muted mb-0">
+                                <small>
+                                    Ao utilizar a nossa plataforma, confirma que leu e compreendeu esta Política de Privacidade.<br>
+                                    Obrigado por confiar na <strong>Chassos e Vinho Verde</strong>.
+                                </small>
+                            </p>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .privacy-content h2 {
+        border-bottom: 2px solid var(--cor-marca);
+        padding-bottom: 0.5rem;
+        margin-top: 2rem;
+    }
+    
+    .privacy-content h4 {
+        color: #f0f0f0;
+        margin-top: 1.5rem;
+    }
+    
+    .privacy-content ul {
+        margin-left: 1.5rem;
+        margin-bottom: 1rem;
+    }
+    
+    .privacy-content ul li {
+        margin-bottom: 0.5rem;
+    }
+    
+    .privacy-content strong {
+        color: var(--cor-marca-light);
+    }
+    
+    @@media (max-width: 768px) {
+        .card-body {
+            padding: 2rem !important;
+        }
+        
+        h1 {
+            font-size: 2rem !important;
+        }
+        
+        h2 {
+            font-size: 1.5rem !important;
+        }
+    }
+</style>
