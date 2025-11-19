@@ -32,7 +32,7 @@ namespace WebApplication1.Controllers
         {
             var anuncio = await _context.Anuncios
                 .Include(a => a.Modelo)
-                    .ThenInclude(m => m.Marca)image.png
+                    .ThenInclude(m => m.Marca)
                 .FirstOrDefaultAsync(a => a.AnuncioId == anuncioId);
 
             if (anuncio == null)
