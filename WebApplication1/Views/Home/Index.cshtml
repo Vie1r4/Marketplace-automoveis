@@ -25,20 +25,11 @@
                     Os melhores veículos usados, semi-novos e clássicos. Uma plataforma confiável para comprar e vender com segurança.
                 </p>
                 <div class="d-flex flex-column flex-md-row gap-3 mb-4 justify-content-center">
-                    @if (User.Identity != null && User.Identity.IsAuthenticated)
+                    @if (User.Identity != null && User.Identity.IsAuthenticated && User.HasClaim("TipoUtilizador", "Vendedor"))
                     {
-                        @if (User.HasClaim("TipoUtilizador", "Vendedor"))
-                        {
-                            <a asp-controller="Anuncio" asp-action="Create" class="btn btn-primary" style="position: relative; z-index: 10;">
-                                <i class="bi bi-plus-circle me-2"></i> Criar Anúncio
-                            </a>
-                        }
-                        else if (User.HasClaim("TipoUtilizador", "Comprador"))
-                        {
-                            <a href="#anuncios" class="btn btn-primary" id="btnVerAnuncios" style="position: relative; z-index: 10;">
-                                <i class="bi bi-search me-2"></i> Ver Anúncios
-                            </a>
-                        }
+                        <a asp-controller="Anuncio" asp-action="Create" class="btn btn-primary" style="position: relative; z-index: 10;">
+                            <i class="bi bi-plus-circle me-2"></i> Criar Anúncio
+                        </a>
                     }
                     else
                     {
@@ -308,14 +299,6 @@
             
             // Botão Explorar Anúncios - scroll suave
             $(document).on('click', '#btnExplorar', function(e) {
-                e.preventDefault();
-                e.stopPropagation();
-                scrollParaAnuncios();
-                return false;
-            });
-            
-            // Botão Ver Anúncios (para compradores) - scroll suave
-            $(document).on('click', '#btnVerAnuncios', function(e) {
                 e.preventDefault();
                 e.stopPropagation();
                 scrollParaAnuncios();
