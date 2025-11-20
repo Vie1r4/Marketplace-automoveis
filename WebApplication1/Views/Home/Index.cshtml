@@ -50,13 +50,13 @@
                             <a asp-controller="Anuncio" asp-action="Create" class="btn btn-primary" style="position: relative; z-index: 10;">
                                 <i class="bi bi-plus-circle me-2"></i> Criar Anúncio
                             </a>
-                            <a href="#anuncios" class="btn btn-outline-primary" id="btnExplorar" style="position: relative; z-index: 10;">
+                            <a asp-controller="Home" asp-action="Pesquisar" class="btn btn-outline-primary" id="btnExplorar" style="position: relative; z-index: 10;">
                                 <i class="bi bi-search me-2"></i> Explorar Anúncios
                             </a>
                         }
                         else if (User.IsInRole("Comprador") || User.HasClaim("TipoUtilizador", "Comprador"))
                         {
-                            <a href="#anuncios" class="btn btn-primary" id="btnExplorar" style="position: relative; z-index: 10;">
+                            <a asp-controller="Home" asp-action="Pesquisar" class="btn btn-primary" id="btnExplorar" style="position: relative; z-index: 10;">
                                 <i class="bi bi-search me-2"></i> Explorar Anúncios
                             </a>
                         }
@@ -66,7 +66,7 @@
                         <a asp-controller="Account" asp-action="Register" class="btn btn-primary" style="position: relative; z-index: 10;">
                             <i class="bi bi-person-plus me-2"></i> Começar Agora
                         </a>
-                        <a href="#anuncios" class="btn btn-outline-primary" id="btnExplorar" style="position: relative; z-index: 10;">
+                        <a asp-controller="Home" asp-action="Pesquisar" class="btn btn-outline-primary" id="btnExplorar" style="position: relative; z-index: 10;">
                             <i class="bi bi-search me-2"></i> Explorar Anúncios
                         </a>
                     }
@@ -104,16 +104,7 @@
     </div>
 </section>
 
-@* --- SECÇÃO DE FILTROS (REDIRECIONA PARA A PÁGINA DE PESQUISA) --- *@
-<section id="filtros" class="mb-5">
-    <div class="container">
-        <div class="mb-3">
-            <a asp-action="Pesquisar" class="btn btn-primary btn-lg" id="btnFiltrar">
-                <i class="bi bi-funnel me-2"></i>Filtrar Anúncios
-            </a>
-        </div>
-    </div>
-</section>
+@* (Secção de filtros removida da homepage; a pesquisa completa é feita em Home/Pesquisar) *@
 
 @* --- SECÇÃO DE ANÚNCIOS --- *@
 <section id="anuncios" class="mb-5">
