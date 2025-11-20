@@ -38,7 +38,7 @@
                                 <i class="bi bi-house-door"></i> Início
                             </a>
                         </li>
-                        @if (User.Identity != null && User.Identity.IsAuthenticated && User.HasClaim("TipoUtilizador", "Vendedor"))
+                        @if (User.Identity != null && User.Identity.IsAuthenticated && (User.IsInRole("Vendedor") || User.HasClaim("TipoUtilizador", "Vendedor")))
                         {
                             <li class="nav-item">
                                 <a class="nav-link" asp-area="" asp-controller="Anuncio" asp-action="Create">
@@ -51,7 +51,7 @@
                                 </a>
                             </li>
                         }
-                        @if (User.Identity != null && User.Identity.IsAuthenticated && User.HasClaim("TipoUtilizador", "Comprador"))
+                        @if (User.Identity != null && User.Identity.IsAuthenticated && (User.IsInRole("Comprador") || User.HasClaim("TipoUtilizador", "Comprador")))
                         {
                             <li class="nav-item">
                                 <a class="nav-link" asp-controller="Favorito" asp-action="Index">
@@ -76,7 +76,7 @@
                                     <span class="d-none d-md-inline">@(User.Identity.Name ?? "Utilizador")</span>
                                 </a>
                                 <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
-                                    @if (User.HasClaim("TipoUtilizador", "Vendedor"))
+                                    @if (User.IsInRole("Vendedor") || User.HasClaim("TipoUtilizador", "Vendedor"))
                                     {
                                         <li>
                                             <a class="dropdown-item" asp-controller="Perfil" asp-action="Index">
@@ -84,7 +84,7 @@
                                             </a>
                                         </li>
                                     }
-                                    else if (User.HasClaim("TipoUtilizador", "Comprador"))
+                                    else if (User.IsInRole("Comprador") || User.HasClaim("TipoUtilizador", "Comprador"))
                                     {
                                         <li>
                                             <a class="dropdown-item" asp-controller="Comprador" asp-action="Index">
@@ -94,9 +94,11 @@
                                     }
                                     <li><hr class="dropdown-divider"></li>
                                     <li>
-                                        <a class="dropdown-item text-danger" asp-controller="Account" asp-action="Logout">
-                                            <i class="bi bi-box-arrow-right"></i> Sair
-                                        </a>
+                                        <form asp-area="Identity" asp-page="/Account/Logout" method="post" class="d-inline">
+                                            <button type="submit" class="dropdown-item text-danger" style="border: none; background: none; width: 100%; text-align: left;">
+                                                <i class="bi bi-box-arrow-right"></i> Sair
+                                            </button>
+                                        </form>
                                     </li>
                                 </ul>
                             </li>
@@ -104,12 +106,12 @@
                         else
                         {
                             <li class="nav-item">
-                                <a class="nav-link" asp-controller="Account" asp-action="Login">
+                                <a class="nav-link" asp-area="Identity" asp-page="/Account/Login">
                                     <i class="bi bi-box-arrow-in-right"></i> <span class="d-none d-md-inline">Login</span>
                                 </a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link btn btn-primary ms-2 px-3" asp-controller="Account" asp-action="Register">
+                                <a class="nav-link btn btn-primary ms-2 px-3" asp-area="Identity" asp-page="/Account/Register">
                                     <i class="bi bi-person-plus"></i> <span class="d-none d-md-inline">Registar</span>
                                 </a>
                             </li>

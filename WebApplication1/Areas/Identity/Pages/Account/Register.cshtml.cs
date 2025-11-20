@@ -1,0 +1,170 @@
+using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using WebApplication1.Models;
+using WebApplication1.Data;
+
+namespace WebApplication1.Areas.Identity.Pages.Account
+{
+    public class RegisterModel : PageModel
+    {
+        private readonly SignInManager<ApplicationUser> _signInManager;
+        private readonly UserManager<ApplicationUser> _userManager;
+        private readonly IUserStore<ApplicationUser> _userStore;
+        private readonly IUserEmailStore<ApplicationUser> _emailStore;
+        private readonly ILogger<RegisterModel> _logger;
+        private readonly RoleManager<IdentityRole> _roleManager;
+        private readonly MarketplaceVeiculosContext _marketplaceContext;
+
+        public RegisterModel(
+            UserManager<ApplicationUser> userManager,
+            IUserStore<ApplicationUser> userStore,
+            SignInManager<ApplicationUser> signInManager,
+            ILogger<RegisterModel> logger,
+            RoleManager<IdentityRole> roleManager,
+            MarketplaceVeiculosContext marketplaceContext)
+        {
+            _userManager = userManager;
+            _userStore = userStore;
+            _emailStore = GetEmailStore();
+            _signInManager = signInManager;
+            _logger = logger;
+            _roleManager = roleManager;
+            _marketplaceContext = marketplaceContext;
+        }
+
+        [BindProperty]
+        public InputModel Input { get; set; } = new();
+
+        public string? ReturnUrl { get; set; }
+
+        public SelectList Roles { get; set; } = new(new List<IdentityRole>(), "Name", "Name");
+
+        public class InputModel
+        {
+            [Required(ErrorMessage = "Email é obrigatório")]
+            [EmailAddress(ErrorMessage = "Email inválido")]
+            [Display(Name = "Email")]
+            public string Email { get; set; } = string.Empty;
+
+            [Required(ErrorMessage = "UserName é obrigatório")]
+            [StringLength(100, ErrorMessage = "O UserName deve ter entre {2} e {1} caracteres.", MinimumLength = 3)]
+            [Display(Name = "UserName")]
+            public string UserName { get; set; } = string.Empty;
+
+            [Required(ErrorMessage = "Password é obrigatória")]
+            [StringLength(100, ErrorMessage = "A password deve ter pelo menos {2} caracteres.", MinimumLength = 6)]
+            [DataType(DataType.Password)]
+            [Display(Name = "Password")]
+            public string Password { get; set; } = string.Empty;
+
+            [DataType(DataType.Password)]
+            [Display(Name = "Confirmar Password")]
+            [Compare("Password", ErrorMessage = "As passwords não coincidem.")]
+            public string ConfirmPassword { get; set; } = string.Empty;
+
+            [Required(ErrorMessage = "Tipo de utilizador é obrigatório")]
+            [Display(Name = "Tipo de Utilizador")]
+            public string Role { get; set; } = string.Empty;
+        }
+
+        public async Task OnGetAsync(string? returnUrl = null)
+        {
+            ReturnUrl = returnUrl;
+            
+            // Carregar roles para dropdown
+            var roles = _roleManager.Roles.ToList();
+            Roles = new SelectList(roles, "Name", "Name");
+        }
+
+        public async Task<IActionResult> OnPostAsync(string? returnUrl = null)
+        {
+            returnUrl ??= Url.Content("~/");
+            
+            // Carregar roles para dropdown (caso haja erro)
+            var roles = _roleManager.Roles.ToList();
+            Roles = new SelectList(roles, "Name", "Name");
+
+            if (ModelState.IsValid)
+            {
+                var user = CreateUser();
+
+                await _userStore.SetUserNameAsync(user, Input.UserName, CancellationToken.None);
+                await _emailStore.SetEmailAsync(user, Input.Email, CancellationToken.None);
+                
+                user.TipoUtilizador = Input.Role;
+                user.EstadoConta = "Ativo";
+                user.DataRegisto = DateTime.UtcNow;
+
+                var result = await _userManager.CreateAsync(user, Input.Password);
+
+                if (result.Succeeded)
+                {
+                    _logger.LogInformation("Novo utilizador criado com password.");
+
+                    // Atribuir role ao utilizador
+                    await _userManager.AddToRoleAsync(user, Input.Role);
+
+                    // Criar perfil no marketplace (Vendedor ou Comprador)
+                    if (Input.Role == "Vendedor")
+                    {
+                        var vendedor = new Vendedor
+                        {
+                            VendedorId = user.Id,
+                            NomeCompleto = user.NomeCompleto ?? user.UserName!,
+                            RatingMedio = 0,
+                            TotalAvaliacoes = 0
+                        };
+                        _marketplaceContext.Vendedors.Add(vendedor);
+                    }
+                    else if (Input.Role == "Comprador")
+                    {
+                        var comprador = new Comprador
+                        {
+                            CompradorId = user.Id,
+                            NomeCompleto = user.NomeCompleto ?? user.UserName!
+                        };
+                        _marketplaceContext.Compradors.Add(comprador);
+                    }
+                    
+                    await _marketplaceContext.SaveChangesAsync();
+
+                    await _signInManager.SignInAsync(user, isPersistent: false);
+                    return LocalRedirect(returnUrl);
+                }
+                
+                foreach (var error in result.Errors)
+                {
+                    ModelState.AddModelError(string.Empty, error.Description);
+                }
+            }
+
+            return Page();
+        }
+
+        private ApplicationUser CreateUser()
+        {
+            try
+            {
+                return Activator.CreateInstance<ApplicationUser>();
+            }
+            catch
+            {
+                throw new InvalidOperationException($"Não foi possível criar uma instância de '{nameof(ApplicationUser)}'.");
+            }
+        }
+
+        private IUserEmailStore<ApplicationUser> GetEmailStore()
+        {
+            if (!_userManager.SupportsUserEmail)
+            {
+                throw new NotSupportedException("A interface IUserEmailStore requer suporte para email.");
+            }
+            return (IUserEmailStore<ApplicationUser>)_userStore;
+        }
+    }
+}
+
