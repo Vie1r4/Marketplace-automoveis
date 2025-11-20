@@ -27,8 +27,8 @@ var connectionString = builder.Configuration.GetConnectionString("DefaultConnect
 // Usamos QuerySplittingBehavior.SplitQuery para evitar queries gigantes
 // quando existem vários Includes de coleções (melhor performance e elimina warnings 20504).
 builder.Services.AddDbContext<MarketplaceVeiculosContext>(options =>
-    options.UseSqlServer(connectionString)
-           .UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery));
+    options.UseSqlServer(connectionString, sqlOptions =>
+        sqlOptions.UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery)));
 
 // Contexto para ASP.NET Identity (seguindo o tutorial)
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
