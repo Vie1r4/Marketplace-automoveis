@@ -1,0 +1,317 @@
+@model WebApplication1.ViewModels.FiltroAnunciosViewModel
+@{
+    ViewData["Title"] = "Pesquisar Anúncios";
+}
+
+<section class="mb-4">
+    <div class="container">
+        <h1 class="display-5 fw-bold mb-3">
+            <i class="bi bi-search text-primary me-2"></i>Pesquisar Anúncios
+        </h1>
+        <p class="text-muted mb-4">Utiliza os filtros abaixo para encontrar o carro ideal. Os resultados são apresentados com 12 anúncios por página.</p>
+
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-funnel me-2"></i>Filtros de Pesquisa
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="get" asp-action="Pesquisar" id="filtroPesquisaForm">
+                    <input type="hidden" asp-for="OrdenarPor" />
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <label class="form-label">Marca</label>
+                            <select asp-for="MarcaId" asp-items="Model.Marcas" class="form-select" id="marcaSelectPesquisa">
+                                <option value="">Todas as marcas</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Modelo</label>
+                            <select asp-for="ModeloId" asp-items="Model.Modelos" class="form-select" id="modeloSelectPesquisa">
+                                <option value="">Todos os modelos</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Combustível</label>
+                            <select asp-for="TipoCombustivelId" asp-items="Model.TiposCombustivel" class="form-select">
+                                <option value="">Todos</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Tipo de Caixa</label>
+                            <select asp-for="TipoCaixaId" asp-items="Model.TiposCaixa" class="form-select">
+                                <option value="">Todos</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Preço Mínimo (€)</label>
+                            <input asp-for="PrecoMinimo" type="number" class="form-control" min="0" step="100" />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Preço Máximo (€)</label>
+                            <input asp-for="PrecoMaximo" type="number" class="form-control" min="0" step="100" />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Ano Mínimo</label>
+                            <input asp-for="AnoMinimo" type="number" class="form-control" min="1900" max="2026" />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Ano Máximo</label>
+                            <input asp-for="AnoMaximo" type="number" class="form-control" min="1900" max="2026" />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Quilometragem Máxima (km)</label>
+                            <input asp-for="QuilometragemMaxima" type="number" class="form-control" min="0" step="1000" />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Localização</label>
+                            <input asp-for="Localizacao" type="text" class="form-control" placeholder="Ex: Lisboa, Porto..." />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Aceita Retoma</label>
+                            <select asp-for="AceitaRetoma" class="form-select">
+                                <option value="">Todos</option>
+                                <option value="true">Sim</option>
+                                <option value="false">Não</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3 d-flex align-items-end">
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="bi bi-search me-2"></i>Filtrar
+                            </button>
+                        </div>
+                    </div>
+                    @if (Model.MarcaId.HasValue || Model.ModeloId.HasValue || Model.PrecoMinimo.HasValue || Model.PrecoMaximo.HasValue)
+                    {
+                        <div class="mt-3">
+                            <a asp-action="Pesquisar" class="btn btn-outline-secondary btn-sm">
+                                <i class="bi bi-x-circle me-2"></i>Limpar Filtros
+                            </a>
+                        </div>
+                    }
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="mb-5">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+            <div>
+                <h2 class="h3 fw-bold mb-2">
+                    <i class="bi bi-grid-3x3-gap text-primary me-2"></i>
+                    Resultados da Pesquisa
+                </h2>
+                @if (Model.TotalResultados > 0)
+                {
+                    <p class="text-muted mb-0">
+                        Encontrados <strong>@Model.TotalResultados</strong> anúncio(s)
+                        @if (Model.TotalPaginas > 1)
+                        {
+                            <span class="ms-2">(página @Model.PaginaAtual de @Model.TotalPaginas)</span>
+                        }
+                    </p>
+                }
+                else
+                {
+                    <p class="text-muted mb-0">Nenhum anúncio encontrado com os filtros selecionados.</p>
+                }
+            </div>
+            @if (Model.Anuncios != null && Model.Anuncios.Any())
+            {
+                <div class="d-flex align-items-center gap-2">
+                    <label class="form-label mb-0 fw-bold" style="color: var(--text-primary);">
+                        <i class="bi bi-sort-down me-1"></i>Ordenar por:
+                    </label>
+                    <form method="get" asp-action="Pesquisar" class="d-inline" id="ordenacaoPesquisaForm">
+                        <input type="hidden" asp-for="MarcaId" />
+                        <input type="hidden" asp-for="ModeloId" />
+                        <input type="hidden" asp-for="TipoCombustivelId" />
+                        <input type="hidden" asp-for="TipoCaixaId" />
+                        <input type="hidden" asp-for="PrecoMinimo" />
+                        <input type="hidden" asp-for="PrecoMaximo" />
+                        <input type="hidden" asp-for="AnoMinimo" />
+                        <input type="hidden" asp-for="AnoMaximo" />
+                        <input type="hidden" asp-for="QuilometragemMaxima" />
+                        <input type="hidden" asp-for="AceitaRetoma" />
+                        <input type="hidden" asp-for="Localizacao" />
+                        <select asp-for="OrdenarPor" class="form-select form-select-lg ordenacao-select" style="min-width: 280px;" onchange="document.getElementById('ordenacaoPesquisaForm').submit();">
+                            <option value="DataDesc">Mais Recentes</option>
+                            <option value="DataAsc">Mais Antigos</option>
+                            <option value="PrecoAsc">Preço: Menor → Maior</option>
+                            <option value="PrecoDesc">Preço: Maior → Menor</option>
+                            <option value="AnoDesc">Ano: Mais Recente</option>
+                            <option value="AnoAsc">Ano: Mais Antigo</option>
+                            <option value="QuilometragemAsc">Quilometragem: Menor</option>
+                            <option value="QuilometragemDesc">Quilometragem: Maior</option>
+                            <option value="MarcaAsc">Marca/Modelo: A-Z</option>
+                            <option value="MarcaDesc">Marca/Modelo: Z-A</option>
+                        </select>
+                    </form>
+                </div>
+            }
+        </div>
+
+        @if (Model.Anuncios != null && Model.Anuncios.Any())
+        {
+            <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 row-cols-xl-4 g-4">
+                @foreach (var anuncio in Model.Anuncios)
+                {
+                    <div class="col">
+                        <div class="card h-100 anuncio-card">
+                            @{
+                                var primeiraImagem = anuncio.ImagemAnuncios?.FirstOrDefault()?.ImagemUrl ?? "/images/placeholder.png";
+                            }
+                            <div class="position-relative overflow-hidden">
+                                <img src="@primeiraImagem" class="card-img-top" alt="@anuncio.Titulo" style="height: 220px; object-fit: cover;">
+                                <div class="position-absolute top-0 end-0 m-2">
+                                    @if (anuncio.AceitaRetoma == true)
+                                    {
+                                        <span class="badge bg-primary">
+                                            <i class="bi bi-arrow-repeat"></i> Retoma
+                                        </span>
+                                    }
+                                </div>
+                            </div>
+
+                            <div class="card-body d-flex flex-column">
+                                <div class="mb-2">
+                                    @if (anuncio.Modelo != null && anuncio.Modelo.Marca != null)
+                                    {
+                                        <small class="text-muted text-uppercase" style="font-size: 0.75rem; letter-spacing: 0.5px;">
+                                            @anuncio.Modelo.Marca.Nome
+                                        </small>
+                                    }
+                                </div>
+                                <h5 class="card-title mb-3" style="min-height: 3rem;">@anuncio.Titulo</h5>
+
+                                <div class="mb-3">
+                                    <h4 class="text-primary mb-0 fw-bold">
+                                        @anuncio.Preco.ToString("C", new System.Globalization.CultureInfo("pt-PT"))
+                                    </h4>
+                                </div>
+
+                                <div class="d-flex flex-wrap gap-3 mb-3" style="font-size: 0.875rem;">
+                                    <span class="text-muted">
+                                        <i class="bi bi-calendar-event text-primary"></i> @anuncio.Ano
+                                    </span>
+                                    <span class="text-muted">
+                                        <i class="bi bi-speedometer2 text-primary"></i> @anuncio.Quilometragem.ToString("N0") km
+                                    </span>
+                                    @if (anuncio.TipoCombustivel != null)
+                                    {
+                                        <span class="text-muted">
+                                            <i class="bi bi-fuel-pump text-primary"></i> @anuncio.TipoCombustivel.Nome
+                                        </span>
+                                    }
+                                </div>
+
+                                @if (!string.IsNullOrEmpty(anuncio.Localizacao))
+                                {
+                                    <p class="card-text text-muted mb-3" style="font-size: 0.875rem;">
+                                        <i class="bi bi-geo-alt-fill text-primary"></i> @anuncio.Localizacao
+                                    </p>
+                                }
+
+                                <a asp-controller="Anuncio" asp-action="Details" asp-route-id="@anuncio.AnuncioId"
+                                   class="btn btn-outline-primary mt-auto">
+                                    <i class="bi bi-eye me-2"></i> Ver Detalhes
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            @* Paginação *@
+            @if (Model.TotalPaginas > 1)
+            {
+                <nav aria-label="Paginação de anúncios" class="mt-4">
+                    <ul class="pagination justify-content-center">
+                        @{
+                            int paginaAtual = Model.PaginaAtual;
+                            int totalPaginas = Model.TotalPaginas;
+                        }
+
+                        <li class="page-item @(paginaAtual == 1 ? "disabled" : "")">
+                            <a class="page-link"
+                               asp-action="Pesquisar"
+                               asp-route-page="@(paginaAtual - 1)"
+                               asp-route-marcaId="@Model.MarcaId"
+                               asp-route-modeloId="@Model.ModeloId"
+                               asp-route-tipoCombustivelId="@Model.TipoCombustivelId"
+                               asp-route-tipoCaixaId="@Model.TipoCaixaId"
+                               asp-route-precoMinimo="@Model.PrecoMinimo"
+                               asp-route-precoMaximo="@Model.PrecoMaximo"
+                               asp-route-anoMinimo="@Model.AnoMinimo"
+                               asp-route-anoMaximo="@Model.AnoMaximo"
+                               asp-route-quilometragemMaxima="@Model.QuilometragemMaxima"
+                               asp-route-aceitaRetoma="@Model.AceitaRetoma"
+                               asp-route-localizacao="@Model.Localizacao"
+                               asp-route-ordenarPor="@Model.OrdenarPor">
+                                Anterior
+                            </a>
+                        </li>
+
+                        @for (int i = 1; i <= totalPaginas; i++)
+                        {
+                            <li class="page-item @(i == paginaAtual ? "active" : "")">
+                                <a class="page-link"
+                                   asp-action="Pesquisar"
+                                   asp-route-page="@i"
+                                   asp-route-marcaId="@Model.MarcaId"
+                                   asp-route-modeloId="@Model.ModeloId"
+                                   asp-route-tipoCombustivelId="@Model.TipoCombustivelId"
+                                   asp-route-tipoCaixaId="@Model.TipoCaixaId"
+                                   asp-route-precoMinimo="@Model.PrecoMinimo"
+                                   asp-route-precoMaximo="@Model.PrecoMaximo"
+                                   asp-route-anoMinimo="@Model.AnoMinimo"
+                                   asp-route-anoMaximo="@Model.AnoMaximo"
+                                   asp-route-quilometragemMaxima="@Model.QuilometragemMaxima"
+                                   asp-route-aceitaRetoma="@Model.AceitaRetoma"
+                                   asp-route-localizacao="@Model.Localizacao"
+                                   asp-route-ordenarPor="@Model.OrdenarPor">
+                                    @i
+                                </a>
+                            </li>
+                        }
+
+                        <li class="page-item @(paginaAtual == totalPaginas ? "disabled" : "")">
+                            <a class="page-link"
+                               asp-action="Pesquisar"
+                               asp-route-page="@(paginaAtual + 1)"
+                               asp-route-marcaId="@Model.MarcaId"
+                               asp-route-modeloId="@Model.ModeloId"
+                               asp-route-tipoCombustivelId="@Model.TipoCombustivelId"
+                               asp-route-tipoCaixaId="@Model.TipoCaixaId"
+                               asp-route-precoMinimo="@Model.PrecoMinimo"
+                               asp-route-precoMaximo="@Model.PrecoMaximo"
+                               asp-route-anoMinimo="@Model.AnoMinimo"
+                               asp-route-anoMaximo="@Model.AnoMaximo"
+                               asp-route-quilometragemMaxima="@Model.QuilometragemMaxima"
+                               asp-route-aceitaRetoma="@Model.AceitaRetoma"
+                               asp-route-localizacao="@Model.Localizacao"
+                               asp-route-ordenarPor="@Model.OrdenarPor">
+                                Seguinte
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+            }
+        }
+        else
+        {
+            <div class="text-center py-5">
+                <div class="mb-4">
+                    <i class="bi bi-inbox" style="font-size: 5rem; color: var(--text-muted);"></i>
+                </div>
+                <h3 class="mb-3">Nenhum anúncio encontrado</h3>
+                <p class="text-muted mb-0">Tenta ajustar os filtros de pesquisa para veres mais resultados.</p>
+            </div>
+        }
+    </div>
+</section>
+
+

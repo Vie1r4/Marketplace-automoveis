@@ -121,7 +121,7 @@
                     </h5>
                 </div>
                 <div class="card-body">
-                    <form method="get" asp-action="Index" id="filtroForm">
+                    <form method="get" asp-action="Pesquisar" id="filtroForm">
                     <input type="hidden" asp-for="OrdenarPor" />
                     <div class="row g-3">
                         <div class="col-md-3">
@@ -221,39 +221,8 @@
                     </p>
                 }
             </div>
-            @if (Model.Anuncios != null && Model.Anuncios.Any())
-            {
-                <div class="d-flex align-items-center gap-2">
-                    <label class="form-label mb-0 fw-bold" style="color: var(--text-primary);">
-                        <i class="bi bi-sort-down me-1"></i>Ordenar por:
-                    </label>
-                    <form method="get" asp-action="Index" class="d-inline" id="ordenacaoForm">
-                        <input type="hidden" asp-for="MarcaId" />
-                        <input type="hidden" asp-for="ModeloId" />
-                        <input type="hidden" asp-for="TipoCombustivelId" />
-                        <input type="hidden" asp-for="TipoCaixaId" />
-                        <input type="hidden" asp-for="PrecoMinimo" />
-                        <input type="hidden" asp-for="PrecoMaximo" />
-                        <input type="hidden" asp-for="AnoMinimo" />
-                        <input type="hidden" asp-for="AnoMaximo" />
-                        <input type="hidden" asp-for="QuilometragemMaxima" />
-                        <input type="hidden" asp-for="AceitaRetoma" />
-                        <input type="hidden" asp-for="Localizacao" />
-                        <select asp-for="OrdenarPor" class="form-select form-select-lg ordenacao-select" style="min-width: 280px;" onchange="document.getElementById('ordenacaoForm').submit();">
-                            <option value="DataDesc">Mais Recentes</option>
-                            <option value="DataAsc">Mais Antigos</option>
-                            <option value="PrecoAsc">Preço: Menor → Maior</option>
-                            <option value="PrecoDesc">Preço: Maior → Menor</option>
-                            <option value="AnoDesc">Ano: Mais Recente</option>
-                            <option value="AnoAsc">Ano: Mais Antigo</option>
-                            <option value="QuilometragemAsc">Quilometragem: Menor</option>
-                            <option value="QuilometragemDesc">Quilometragem: Maior</option>
-                            <option value="MarcaAsc">Marca/Modelo: A-Z</option>
-                            <option value="MarcaDesc">Marca/Modelo: Z-A</option>
-                        </select>
-                    </form>
-                </div>
-            }
+            @* Na página inicial mostramos apenas os 4 anúncios em destaque.
+               A pesquisa completa (com ordenação e paginação) ficará na página de resultados. *@
         </div>
 
         @if (Model.Anuncios != null && Model.Anuncios.Any())
