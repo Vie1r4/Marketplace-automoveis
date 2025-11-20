@@ -1,18 +1,20 @@
 @model WebApplication1.ViewModels.AdminDashboardViewModel
 @{
-    ViewData["Title"] = "Painel de Administração";
+    ViewData["Title"] = "Dashboard";
+    Layout = "_AdminLayout";
 }
 
-<div class="container-fluid py-4">
+<div class="container-fluid">
     <div class="d-flex justify-content-between align-items-center mb-4">
-        <h2><i class="bi bi-speedometer2 me-2"></i>Painel de Administração</h2>
         <div>
-            <a asp-action="Users" class="btn btn-primary me-2">
-                <i class="bi bi-people me-1"></i>Gerir Utilizadores
-            </a>
-            <a asp-action="Anuncios" class="btn btn-success me-2">
-                <i class="bi bi-megaphone me-1"></i>Gerir Anúncios
-            </a>
+            <h2 class="mb-1"><i class="bi bi-speedometer2 me-2"></i>Dashboard</h2>
+            <p class="text-muted mb-0">Visão geral do sistema</p>
+        </div>
+        <div>
+            <span class="badge bg-success px-3 py-2">
+                <i class="bi bi-circle-fill me-1" style="font-size: 0.5rem;"></i>
+                Sistema Online
+            </span>
         </div>
     </div>
 
@@ -32,168 +34,223 @@
         </div>
     }
 
-    <!-- Estatísticas de Utilizadores -->
-    <div class="row mb-4">
-        <div class="col-md-3">
-            <div class="card text-white bg-primary">
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>@TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>@TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- Estatísticas Principais -->
+    <div class="row g-4 mb-4">
+        <div class="col-lg-3 col-md-6">
+            <div class="stat-card stat-card-primary text-white">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <p class="mb-1 opacity-75">Total Utilizadores</p>
+                        <h2 class="mb-0 fw-bold">@Model.TotalUtilizadores</h2>
+                        <small class="opacity-75">
+                            <i class="bi bi-arrow-up me-1"></i>
+                            @Model.UtilizadoresAtivos ativos
+                        </small>
+                    </div>
+                    <i class="bi bi-people" style="font-size: 3rem; opacity: 0.3;"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6">
+            <div class="stat-card stat-card-success text-white">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <p class="mb-1 opacity-75">Vendedores</p>
+                        <h2 class="mb-0 fw-bold">@Model.TotalVendedores</h2>
+                        <small class="opacity-75">
+                            <i class="bi bi-shop me-1"></i>
+                            Ativos
+                        </small>
+                    </div>
+                    <i class="bi bi-shop" style="font-size: 3rem; opacity: 0.3;"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6">
+            <div class="stat-card stat-card-info text-white">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <p class="mb-1 opacity-75">Compradores</p>
+                        <h2 class="mb-0 fw-bold">@Model.TotalCompradores</h2>
+                        <small class="opacity-75">
+                            <i class="bi bi-cart me-1"></i>
+                            Registados
+                        </small>
+                    </div>
+                    <i class="bi bi-cart" style="font-size: 3rem; opacity: 0.3;"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6">
+            <div class="stat-card stat-card-warning text-white">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <p class="mb-1 opacity-75">Total Anúncios</p>
+                        <h2 class="mb-0 fw-bold">@Model.TotalAnuncios</h2>
+                        <small class="opacity-75">
+                            <i class="bi bi-clock-history me-1"></i>
+                            @Model.AnunciosPendentes pendentes
+                        </small>
+                    </div>
+                    <i class="bi bi-megaphone" style="font-size: 3rem; opacity: 0.3;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Estatísticas Secundárias -->
+    <div class="row g-4 mb-4">
+        <div class="col-lg-4 col-md-6">
+            <div class="admin-card">
                 <div class="card-body">
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
-                            <h6 class="card-title mb-0">Total Utilizadores</h6>
-                            <h2 class="mb-0">@Model.TotalUtilizadores</h2>
+                            <h6 class="text-muted mb-2">Anúncios Ativos</h6>
+                            <h3 class="mb-0 text-success">@Model.AnunciosAtivos</h3>
+                            <small class="text-muted">de @Model.TotalAnuncios total</small>
                         </div>
-                        <i class="bi bi-people" style="font-size: 3rem; opacity: 0.3;"></i>
+                        <div class="bg-success bg-opacity-10 p-3 rounded-circle">
+                            <i class="bi bi-check-circle text-success" style="font-size: 2rem;"></i>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
-        <div class="col-md-3">
-            <div class="card text-white bg-success">
+        <div class="col-lg-4 col-md-6">
+            <div class="admin-card">
                 <div class="card-body">
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
-                            <h6 class="card-title mb-0">Vendedores</h6>
-                            <h2 class="mb-0">@Model.TotalVendedores</h2>
+                            <h6 class="text-muted mb-2">Propostas</h6>
+                            <h3 class="mb-0 text-primary">@Model.TotalPropostas</h3>
+                            <small class="text-muted">@Model.PropostasPendentes pendentes</small>
                         </div>
-                        <i class="bi bi-shop" style="font-size: 3rem; opacity: 0.3;"></i>
+                        <div class="bg-primary bg-opacity-10 p-3 rounded-circle">
+                            <i class="bi bi-hand-thumbs-up text-primary" style="font-size: 2rem;"></i>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
-        <div class="col-md-3">
-            <div class="card text-white bg-info">
+        <div class="col-lg-4 col-md-6">
+            <div class="admin-card">
                 <div class="card-body">
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
-                            <h6 class="card-title mb-0">Compradores</h6>
-                            <h2 class="mb-0">@Model.TotalCompradores</h2>
+                            <h6 class="text-muted mb-2">Conversas Ativas</h6>
+                            <h3 class="mb-0 text-info">@Model.TotalConversas</h3>
+                            <small class="text-muted">Em andamento</small>
                         </div>
-                        <i class="bi bi-cart" style="font-size: 3rem; opacity: 0.3;"></i>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-3">
-            <div class="card text-white bg-warning">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div>
-                            <h6 class="card-title mb-0">Administradores</h6>
-                            <h2 class="mb-0">@Model.TotalAdmins</h2>
+                        <div class="bg-info bg-opacity-10 p-3 rounded-circle">
+                            <i class="bi bi-chat-dots text-info" style="font-size: 2rem;"></i>
                         </div>
-                        <i class="bi bi-shield-check" style="font-size: 3rem; opacity: 0.3;"></i>
                     </div>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Estatísticas de Anúncios -->
-    <div class="row mb-4">
-        <div class="col-md-4">
-            <div class="card text-white bg-dark">
+    <!-- Alertas e Ações Rápidas -->
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="admin-card">
+                <div class="admin-card-header">
+                    <h5 class="mb-0"><i class="bi bi-bell me-2"></i>Alertas e Ações Necessárias</h5>
+                </div>
                 <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div>
-                            <h6 class="card-title mb-0">Total Anúncios</h6>
-                            <h2 class="mb-0">@Model.TotalAnuncios</h2>
+                    @if (Model.AnunciosPendentes > 0)
+                    {
+                        <div class="alert alert-warning d-flex align-items-center mb-3">
+                            <i class="bi bi-exclamation-triangle-fill me-2" style="font-size: 1.5rem;"></i>
+                            <div class="flex-grow-1">
+                                <strong>@Model.AnunciosPendentes anúncio(s) aguardando aprovação</strong>
+                                <br>
+                                <small>Revisão necessária antes de publicar</small>
+                            </div>
+                            <a asp-action="Anuncios" asp-route-filterStatus="Pendente" class="btn btn-warning btn-sm">
+                                <i class="bi bi-arrow-right me-1"></i>Revisar
+                            </a>
                         </div>
-                        <i class="bi bi-megaphone" style="font-size: 3rem; opacity: 0.3;"></i>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-4">
-            <div class="card text-white bg-warning">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div>
-                            <h6 class="card-title mb-0">Pendentes</h6>
-                            <h2 class="mb-0">@Model.AnunciosPendentes</h2>
+                    }
+                    @if (Model.UtilizadoresBloqueados > 0)
+                    {
+                        <div class="alert alert-danger d-flex align-items-center mb-3">
+                            <i class="bi bi-lock-fill me-2" style="font-size: 1.5rem;"></i>
+                            <div class="flex-grow-1">
+                                <strong>@Model.UtilizadoresBloqueados utilizador(es) bloqueado(s)</strong>
+                                <br>
+                                <small>Contas suspensas no sistema</small>
+                            </div>
+                            <a asp-action="Users" asp-route-filterStatus="Bloqueado" class="btn btn-danger btn-sm">
+                                <i class="bi bi-arrow-right me-1"></i>Ver
+                            </a>
                         </div>
-                        <i class="bi bi-clock-history" style="font-size: 3rem; opacity: 0.3;"></i>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-4">
-            <div class="card text-white bg-success">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div>
-                            <h6 class="card-title mb-0">Ativos</h6>
-                            <h2 class="mb-0">@Model.AnunciosAtivos</h2>
+                    }
+                    @if (Model.PropostasPendentes > 0)
+                    {
+                        <div class="alert alert-info d-flex align-items-center mb-3">
+                            <i class="bi bi-hourglass-split me-2" style="font-size: 1.5rem;"></i>
+                            <div class="flex-grow-1">
+                                <strong>@Model.PropostasPendentes proposta(s) pendente(s)</strong>
+                                <br>
+                                <small>Aguardando resposta dos vendedores</small>
+                            </div>
+                            <a asp-action="Propostas" asp-route-filterStatus="Pendente" class="btn btn-info btn-sm">
+                                <i class="bi bi-arrow-right me-1"></i>Ver
+                            </a>
                         </div>
-                        <i class="bi bi-check-circle" style="font-size: 3rem; opacity: 0.3;"></i>
+                    }
+                    @if (Model.AnunciosPendentes == 0 && Model.UtilizadoresBloqueados == 0 && Model.PropostasPendentes == 0)
+                    {
+                        <div class="alert alert-success d-flex align-items-center">
+                            <i class="bi bi-check-circle-fill me-2" style="font-size: 1.5rem;"></i>
+                            <div>
+                                <strong>Tudo em ordem!</strong>
+                                <br>
+                                <small>Não há ações pendentes no momento</small>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="admin-card">
+                <div class="admin-card-header">
+                    <h5 class="mb-0"><i class="bi bi-lightning-charge me-2"></i>Ações Rápidas</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a asp-action="Users" class="btn btn-primary btn-admin">
+                            <i class="bi bi-people me-2"></i>Gerir Utilizadores
+                        </a>
+                        <a asp-action="Anuncios" class="btn btn-success btn-admin">
+                            <i class="bi bi-megaphone me-2"></i>Gerir Anúncios
+                        </a>
+                        <a asp-action="Propostas" class="btn btn-info btn-admin">
+                            <i class="bi bi-hand-thumbs-up me-2"></i>Ver Propostas
+                        </a>
+                        <hr>
+                        <a asp-action="ResetDatabase" class="btn btn-outline-danger btn-admin">
+                            <i class="bi bi-database-x me-2"></i>Reset Base de Dados
+                        </a>
                     </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Outras Estatísticas -->
-    <div class="row mb-4">
-        <div class="col-md-3">
-            <div class="card">
-                <div class="card-body">
-                    <h6 class="card-title">Propostas</h6>
-                    <h3>@Model.TotalPropostas</h3>
-                    <small class="text-muted">@Model.PropostasPendentes pendentes</small>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-3">
-            <div class="card">
-                <div class="card-body">
-                    <h6 class="card-title">Conversas</h6>
-                    <h3>@Model.TotalConversas</h3>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-3">
-            <div class="card">
-                <div class="card-body">
-                    <h6 class="card-title">Utilizadores Ativos</h6>
-                    <h3 class="text-success">@Model.UtilizadoresAtivos</h3>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-3">
-            <div class="card">
-                <div class="card-body">
-                    <h6 class="card-title">Utilizadores Bloqueados</h6>
-                    <h3 class="text-danger">@Model.UtilizadoresBloqueados</h3>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Ações Rápidas -->
-    <div class="card">
-        <div class="card-header">
-            <h5 class="mb-0"><i class="bi bi-lightning-charge me-2"></i>Ações Rápidas</h5>
-        </div>
-        <div class="card-body">
-            <div class="row">
-                <div class="col-md-3 mb-2">
-                    <a asp-action="Users" asp-route-filterStatus="Bloqueado" class="btn btn-outline-danger w-100">
-                        <i class="bi bi-lock me-1"></i>Ver Utilizadores Bloqueados
-                    </a>
-                </div>
-                <div class="col-md-3 mb-2">
-                    <a asp-action="Anuncios" asp-route-filterStatus="Pendente" class="btn btn-outline-warning w-100">
-                        <i class="bi bi-clock-history me-1"></i>Ver Anúncios Pendentes
-                    </a>
-                </div>
-                <div class="col-md-3 mb-2">
-                    <a asp-action="ResetDatabase" class="btn btn-outline-danger w-100">
-                        <i class="bi bi-database-x me-1"></i>Reset Base de Dados
-                    </a>
-                </div>
-                <div class="col-md-3 mb-2">
-                    <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary w-100">
-                        <i class="bi bi-house me-1"></i>Voltar ao Início
-                    </a>
                 </div>
             </div>
         </div>

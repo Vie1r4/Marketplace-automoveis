@@ -586,6 +586,63 @@ namespace WebApplication1.Controllers
         }
 
         // ============================================
+        // GESTÃO DE PROPOSTAS
+        // ============================================
+        [Authorize(Roles = "Admin")]
+        [HttpGet]
+        public async Task<IActionResult> Propostas(string? filterStatus, int page = 1)
+        {
+            const int pageSize = 20;
+            var query = _marketplaceContext.Proposta
+                .Include(p => p.Anuncio).ThenInclude(a => a.Modelo).ThenInclude(m => m.Marca)
+                .Include(p => p.Comprador)
+                .AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(filterStatus))
+            {
+                query = query.Where(p => p.EstadoProposta == filterStatus);
+            }
+
+            var totalPropostas = await query.CountAsync();
+            var propostas = await query
+                .OrderByDescending(p => p.DataProposta)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync();
+
+            ViewBag.FilterStatus = filterStatus;
+            ViewBag.CurrentPage = page;
+            ViewBag.TotalPages = (int)Math.Ceiling(totalPropostas / (double)pageSize);
+            ViewBag.TotalPropostas = totalPropostas;
+
+            return View(propostas);
+        }
+
+        // ============================================
+        // LOGS DE AÇÕES
+        // ============================================
+        [Authorize(Roles = "Admin")]
+        [HttpGet]
+        public async Task<IActionResult> Logs(int page = 1)
+        {
+            const int pageSize = 50;
+            var logs = await _marketplaceContext.LogAcoes
+                .Include(l => l.Auth)
+                .OrderByDescending(l => l.Timestamp)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync();
+
+            var totalLogs = await _marketplaceContext.LogAcoes.CountAsync();
+
+            ViewBag.CurrentPage = page;
+            ViewBag.TotalPages = (int)Math.Ceiling(totalLogs / (double)pageSize);
+            ViewBag.TotalLogs = totalLogs;
+
+            return View(logs);
+        }
+
+        // ============================================
         // RESET DATABASE
         // ============================================
         [Authorize(Roles = "Admin")]

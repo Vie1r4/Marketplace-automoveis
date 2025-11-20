@@ -1,0 +1,76 @@
+@model List<WebApplication1.Models.LogAco>
+@{
+    ViewData["Title"] = "Logs de Ações";
+    Layout = "_AdminLayout";
+    var currentPage = (int)(ViewBag.CurrentPage ?? 1);
+    var totalPages = (int)(ViewBag.TotalPages ?? 1);
+    var totalLogs = (int)(ViewBag.TotalLogs ?? 0);
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1"><i class="bi bi-journal-text me-2"></i>Logs de Ações</h2>
+            <p class="text-muted mb-0">Registo de todas as ações do sistema</p>
+        </div>
+    </div>
+
+    <div class="admin-card">
+        <div class="admin-card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">Logs (@totalLogs)</h5>
+            <small class="text-muted">Últimas ações registadas</small>
+        </div>
+        <div class="card-body">
+            @if (Model.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover table-admin">
+                        <thead>
+                            <tr>
+                                <th>Data/Hora</th>
+                                <th>Utilizador</th>
+                                <th>Ação</th>
+                                <th>Detalhes</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var log in Model)
+                            {
+                                <tr>
+                                    <td>@log.Timestamp?.ToString("dd/MM/yyyy HH:mm:ss")</td>
+                                    <td>@(log.Auth?.Email ?? "Sistema")</td>
+                                    <td>
+                                        <span class="badge badge-admin bg-primary">@log.Acao</span>
+                                    </td>
+                                    <td>@log.Detalhes</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Paginação -->
+                @if (totalPages > 1)
+                {
+                    <nav>
+                        <ul class="pagination justify-content-center">
+                            @for (int i = 1; i <= totalPages; i++)
+                            {
+                                <li class="page-item @(i == currentPage ? "active" : "")">
+                                    <a class="page-link" asp-action="Logs" asp-route-page="@i">@i</a>
+                                </li>
+                            }
+                        </ul>
+                    </nav>
+                }
+            }
+            else
+            {
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle me-2"></i>Nenhum log encontrado.
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
