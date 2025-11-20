@@ -757,10 +757,17 @@ namespace WebApplication1.Controllers
         [Authorize(Roles = "Admin")]
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> LimparContasExcetoChassosConfirmed()
+        public async Task<IActionResult> LimparContasExcetoChassosConfirmed(string confirmText)
         {
             try
             {
+                // Verificar confirmação
+                if (confirmText?.Trim().ToUpper() != "APAGAR TUDO")
+                {
+                    TempData["ErrorMessage"] = "Confirmação inválida. Operação cancelada.";
+                    return RedirectToAction("LimparContasExcetoChassos");
+                }
+
                 // Encontrar a conta "chassos" (pode ser por email ou username)
                 var chassosUser = await _userManager.Users
                     .FirstOrDefaultAsync(u => 
