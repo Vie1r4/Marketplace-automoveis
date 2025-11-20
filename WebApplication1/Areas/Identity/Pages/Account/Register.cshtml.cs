@@ -100,34 +100,52 @@ namespace WebApplication1.Areas.Identity.Pages.Account
                     return Page();
                 }
 
-                // Verificar se o email já existe no Identity
-                var existingIdentityUser = await _userManager.FindByEmailAsync(Input.Email);
+                // Normalizar email para comparação (lowercase e trim)
+                var normalizedEmail = Input.Email.ToLowerInvariant().Trim();
+                
+                // Verificar se o email já existe no Identity (case-insensitive)
+                var allIdentityUsers = await _userManager.Users
+                    .Where(u => u.Email != null)
+                    .ToListAsync();
+                var existingIdentityUser = allIdentityUsers
+                    .FirstOrDefault(u => u.Email!.ToLowerInvariant().Trim() == normalizedEmail);
                 if (existingIdentityUser != null)
                 {
                     ModelState.AddModelError(string.Empty, "Este email já está registado.");
                     return Page();
                 }
 
-                // Verificar se o email já existe na tabela Autenticado
-                var existingAutenticado = await _marketplaceContext.Autenticados
-                    .FirstOrDefaultAsync(a => a.Email == Input.Email);
+                // Verificar se o email já existe na tabela Autenticado (case-insensitive)
+                // Carregar todos e comparar em memória para garantir case-insensitive
+                var allAutenticados = await _marketplaceContext.Autenticados
+                    .Where(a => a.Email != null)
+                    .ToListAsync();
+                var existingAutenticado = allAutenticados
+                    .FirstOrDefault(a => a.Email!.ToLowerInvariant().Trim() == normalizedEmail);
                 if (existingAutenticado != null)
                 {
                     ModelState.AddModelError(string.Empty, "Este email já está registado.");
                     return Page();
                 }
 
-                // Verificar se o username já existe no Identity
-                var existingUserByName = await _userManager.FindByNameAsync(Input.UserName);
+                // Normalizar username para comparação
+                var normalizedUserName = Input.UserName.Trim();
+                
+                // Verificar se o username já existe no Identity (case-insensitive)
+                var existingUserByName = allIdentityUsers
+                    .FirstOrDefault(u => u.UserName != null && u.UserName.ToLowerInvariant().Trim() == normalizedUserName.ToLowerInvariant());
                 if (existingUserByName != null)
                 {
                     ModelState.AddModelError(string.Empty, "Este nome de utilizador já está registado.");
                     return Page();
                 }
 
-                // Verificar se o username já existe na tabela Autenticado
-                var existingAutenticadoByUsername = await _marketplaceContext.Autenticados
-                    .FirstOrDefaultAsync(a => a.Username == Input.UserName);
+                // Verificar se o username já existe na tabela Autenticado (case-insensitive)
+                var allAutenticadosWithUsername = await _marketplaceContext.Autenticados
+                    .Where(a => a.Username != null)
+                    .ToListAsync();
+                var existingAutenticadoByUsername = allAutenticadosWithUsername
+                    .FirstOrDefault(a => a.Username!.ToLowerInvariant().Trim() == normalizedUserName.ToLowerInvariant());
                 if (existingAutenticadoByUsername != null)
                 {
                     ModelState.AddModelError(string.Empty, "Este nome de utilizador já está registado.");
@@ -136,8 +154,8 @@ namespace WebApplication1.Areas.Identity.Pages.Account
 
                 var user = CreateUser();
 
-                await _userStore.SetUserNameAsync(user, Input.UserName, CancellationToken.None);
-                await _emailStore.SetEmailAsync(user, Input.Email, CancellationToken.None);
+                await _userStore.SetUserNameAsync(user, normalizedUserName, CancellationToken.None);
+                await _emailStore.SetEmailAsync(user, normalizedEmail, CancellationToken.None);
                 
                 user.TipoUtilizador = Input.Role;
                 user.EstadoConta = "Ativo";
