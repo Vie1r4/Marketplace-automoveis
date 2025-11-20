@@ -11,7 +11,7 @@
             <p class="text-muted mb-0">Visão geral do sistema</p>
         </div>
         <div>
-            <span class="badge bg-success px-3 py-2">
+            <span class="badge bg-primary px-3 py-2" style="background: #000000 !important; color: #ffffff !important;">
                 <i class="bi bi-circle-fill me-1" style="font-size: 0.5rem;"></i>
                 Sistema Online
             </span>
@@ -53,62 +53,62 @@
     <!-- Estatísticas Principais -->
     <div class="row g-4 mb-4">
         <div class="col-lg-3 col-md-6">
-            <div class="stat-card stat-card-primary text-white">
+            <div class="stat-card stat-card-primary">
                 <div class="d-flex justify-content-between align-items-start">
                     <div>
-                        <p class="mb-1 opacity-75">Total Utilizadores</p>
-                        <h2 class="mb-0 fw-bold">@Model.TotalUtilizadores</h2>
-                        <small class="opacity-75">
+                        <p class="mb-1" style="color: #4a4a4a;">Total Utilizadores</p>
+                        <h2 class="mb-0 fw-bold" style="color: #000000;">@Model.TotalUtilizadores</h2>
+                        <small style="color: #8a8a8a;">
                             <i class="bi bi-arrow-up me-1"></i>
                             @Model.UtilizadoresAtivos ativos
                         </small>
                     </div>
-                    <i class="bi bi-people" style="font-size: 3rem; opacity: 0.3;"></i>
+                    <i class="bi bi-people" style="font-size: 3rem; opacity: 0.2; color: #000000;"></i>
                 </div>
             </div>
         </div>
         <div class="col-lg-3 col-md-6">
-            <div class="stat-card stat-card-success text-white">
+            <div class="stat-card stat-card-primary">
                 <div class="d-flex justify-content-between align-items-start">
                     <div>
-                        <p class="mb-1 opacity-75">Vendedores</p>
-                        <h2 class="mb-0 fw-bold">@Model.TotalVendedores</h2>
-                        <small class="opacity-75">
+                        <p class="mb-1" style="color: #4a4a4a;">Vendedores</p>
+                        <h2 class="mb-0 fw-bold" style="color: #000000;">@Model.TotalVendedores</h2>
+                        <small style="color: #8a8a8a;">
                             <i class="bi bi-shop me-1"></i>
                             Ativos
                         </small>
                     </div>
-                    <i class="bi bi-shop" style="font-size: 3rem; opacity: 0.3;"></i>
+                    <i class="bi bi-shop" style="font-size: 3rem; opacity: 0.2; color: #000000;"></i>
                 </div>
             </div>
         </div>
         <div class="col-lg-3 col-md-6">
-            <div class="stat-card stat-card-info text-white">
+            <div class="stat-card stat-card-primary">
                 <div class="d-flex justify-content-between align-items-start">
                     <div>
-                        <p class="mb-1 opacity-75">Compradores</p>
-                        <h2 class="mb-0 fw-bold">@Model.TotalCompradores</h2>
-                        <small class="opacity-75">
+                        <p class="mb-1" style="color: #4a4a4a;">Compradores</p>
+                        <h2 class="mb-0 fw-bold" style="color: #000000;">@Model.TotalCompradores</h2>
+                        <small style="color: #8a8a8a;">
                             <i class="bi bi-cart me-1"></i>
                             Registados
                         </small>
                     </div>
-                    <i class="bi bi-cart" style="font-size: 3rem; opacity: 0.3;"></i>
+                    <i class="bi bi-cart" style="font-size: 3rem; opacity: 0.2; color: #000000;"></i>
                 </div>
             </div>
         </div>
         <div class="col-lg-3 col-md-6">
-            <div class="stat-card stat-card-warning text-white">
+            <div class="stat-card stat-card-primary">
                 <div class="d-flex justify-content-between align-items-start">
                     <div>
-                        <p class="mb-1 opacity-75">Total Anúncios</p>
-                        <h2 class="mb-0 fw-bold">@Model.TotalAnuncios</h2>
-                        <small class="opacity-75">
+                        <p class="mb-1" style="color: #4a4a4a;">Total Anúncios</p>
+                        <h2 class="mb-0 fw-bold" style="color: #000000;">@Model.TotalAnuncios</h2>
+                        <small style="color: #8a8a8a;">
                             <i class="bi bi-clock-history me-1"></i>
                             @Model.AnunciosPendentes pendentes
                         </small>
                     </div>
-                    <i class="bi bi-megaphone" style="font-size: 3rem; opacity: 0.3;"></i>
+                    <i class="bi bi-megaphone" style="font-size: 3rem; opacity: 0.2; color: #000000;"></i>
                 </div>
             </div>
         </div>
@@ -122,11 +122,11 @@
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
                             <h6 class="text-muted mb-2">Anúncios Ativos</h6>
-                            <h3 class="mb-0 text-success">@Model.AnunciosAtivos</h3>
+                            <h3 class="mb-0" style="color: #000000;">@Model.AnunciosAtivos</h3>
                             <small class="text-muted">de @Model.TotalAnuncios total</small>
                         </div>
-                        <div class="bg-success bg-opacity-10 p-3 rounded-circle">
-                            <i class="bi bi-check-circle text-success" style="font-size: 2rem;"></i>
+                        <div class="p-3 rounded-circle" style="background: #f5f5f5;">
+                            <i class="bi bi-check-circle" style="font-size: 2rem; color: #000000;"></i>
                         </div>
                     </div>
                 </div>
@@ -138,11 +138,11 @@
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
                             <h6 class="text-muted mb-2">Propostas</h6>
-                            <h3 class="mb-0 text-primary">@Model.TotalPropostas</h3>
+                            <h3 class="mb-0" style="color: #000000;">@Model.TotalPropostas</h3>
                             <small class="text-muted">@Model.PropostasPendentes pendentes</small>
                         </div>
-                        <div class="bg-primary bg-opacity-10 p-3 rounded-circle">
-                            <i class="bi bi-hand-thumbs-up text-primary" style="font-size: 2rem;"></i>
+                        <div class="p-3 rounded-circle" style="background: #f5f5f5;">
+                            <i class="bi bi-hand-thumbs-up" style="font-size: 2rem; color: #000000;"></i>
                         </div>
                     </div>
                 </div>
@@ -154,11 +154,11 @@
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
                             <h6 class="text-muted mb-2">Conversas Ativas</h6>
-                            <h3 class="mb-0 text-info">@Model.TotalConversas</h3>
+                            <h3 class="mb-0" style="color: #000000;">@Model.TotalConversas</h3>
                             <small class="text-muted">Em andamento</small>
                         </div>
-                        <div class="bg-info bg-opacity-10 p-3 rounded-circle">
-                            <i class="bi bi-chat-dots text-info" style="font-size: 2rem;"></i>
+                        <div class="p-3 rounded-circle" style="background: #f5f5f5;">
+                            <i class="bi bi-chat-dots" style="font-size: 2rem; color: #000000;"></i>
                         </div>
                     </div>
                 </div>
@@ -183,7 +183,7 @@
                                 <br>
                                 <small>Revisão necessária antes de publicar</small>
                             </div>
-                            <a asp-action="Anuncios" asp-route-filterStatus="Pendente" class="btn btn-warning btn-sm">
+                            <a asp-action="Anuncios" asp-route-filterStatus="Pendente" class="btn btn-primary btn-sm" style="background: #000000; border-color: #000000; color: #ffffff;">
                                 <i class="bi bi-arrow-right me-1"></i>Revisar
                             </a>
                         </div>
@@ -197,7 +197,7 @@
                                 <br>
                                 <small>Contas suspensas no sistema</small>
                             </div>
-                            <a asp-action="Users" asp-route-filterStatus="Bloqueado" class="btn btn-danger btn-sm">
+                            <a asp-action="Users" asp-route-filterStatus="Bloqueado" class="btn btn-primary btn-sm" style="background: #000000; border-color: #000000; color: #ffffff;">
                                 <i class="bi bi-arrow-right me-1"></i>Ver
                             </a>
                         </div>
@@ -211,7 +211,7 @@
                                 <br>
                                 <small>Aguardando resposta dos vendedores</small>
                             </div>
-                            <a asp-action="Propostas" asp-route-filterStatus="Pendente" class="btn btn-info btn-sm">
+                            <a asp-action="Propostas" asp-route-filterStatus="Pendente" class="btn btn-primary btn-sm" style="background: #000000; border-color: #000000; color: #ffffff;">
                                 <i class="bi bi-arrow-right me-1"></i>Ver
                             </a>
                         </div>
@@ -240,14 +240,14 @@
                         <a asp-action="Users" class="btn btn-primary btn-admin">
                             <i class="bi bi-people me-2"></i>Gerir Utilizadores
                         </a>
-                        <a asp-action="Anuncios" class="btn btn-success btn-admin">
+                        <a asp-action="Anuncios" class="btn btn-outline-primary btn-admin">
                             <i class="bi bi-megaphone me-2"></i>Gerir Anúncios
                         </a>
-                        <a asp-action="Propostas" class="btn btn-info btn-admin">
+                        <a asp-action="Propostas" class="btn btn-outline-primary btn-admin">
                             <i class="bi bi-hand-thumbs-up me-2"></i>Ver Propostas
                         </a>
                         <hr>
-                        <a asp-action="ResetDatabase" class="btn btn-outline-danger btn-admin">
+                        <a asp-action="ResetDatabase" class="btn btn-outline-primary btn-admin">
                             <i class="bi bi-database-x me-2"></i>Reset Base de Dados
                         </a>
                     </div>
