@@ -59,8 +59,10 @@ namespace WebApplication1.Controllers
             if (user.PasswordHash == "MIGRATED_TO_IDENTITY")
             {
                 // Utilizador migrado para Identity - redirecionar para login do Identity
-                ModelState.AddModelError("", "Esta conta foi migrada para o novo sistema. Por favor, use o login do Identity.");
-                return View(model);
+                // Verificar se existe uma conta Identity correspondente
+                TempData["InfoMessage"] = $"A conta com o email '{model.Email}' foi criada no novo sistema de autenticação. Por favor, use o formulário de login abaixo.";
+                // Redirecionar para a página de login do Identity
+                return Redirect("/Identity/Account/Login?email=" + Uri.EscapeDataString(model.Email));
             }
 
             // Verificar password apenas se não foi migrado
