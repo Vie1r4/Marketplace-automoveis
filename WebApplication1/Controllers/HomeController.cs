@@ -25,7 +25,7 @@ namespace WebApplication1.Controllers
             _roleManager = roleManager;
         }
 
-        // Método Index com filtros e paginação
+        // Método Index com filtros
         public async Task<IActionResult> Index(
             int? marcaId, int? modeloId, int? tipoCombustivelId,
             int? tipoCaixaId, decimal? precoMinimo, decimal? precoMaximo,
@@ -33,7 +33,7 @@ namespace WebApplication1.Controllers
             bool? aceitaRetoma, string? localizacao, string? ordenarPor,
             int page = 1)
         {
-            const int pageSize = 12; // nº de anúncios por página
+            const int pageSize = 4; // Nº de anúncios a mostrar na página inicial
 
             var viewModel = new FiltroAnunciosViewModel
             {
@@ -77,6 +77,7 @@ namespace WebApplication1.Controllers
                 .Include(a => a.Vendedor)
                 .Include(a => a.ImagemAnuncios)
                 .Include(a => a.TipoCombustivel)
+                .Include(a => a.Favoritos)
                 .Where(a => a.EstadoAnuncio == "Ativo")
                 .AsQueryable();
 
@@ -113,34 +114,23 @@ namespace WebApplication1.Controllers
             if (!string.IsNullOrWhiteSpace(localizacao))
                 query = query.Where(a => a.Localizacao != null && a.Localizacao.Contains(localizacao));
 
-            // Ordenação
-            var ordem = ordenarPor ?? "DataDesc";
-            query = ordem switch
-            {
-                "PrecoAsc" => query.OrderBy(a => a.Preco),
-                "PrecoDesc" => query.OrderByDescending(a => a.Preco),
-                "AnoDesc" => query.OrderByDescending(a => a.Ano),
-                "AnoAsc" => query.OrderBy(a => a.Ano),
-                "QuilometragemAsc" => query.OrderBy(a => a.Quilometragem),
-                "QuilometragemDesc" => query.OrderByDescending(a => a.Quilometragem),
-                "MarcaAsc" => query.OrderBy(a => a.Modelo.Marca.Nome).ThenBy(a => a.Modelo.Nome),
-                "MarcaDesc" => query.OrderByDescending(a => a.Modelo.Marca.Nome).ThenBy(a => a.Modelo.Nome),
-                "DataAsc" => query.OrderBy(a => a.DataPublicacao),
-                _ => query.OrderByDescending(a => a.DataPublicacao) // DataDesc ou padrão
-            };
+            // Ordenação: apenas os 4 anúncios com mais favoritos HOJE
+            var hojeInicio = DateTime.Today;
+            var hojeFim = hojeInicio.AddDays(1);
 
-            // Paginação
-            var totalResultados = await query.CountAsync();
-            var totalPaginas = (int)Math.Ceiling(totalResultados / (double)pageSize);
+            query = query
+                .OrderByDescending(a => a.Favoritos
+                    .Count(f => f.DataAdicionado >= hojeInicio && f.DataAdicionado < hojeFim))
+                .ThenByDescending(a => a.DataPublicacao);
 
-            var anunciosPaginados = await query
-                .Skip((page - 1) * pageSize)
+            var anunciosTop4 = await query
                 .Take(pageSize)
                 .ToListAsync();
 
-            viewModel.Anuncios = anunciosPaginados;
-            viewModel.TotalResultados = totalResultados;
-            viewModel.TotalPaginas = totalPaginas;
+            viewModel.Anuncios = anunciosTop4;
+            viewModel.TotalResultados = anunciosTop4.Count;
+            viewModel.TotalPaginas = 1;
+            viewModel.PaginaAtual = 1;
 
             // Verificar se existe algum admin
             var hasAdmin = await _roleManager.RoleExistsAsync("Admin") && 
