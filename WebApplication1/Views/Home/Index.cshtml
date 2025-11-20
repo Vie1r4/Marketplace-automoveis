@@ -212,7 +212,13 @@
                 </h2>
                 @if (Model.TotalResultados > 0)
                 {
-                    <p class="text-muted">Encontrados <strong>@Model.TotalResultados</strong> anúncio(s)</p>
+                    <p class="text-muted">
+                        Encontrados <strong>@Model.TotalResultados</strong> anúncio(s)
+                        @if (Model.TotalPaginas > 1)
+                        {
+                            <span class="ms-2">(página @Model.PaginaAtual de @Model.TotalPaginas)</span>
+                        }
+                    </p>
                 }
             </div>
             @if (Model.Anuncios != null && Model.Anuncios.Any())
@@ -320,6 +326,82 @@
                     </div>
                 }
             </div>
+
+            @* Paginação *@
+            @if (Model.TotalPaginas > 1)
+            {
+                <nav aria-label="Paginação de anúncios" class="mt-4">
+                    <ul class="pagination justify-content-center">
+                        @{
+                            int paginaAtual = Model.PaginaAtual;
+                            int totalPaginas = Model.TotalPaginas;
+                        }
+
+                        <li class="page-item @(paginaAtual == 1 ? "disabled" : "")">
+                            <a class="page-link"
+                               asp-action="Index"
+                               asp-route-page="@(paginaAtual - 1)"
+                               asp-route-marcaId="@Model.MarcaId"
+                               asp-route-modeloId="@Model.ModeloId"
+                               asp-route-tipoCombustivelId="@Model.TipoCombustivelId"
+                               asp-route-tipoCaixaId="@Model.TipoCaixaId"
+                               asp-route-precoMinimo="@Model.PrecoMinimo"
+                               asp-route-precoMaximo="@Model.PrecoMaximo"
+                               asp-route-anoMinimo="@Model.AnoMinimo"
+                               asp-route-anoMaximo="@Model.AnoMaximo"
+                               asp-route-quilometragemMaxima="@Model.QuilometragemMaxima"
+                               asp-route-aceitaRetoma="@Model.AceitaRetoma"
+                               asp-route-localizacao="@Model.Localizacao"
+                               asp-route-ordenarPor="@Model.OrdenarPor">
+                                Anterior
+                            </a>
+                        </li>
+
+                        @for (int i = 1; i <= totalPaginas; i++)
+                        {
+                            <li class="page-item @(i == paginaAtual ? "active" : "")">
+                                <a class="page-link"
+                                   asp-action="Index"
+                                   asp-route-page="@i"
+                                   asp-route-marcaId="@Model.MarcaId"
+                                   asp-route-modeloId="@Model.ModeloId"
+                                   asp-route-tipoCombustivelId="@Model.TipoCombustivelId"
+                                   asp-route-tipoCaixaId="@Model.TipoCaixaId"
+                                   asp-route-precoMinimo="@Model.PrecoMinimo"
+                                   asp-route-precoMaximo="@Model.PrecoMaximo"
+                                   asp-route-anoMinimo="@Model.AnoMinimo"
+                                   asp-route-anoMaximo="@Model.AnoMaximo"
+                                   asp-route-quilometragemMaxima="@Model.QuilometragemMaxima"
+                                   asp-route-aceitaRetoma="@Model.AceitaRetoma"
+                                   asp-route-localizacao="@Model.Localizacao"
+                                   asp-route-ordenarPor="@Model.OrdenarPor">
+                                    @i
+                                </a>
+                            </li>
+                        }
+
+                        <li class="page-item @(paginaAtual == totalPaginas ? "disabled" : "")">
+                            <a class="page-link"
+                               asp-action="Index"
+                               asp-route-page="@(paginaAtual + 1)"
+                               asp-route-marcaId="@Model.MarcaId"
+                               asp-route-modeloId="@Model.ModeloId"
+                               asp-route-tipoCombustivelId="@Model.TipoCombustivelId"
+                               asp-route-tipoCaixaId="@Model.TipoCaixaId"
+                               asp-route-precoMinimo="@Model.PrecoMinimo"
+                               asp-route-precoMaximo="@Model.PrecoMaximo"
+                               asp-route-anoMinimo="@Model.AnoMinimo"
+                               asp-route-anoMaximo="@Model.AnoMaximo"
+                               asp-route-quilometragemMaxima="@Model.QuilometragemMaxima"
+                               asp-route-aceitaRetoma="@Model.AceitaRetoma"
+                               asp-route-localizacao="@Model.Localizacao"
+                               asp-route-ordenarPor="@Model.OrdenarPor">
+                                Seguinte
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+            }
         }
         else
         {

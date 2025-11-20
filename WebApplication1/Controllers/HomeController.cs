@@ -25,12 +25,16 @@ namespace WebApplication1.Controllers
             _roleManager = roleManager;
         }
 
-        // Método Index com filtros
-        public async Task<IActionResult> Index(int? marcaId, int? modeloId, int? tipoCombustivelId, 
-            int? tipoCaixaId, decimal? precoMinimo, decimal? precoMaximo, 
-            int? anoMinimo, int? anoMaximo, int? quilometragemMaxima, 
-            bool? aceitaRetoma, string? localizacao, string? ordenarPor)
+        // Método Index com filtros e paginação
+        public async Task<IActionResult> Index(
+            int? marcaId, int? modeloId, int? tipoCombustivelId,
+            int? tipoCaixaId, decimal? precoMinimo, decimal? precoMaximo,
+            int? anoMinimo, int? anoMaximo, int? quilometragemMaxima,
+            bool? aceitaRetoma, string? localizacao, string? ordenarPor,
+            int page = 1)
         {
+            const int pageSize = 12; // nº de anúncios por página
+
             var viewModel = new FiltroAnunciosViewModel
             {
                 MarcaId = marcaId,
@@ -44,7 +48,9 @@ namespace WebApplication1.Controllers
                 QuilometragemMaxima = quilometragemMaxima,
                 AceitaRetoma = aceitaRetoma,
                 Localizacao = localizacao,
-                OrdenarPor = ordenarPor ?? "DataDesc"
+                OrdenarPor = ordenarPor ?? "DataDesc",
+                PaginaAtual = page,
+                ResultadosPorPagina = pageSize
             };
 
             // Popular dropdowns
@@ -123,9 +129,18 @@ namespace WebApplication1.Controllers
                 _ => query.OrderByDescending(a => a.DataPublicacao) // DataDesc ou padrão
             };
 
-            viewModel.Anuncios = await query.ToListAsync();
+            // Paginação
+            var totalResultados = await query.CountAsync();
+            var totalPaginas = (int)Math.Ceiling(totalResultados / (double)pageSize);
 
-            viewModel.TotalResultados = viewModel.Anuncios.Count();
+            var anunciosPaginados = await query
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync();
+
+            viewModel.Anuncios = anunciosPaginados;
+            viewModel.TotalResultados = totalResultados;
+            viewModel.TotalPaginas = totalPaginas;
 
             // Verificar se existe algum admin
             var hasAdmin = await _roleManager.RoleExistsAsync("Admin") && 

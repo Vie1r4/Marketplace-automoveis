@@ -31,6 +31,11 @@ namespace WebApplication1.ViewModels
         // Resultados
         public IEnumerable<Anuncio> Anuncios { get; set; } = new List<Anuncio>();
         public int TotalResultados { get; set; }
+
+        // Paginação
+        public int PaginaAtual { get; set; } = 1;
+        public int TotalPaginas { get; set; } = 1;
+        public int ResultadosPorPagina { get; set; } = 12;
     }
 }
 
