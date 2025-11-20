@@ -3,7 +3,7 @@
     ViewData["Title"] = Model.Titulo;
 }
 
-<div class="container mt-4">
+<div class="container">
 
     <div class="row">
         @* --- COLUNA DA ESQUERDA (IMAGENS E INFORMAÇÃO) --- *@
@@ -12,7 +12,7 @@
             @* 1. Carousel de Imagens *@
             @if (Model.ImagemAnuncios != null && Model.ImagemAnuncios.Any())
             {
-                <div id="carouselAnuncio" class="carousel slide shadow-lg mb-4 rounded" data-bs-ride="carousel">
+                <div id="carouselAnuncio" class="carousel slide mb-4 rounded" data-bs-ride="carousel" style="box-shadow: var(--shadow-md);">
                     <div class="carousel-indicators">
                         @for (int i = 0; i < Model.ImagemAnuncios.Count; i++)
                         {
@@ -42,7 +42,7 @@
 
         @* --- COLUNA DA DIREITA (TÍTULO, PREÇO E VENDEDOR) --- *@
         <div class="col-lg-4">
-            <div class="card shadow-lg sticky-card">
+            <div class="card sticky-card">
                 <div class="card-body">
                     <div class="mb-3">
                         @if (Model.Modelo != null && Model.Modelo.Marca != null)
@@ -194,7 +194,7 @@
     @* --- SECÇÃO INFERIOR (TABS) --- *@
     <div class="row mt-4">
         <div class="col-12">
-            <div class="card shadow-lg">
+            <div class="card">
                 <div class="card-header">
                     <ul class="nav nav-tabs card-header-tabs" id="myTab" role="tablist">
                         <li class="nav-item" role="presentation">

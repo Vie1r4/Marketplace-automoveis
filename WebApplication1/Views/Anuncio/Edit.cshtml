@@ -3,12 +3,16 @@
     ViewData["Title"] = "Editar Anúncio";
 }
 
-<h2>@ViewData["Title"]</h2>
-<p>Atualize os detalhes do seu anúncio.</p>
-<hr />
+<div class="page-header">
+    <h1>
+        <i class="bi bi-pencil-square text-primary me-2"></i>
+        Editar Anúncio
+    </h1>
+    <p>Atualize os detalhes do seu anúncio</p>
+</div>
 
 <div class="row">
-    <div class="col-md-10">
+    <div class="col-lg-10 col-xl-9">
         @* --- 1. A CORREÇÃO ESTÁ AQUI (enctype="multipart/form-data") --- *@
         <form asp-action="Edit" method="post" enctype="multipart/form-data">
 
@@ -18,9 +22,12 @@
             <input type="hidden" asp-for="AnuncioId" />
 
             @* --- SECÇÃO 1: DETALHES PRINCIPAIS --- *@
-            <div class="card shadow-sm mb-4">
+            <div class="card form-section">
                 <div class="card-header">
-                    <h4>Informação Principal</h4>
+                    <h5 class="mb-0">
+                        <i class="bi bi-info-circle text-primary me-2"></i>
+                        Informação Principal
+                    </h5>
                 </div>
                 <div class="card-body">
                     <div class="form-floating mb-3">
@@ -43,9 +50,12 @@
             </div>
 
             @* --- SECÇÃO 2: DETALHES DO VEÍCULO --- *@
-            <div class="card shadow-sm mb-4">
+            <div class="card form-section">
                 <div class="card-header">
-                    <h4>Detalhes do Veículo</h4>
+                    <h5 class="mb-0">
+                        <i class="bi bi-car-front text-primary me-2"></i>
+                        Detalhes do Veículo
+                    </h5>
                 </div>
                 <div class="card-body">
                     <div class="row">
@@ -141,7 +151,7 @@
             </div>
 
             @* --- SECÇÃO 3: GESTOR DE IMAGENS --- *@
-            <div class="card shadow-sm mb-4">
+            <div class="card form-section">
                 <div class="card-header">
                     <h4>Gerir Imagens</h4>
                 </div>

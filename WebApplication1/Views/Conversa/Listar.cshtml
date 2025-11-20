@@ -11,7 +11,7 @@
         : Model.GroupBy(c => c.CompradorId).SelectMany(g => g.Select(c => new { Conversa = c, Grupo = g.Key.ToString() }));
 }
 
-<div class="container mt-4">
+<div class="container">
     <div class="row">
         <div class="col-12">
             <h2 class="mb-4">
@@ -36,7 +36,7 @@
 
                         <div class="col-12">
                             <a asp-action="Iniciar" asp-route-conversaId="@conversa.ConversaId" class="text-decoration-none">
-                                <div class="card shadow-sm border-0 hover-shadow transition-all" style="transition: all 0.3s ease; cursor: pointer;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'">
+                                <div class="card border-0" style="cursor: pointer;">
                                     <div class="card-body">
                                         <div class="d-flex align-items-start">
                                             <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center me-3" style="width: 50px; height: 50px; font-weight: bold; font-size: 1.1rem; flex-shrink: 0;">
