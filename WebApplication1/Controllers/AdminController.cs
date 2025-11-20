@@ -320,20 +320,9 @@ namespace WebApplication1.Controllers
 
             if (result.Succeeded)
             {
-                // Atualizar também na tabela Autenticado se existir
-                var userMapping = await _marketplaceContext.UserMappings
-                    .FirstOrDefaultAsync(m => m.IdentityUserId == user.Id);
-                if (userMapping?.OldAuthId.HasValue == true)
-                {
-                    var autenticado = await _marketplaceContext.Autenticados
-                        .FirstOrDefaultAsync(a => a.AuthId == userMapping.OldAuthId.Value);
-                    if (autenticado != null)
-                    {
-                        autenticado.EstadoConta = "Bloqueado";
-                        await _marketplaceContext.SaveChangesAsync();
-                    }
-                }
-
+                // Nota: não atualizamos mais a tabela legacy Autenticado.EstadoConta
+                // para evitar conflitos com o CHECK constraint existente na base de dados.
+                // O bloqueio efetivo é feito via Identity (LockoutEnd / EstadoConta).
                 // Registrar ação no log
                 var adminAuthId = await UserMappingHelper.GetUserIdForControllersAsync(User, _marketplaceContext);
                 await _loggingService.LogActionAsync(adminAuthId, "Bloquear Utilizador", $"Utilizador bloqueado: {user.Email} (ID: {user.Id})");
@@ -361,20 +350,8 @@ namespace WebApplication1.Controllers
 
             if (result.Succeeded)
             {
-                // Atualizar também na tabela Autenticado se existir
-                var userMapping = await _marketplaceContext.UserMappings
-                    .FirstOrDefaultAsync(m => m.IdentityUserId == user.Id);
-                if (userMapping?.OldAuthId.HasValue == true)
-                {
-                    var autenticado = await _marketplaceContext.Autenticados
-                        .FirstOrDefaultAsync(a => a.AuthId == userMapping.OldAuthId.Value);
-                    if (autenticado != null)
-                    {
-                        autenticado.EstadoConta = "Ativo";
-                        await _marketplaceContext.SaveChangesAsync();
-                    }
-                }
-
+                // Nota: tal como em BlockUser, não mexemos na tabela legacy Autenticado
+                // para não violar o CHECK constraint existente. O estado real é controlado em Identity.
                 // Registrar ação no log
                 var adminAuthId = await UserMappingHelper.GetUserIdForControllersAsync(User, _marketplaceContext);
                 await _loggingService.LogActionAsync(adminAuthId, "Desbloquear Utilizador", $"Utilizador desbloqueado: {user.Email} (ID: {user.Id})");
