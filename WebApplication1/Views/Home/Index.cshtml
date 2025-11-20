@@ -219,7 +219,7 @@
             @if (Model.Anuncios != null && Model.Anuncios.Any())
             {
                 <div class="d-flex align-items-center gap-2">
-                    <label class="form-label mb-0 fw-bold">
+                    <label class="form-label mb-0 fw-bold" style="color: var(--text-primary);">
                         <i class="bi bi-sort-down me-1"></i>Ordenar por:
                     </label>
                     <form method="get" asp-action="Index" class="d-inline" id="ordenacaoForm">
@@ -234,17 +234,17 @@
                         <input type="hidden" asp-for="QuilometragemMaxima" />
                         <input type="hidden" asp-for="AceitaRetoma" />
                         <input type="hidden" asp-for="Localizacao" />
-                        <select asp-for="OrdenarPor" class="form-select form-select-lg" style="min-width: 250px;" onchange="document.getElementById('ordenacaoForm').submit();">
-                            <option value="DataDesc">📅 Mais Recentes</option>
-                            <option value="DataAsc">📅 Mais Antigos</option>
-                            <option value="PrecoAsc">💰 Preço: Menor → Maior</option>
-                            <option value="PrecoDesc">💰 Preço: Maior → Menor</option>
-                            <option value="AnoDesc">📆 Ano: Mais Recente</option>
-                            <option value="AnoAsc">📆 Ano: Mais Antigo</option>
-                            <option value="QuilometragemAsc">🛣️ Quilometragem: Menor</option>
-                            <option value="QuilometragemDesc">🛣️ Quilometragem: Maior</option>
-                            <option value="MarcaAsc">🚗 Marca/Modelo: A-Z</option>
-                            <option value="MarcaDesc">🚗 Marca/Modelo: Z-A</option>
+                        <select asp-for="OrdenarPor" class="form-select form-select-lg ordenacao-select" style="min-width: 280px;" onchange="document.getElementById('ordenacaoForm').submit();">
+                            <option value="DataDesc">Mais Recentes</option>
+                            <option value="DataAsc">Mais Antigos</option>
+                            <option value="PrecoAsc">Preço: Menor → Maior</option>
+                            <option value="PrecoDesc">Preço: Maior → Menor</option>
+                            <option value="AnoDesc">Ano: Mais Recente</option>
+                            <option value="AnoAsc">Ano: Mais Antigo</option>
+                            <option value="QuilometragemAsc">Quilometragem: Menor</option>
+                            <option value="QuilometragemDesc">Quilometragem: Maior</option>
+                            <option value="MarcaAsc">Marca/Modelo: A-Z</option>
+                            <option value="MarcaDesc">Marca/Modelo: Z-A</option>
                         </select>
                     </form>
                 </div>

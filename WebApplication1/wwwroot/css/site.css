@@ -402,6 +402,7 @@ body {
     padding: var(--spacing-md);
     border-radius: var(--radius-md);
     transition: all var(--transition-base);
+    font-weight: var(--font-weight-medium);
 }
 
 .form-control:focus,
@@ -409,8 +410,35 @@ body {
     background-color: var(--bg-card);
     border-color: var(--text-primary);
     color: var(--text-primary);
-    box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.1);
+    box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.1);
     outline: none;
+}
+
+/* Estilo específico para o select de ordenação */
+.ordenacao-select {
+    background-color: var(--bg-card) !important;
+    border: 2px solid var(--border-color) !important;
+    color: var(--text-primary) !important;
+    font-weight: var(--font-weight-medium);
+    cursor: pointer;
+    transition: all var(--transition-base);
+}
+
+.ordenacao-select:hover {
+    border-color: var(--text-primary) !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.ordenacao-select:focus {
+    border-color: var(--text-primary) !important;
+    box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.1) !important;
+    background-color: var(--bg-card) !important;
+}
+
+.ordenacao-select option {
+    background-color: var(--bg-card);
+    color: var(--text-primary);
+    padding: 0.75rem;
 }
 
 .form-control::placeholder {
