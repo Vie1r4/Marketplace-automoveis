@@ -49,9 +49,33 @@ namespace WebApplication1.Controllers
             // O Login continua a ser feito pelo Email
             var user = await _context.Autenticados.FirstOrDefaultAsync(u => u.Email == model.Email);
 
-            if (user == null || !BCrypt.Net.BCrypt.Verify(model.Password, user.PasswordHash))
+            if (user == null)
             {
                 ModelState.AddModelError("", "Email ou password inválidos.");
+                return View(model);
+            }
+
+            // Verificar se o utilizador foi migrado para Identity
+            if (user.PasswordHash == "MIGRATED_TO_IDENTITY")
+            {
+                // Utilizador migrado para Identity - redirecionar para login do Identity
+                ModelState.AddModelError("", "Esta conta foi migrada para o novo sistema. Por favor, use o login do Identity.");
+                return View(model);
+            }
+
+            // Verificar password apenas se não foi migrado
+            try
+            {
+                if (!BCrypt.Net.BCrypt.Verify(model.Password, user.PasswordHash))
+                {
+                    ModelState.AddModelError("", "Email ou password inválidos.");
+                    return View(model);
+                }
+            }
+            catch (BCrypt.Net.SaltParseException)
+            {
+                // Hash inválido - pode ser que o utilizador foi migrado mas não marcado corretamente
+                ModelState.AddModelError("", "Erro ao verificar password. Por favor, contacte o suporte ou use o login do Identity.");
                 return View(model);
             }
 
