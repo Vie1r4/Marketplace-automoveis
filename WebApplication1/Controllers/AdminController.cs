@@ -745,6 +745,224 @@ namespace WebApplication1.Controllers
         }
 
         // ============================================
+        // LIMPAR CONTAS (MANTER APENAS CHASSOS)
+        // ============================================
+        [Authorize(Roles = "Admin")]
+        [HttpGet]
+        public IActionResult LimparContasExcetoChassos()
+        {
+            return View();
+        }
+
+        [Authorize(Roles = "Admin")]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> LimparContasExcetoChassosConfirmed()
+        {
+            try
+            {
+                // Encontrar a conta "chassos" (pode ser por email ou username)
+                var chassosUser = await _userManager.Users
+                    .FirstOrDefaultAsync(u => 
+                        (u.Email != null && u.Email.ToLowerInvariant().Contains("chassos")) ||
+                        (u.UserName != null && u.UserName.ToLowerInvariant().Contains("chassos")));
+
+                if (chassosUser == null)
+                {
+                    TempData["ErrorMessage"] = "Conta 'chassos' não encontrada. Operação cancelada por segurança.";
+                    return RedirectToAction("Index");
+                }
+
+                var chassosUserMapping = await _marketplaceContext.UserMappings
+                    .FirstOrDefaultAsync(m => m.IdentityUserId == chassosUser.Id);
+
+                var chassosOldAuthId = chassosUserMapping?.OldAuthId;
+
+                // Obter todos os utilizadores exceto chassos
+                var usersToDelete = await _userManager.Users
+                    .Where(u => u.Id != chassosUser.Id)
+                    .ToListAsync();
+
+                int deletedCount = 0;
+
+                foreach (var user in usersToDelete)
+                {
+                    var userMapping = await _marketplaceContext.UserMappings
+                        .FirstOrDefaultAsync(m => m.IdentityUserId == user.Id);
+
+                    if (userMapping?.OldAuthId.HasValue == true)
+                    {
+                        var oldAuthId = userMapping.OldAuthId.Value;
+
+                        // Apagar anúncios do vendedor (com todas as dependências)
+                        var anuncios = await _marketplaceContext.Anuncios
+                            .Include(a => a.ImagemAnuncios)
+                            .Include(a => a.Conversas)
+                            .Include(a => a.Favoritos)
+                            .Include(a => a.Proposta)
+                            .Include(a => a.AvaliacaoVendedors)
+                            .Where(a => a.VendedorId == oldAuthId)
+                            .ToListAsync();
+
+                        foreach (var anuncio in anuncios)
+                        {
+                            // Apagar mensagens dentro das conversas primeiro
+                            var conversasIds = anuncio.Conversas.Select(c => c.ConversaId).ToList();
+                            if (conversasIds.Any())
+                            {
+                                var mensagens = await _marketplaceContext.Mensagems
+                                    .Where(m => conversasIds.Contains(m.ConversaId))
+                                    .ToListAsync();
+                                _marketplaceContext.Mensagems.RemoveRange(mensagens);
+                            }
+
+                            // Apagar conversas relacionadas
+                            _marketplaceContext.Conversas.RemoveRange(anuncio.Conversas);
+                            
+                            // Apagar favoritos relacionados
+                            _marketplaceContext.Favoritos.RemoveRange(anuncio.Favoritos);
+                            
+                            // Apagar propostas relacionadas
+                            _marketplaceContext.Proposta.RemoveRange(anuncio.Proposta);
+                            
+                            // Apagar avaliações relacionadas
+                            _marketplaceContext.AvaliacaoVendedors.RemoveRange(anuncio.AvaliacaoVendedors);
+                            
+                            // Apagar imagens
+                            _marketplaceContext.ImagemAnuncios.RemoveRange(anuncio.ImagemAnuncios);
+                            
+                            // Apagar relações Anuncio_Extra
+                            await _marketplaceContext.Database.ExecuteSqlRawAsync(
+                                "DELETE FROM Anuncio_Extra WHERE AnuncioID = {0}", anuncio.AnuncioId);
+                        }
+
+                        // Apagar anúncios
+                        _marketplaceContext.Anuncios.RemoveRange(anuncios);
+                        await _marketplaceContext.SaveChangesAsync();
+
+                        // Apagar propostas do comprador
+                        var propostas = await _marketplaceContext.Proposta
+                            .Include(p => p.Mensagems)
+                            .Where(p => p.CompradorId == oldAuthId)
+                            .ToListAsync();
+                        
+                        foreach (var proposta in propostas)
+                        {
+                            if (proposta.Mensagems.Any())
+                            {
+                                _marketplaceContext.Mensagems.RemoveRange(proposta.Mensagems);
+                            }
+                        }
+                        await _marketplaceContext.SaveChangesAsync();
+                        
+                        _marketplaceContext.Proposta.RemoveRange(propostas);
+                        await _marketplaceContext.SaveChangesAsync();
+
+                        // Apagar conversas restantes
+                        var conversasRestantes = await _marketplaceContext.Conversas
+                            .Where(c => c.CompradorId == oldAuthId || c.VendedorId == oldAuthId)
+                            .ToListAsync();
+                        
+                        var conversasRestantesIds = conversasRestantes.Select(c => c.ConversaId).ToList();
+                        if (conversasRestantesIds.Any())
+                        {
+                            var mensagensRestantes = await _marketplaceContext.Mensagems
+                                .Where(m => conversasRestantesIds.Contains(m.ConversaId))
+                                .ToListAsync();
+                            _marketplaceContext.Mensagems.RemoveRange(mensagensRestantes);
+                            await _marketplaceContext.SaveChangesAsync();
+                        }
+                        
+                        _marketplaceContext.Conversas.RemoveRange(conversasRestantes);
+                        await _marketplaceContext.SaveChangesAsync();
+
+                        // Apagar favoritos
+                        var favoritos = await _marketplaceContext.Favoritos
+                            .Where(f => f.CompradorId == oldAuthId)
+                            .ToListAsync();
+                        _marketplaceContext.Favoritos.RemoveRange(favoritos);
+                        
+                        // Apagar avaliações
+                        var avaliacoes = await _marketplaceContext.AvaliacaoVendedors
+                            .Where(a => a.VendedorId == oldAuthId || a.CompradorId == oldAuthId)
+                            .ToListAsync();
+                        _marketplaceContext.AvaliacaoVendedors.RemoveRange(avaliacoes);
+                        
+                        // Apagar perfis
+                        var vendedor = await _marketplaceContext.Vendedors
+                            .FirstOrDefaultAsync(v => v.VendedorId == oldAuthId);
+                        if (vendedor != null)
+                        {
+                            _marketplaceContext.Vendedors.Remove(vendedor);
+                        }
+
+                        var comprador = await _marketplaceContext.Compradors
+                            .FirstOrDefaultAsync(c => c.CompradorId == oldAuthId);
+                        if (comprador != null)
+                        {
+                            _marketplaceContext.Compradors.Remove(comprador);
+                        }
+
+                        var admin = await _marketplaceContext.Admins
+                            .FirstOrDefaultAsync(a => a.AdminId == oldAuthId);
+                        if (admin != null)
+                        {
+                            _marketplaceContext.Admins.Remove(admin);
+                        }
+
+                        // Apagar Autenticado
+                        var autenticado = await _marketplaceContext.Autenticados
+                            .FirstOrDefaultAsync(a => a.AuthId == oldAuthId);
+                        if (autenticado != null)
+                        {
+                            _marketplaceContext.Autenticados.Remove(autenticado);
+                        }
+
+                        // Apagar UserMapping
+                        _marketplaceContext.UserMappings.Remove(userMapping);
+                        await _marketplaceContext.SaveChangesAsync();
+                    }
+
+                    // Remover roles do utilizador
+                    var roles = await _userManager.GetRolesAsync(user);
+                    if (roles.Any())
+                    {
+                        await _userManager.RemoveFromRolesAsync(user, roles);
+                    }
+
+                    // Remover claims do utilizador
+                    var claims = await _userManager.GetClaimsAsync(user);
+                    foreach (var claim in claims)
+                    {
+                        await _userManager.RemoveClaimAsync(user, claim);
+                    }
+
+                    // Remover logins do utilizador
+                    var logins = await _userManager.GetLoginsAsync(user);
+                    foreach (var login in logins)
+                    {
+                        await _userManager.RemoveLoginAsync(user, login.LoginProvider, login.ProviderKey);
+                    }
+
+                    // Apagar utilizador do Identity
+                    var result = await _userManager.DeleteAsync(user);
+                    if (result.Succeeded)
+                    {
+                        deletedCount++;
+                    }
+                }
+
+                TempData["SuccessMessage"] = $"Limpeza concluída! {deletedCount} conta(s) apagada(s). A conta 'chassos' foi mantida.";
+                return RedirectToAction("Index");
+            }
+            catch (Exception ex)
+            {
+                TempData["ErrorMessage"] = $"Erro ao limpar contas: {ex.Message}";
+                return RedirectToAction("Index");
+            }
+        }
+
+        // ============================================
         // RESET DATABASE
         // ============================================
         [Authorize(Roles = "Admin")]

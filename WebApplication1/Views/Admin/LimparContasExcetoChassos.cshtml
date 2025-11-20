@@ -1,0 +1,77 @@
+@{
+    ViewData["Title"] = "Limpar Contas";
+    Layout = "_AdminLayout";
+}
+
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="admin-card">
+                <div class="admin-card-header">
+                    <h5 class="mb-0"><i class="bi bi-exclamation-triangle text-warning me-2"></i>Limpar Todas as Contas (Exceto Chassos)</h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-warning">
+                        <h6 class="alert-heading"><i class="bi bi-exclamation-triangle-fill me-2"></i>Atenção!</h6>
+                        <p class="mb-0">
+                            Esta operação irá <strong>apagar permanentemente</strong> todas as contas de utilizadores do sistema, 
+                            <strong>exceto a conta "chassos"</strong>.
+                        </p>
+                    </div>
+
+                    <div class="alert alert-danger">
+                        <h6 class="alert-heading"><i class="bi bi-shield-exclamation me-2"></i>Esta ação irá:</h6>
+                        <ul class="mb-0">
+                            <li>Apagar todos os utilizadores do Identity (exceto chassos)</li>
+                            <li>Apagar todos os anúncios associados</li>
+                            <li>Apagar todas as conversas e mensagens</li>
+                            <li>Apagar todas as propostas</li>
+                            <li>Apagar todos os favoritos</li>
+                            <li>Apagar todas as avaliações</li>
+                            <li>Apagar todos os perfis (Vendedor/Comprador/Admin)</li>
+                            <li>Apagar todas as entradas na tabela Autenticado (exceto chassos)</li>
+                        </ul>
+                        <p class="mt-2 mb-0"><strong>Esta ação não pode ser desfeita!</strong></p>
+                    </div>
+
+                    <form asp-action="LimparContasExcetoChassosConfirmed" method="post">
+                        @Html.AntiForgeryToken()
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Para confirmar, digite <strong>APAGAR TUDO</strong> abaixo:</label>
+                            <input type="text" class="form-control" id="confirmText" name="confirmText" required 
+                                   placeholder="Digite: APAGAR TUDO" 
+                                   oninput="checkConfirmation()">
+                            <small class="form-text text-muted">Esta medida de segurança previne apagamentos acidentais.</small>
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <a asp-action="Index" class="btn btn-secondary">
+                                <i class="bi bi-arrow-left me-1"></i>Cancelar
+                            </a>
+                            <button type="submit" class="btn btn-danger" id="confirmBtn" disabled>
+                                <i class="bi bi-trash me-1"></i>Confirmar e Apagar
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function checkConfirmation() {
+            const input = document.getElementById('confirmText');
+            const button = document.getElementById('confirmBtn');
+            
+            if (input.value.trim().toUpperCase() === 'APAGAR TUDO') {
+                button.disabled = false;
+            } else {
+                button.disabled = true;
+            }
+        }
+    </script>
+}
+
