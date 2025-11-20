@@ -578,14 +578,17 @@ p, span, div {
     flex-shrink: 0;
     width: 100%;
     margin-top: auto;
-    position: relative;
+    position: relative !important; /* Sobrescrever position: absolute do CSS gerado */
     z-index: 1;
     order: 999;
+    bottom: auto !important; /* Remover bottom: 0 do CSS gerado */
 }
 
 /* Garantir que footer nunca aparece no meio */
 .site-body > footer {
     order: 999 !important;
+    position: relative !important;
+    bottom: auto !important;
 }
 
 /* Remover duplicação - já definido acima com .site-body */

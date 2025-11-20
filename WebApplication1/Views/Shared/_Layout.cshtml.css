@@ -40,9 +40,7 @@ button.accept-policy {
 }
 
 .footer {
-  position: absolute;
-  bottom: 0;
+  /* Removido position: absolute para permitir footer no fundo natural */
   width: 100%;
   white-space: nowrap;
-  line-height: 60px;
 }
