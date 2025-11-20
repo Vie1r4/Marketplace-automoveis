@@ -777,7 +777,7 @@ main > .container-fluid {
 
 /* Container da logo */
 .hero-section .position-relative {
-    min-height: 300px;
+    min-height: 400px;
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
