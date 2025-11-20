@@ -19,11 +19,11 @@
 </head>
 <body>
     <header class="sticky-top">
-        <nav class="navbar navbar-expand-lg navbar-dark">
+        <nav class="navbar navbar-expand-lg">
             <div class="container">
                 <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">
                     <img src="~/images/logo.png" alt="Chassos" height="40" class="me-2 logo-img" style="display: inline-block !important; visibility: visible !important;" />
-                    Chassos
+                    <span style="font-weight: 700; background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">Chassos</span>
                 </a>
 
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" 
@@ -136,11 +136,11 @@
         </nav>
     </header>
 
-    <div class="container fade-in">
-        <main role="main">
+    <main role="main" class="fade-in">
+        <div class="container-fluid py-4">
             @RenderBody()
-        </main>
-    </div>
+        </div>
+    </main>
 
     <footer class="footer">
         <div class="container">
