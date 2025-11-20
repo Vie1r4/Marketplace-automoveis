@@ -5,6 +5,7 @@ using System.Security.Claims;
 using WebApplication1.Models;
 using WebApplication1.ViewModels.Comprador;
 using WebApplication1.Helpers;
+using Microsoft.AspNetCore.Identity;
 
 namespace WebApplication1.Controllers
 {
@@ -15,10 +16,12 @@ namespace WebApplication1.Controllers
     public class CompradorController : Controller
     {
         private readonly MarketplaceVeiculosContext _context;
+        private readonly UserManager<ApplicationUser> _userManager;
 
-        public CompradorController(MarketplaceVeiculosContext context)
+        public CompradorController(MarketplaceVeiculosContext context, UserManager<ApplicationUser> userManager)
         {
             _context = context;
+            _userManager = userManager;
         }
 
         /// <summary>
@@ -51,6 +54,22 @@ namespace WebApplication1.Controllers
             var favoritos = comprador.Favoritos.OrderByDescending(f => f.DataAdicionado).ToList();
             var propostas = comprador.Proposta.OrderByDescending(p => p.DataProposta).ToList();
 
+            // Obter email e username do Identity
+            var identityUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            ApplicationUser? applicationUser = null;
+            string email = string.Empty;
+            string userName = string.Empty;
+            
+            if (!string.IsNullOrEmpty(identityUserId))
+            {
+                applicationUser = await _userManager.FindByIdAsync(identityUserId);
+                if (applicationUser != null)
+                {
+                    email = applicationUser.Email ?? string.Empty;
+                    userName = applicationUser.UserName ?? string.Empty;
+                }
+            }
+
             var viewModel = new PerfilCompradorViewModel
             {
                 FormularioPerfil = new EditarPerfilCompradorViewModel
@@ -65,6 +84,9 @@ namespace WebApplication1.Controllers
                 Favoritos = favoritos,
                 Propostas = propostas
             };
+
+            ViewBag.Email = email;
+            ViewBag.UserName = userName;
 
             return View(viewModel);
         }

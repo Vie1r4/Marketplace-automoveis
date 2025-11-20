@@ -70,6 +70,32 @@ namespace WebApplication1.Areas.Identity.Pages.Account
             [Required(ErrorMessage = "Tipo de utilizador é obrigatório")]
             [Display(Name = "Tipo de Utilizador")]
             public string Role { get; set; } = string.Empty;
+
+            [Required(ErrorMessage = "O nome completo é obrigatório")]
+            [Display(Name = "Nome Completo")]
+            [StringLength(150, ErrorMessage = "O nome não pode exceder 150 caracteres")]
+            public string NomeCompleto { get; set; } = string.Empty;
+
+            [Display(Name = "Telefone")]
+            [StringLength(20, ErrorMessage = "O telefone não pode exceder 20 caracteres")]
+            [Phone(ErrorMessage = "Formato de telefone inválido")]
+            public string? Telefone { get; set; }
+
+            [Display(Name = "NIF")]
+            [StringLength(9, MinimumLength = 9, ErrorMessage = "O NIF deve ter 9 dígitos")]
+            public string? NIF { get; set; }
+
+            [Display(Name = "Morada")]
+            [StringLength(255, ErrorMessage = "A morada não pode exceder 255 caracteres")]
+            public string? Morada { get; set; }
+
+            [Display(Name = "Localidade")]
+            [StringLength(100, ErrorMessage = "A localidade não pode exceder 100 caracteres")]
+            public string? Localidade { get; set; }
+
+            [Display(Name = "Código Postal")]
+            [StringLength(10, ErrorMessage = "O código postal não pode exceder 10 caracteres")]
+            public string? CodigoPostal { get; set; }
         }
 
         public async Task OnGetAsync(string? returnUrl = null)
@@ -157,6 +183,7 @@ namespace WebApplication1.Areas.Identity.Pages.Account
                 await _userStore.SetUserNameAsync(user, normalizedUserName, CancellationToken.None);
                 await _emailStore.SetEmailAsync(user, normalizedEmail, CancellationToken.None);
                 
+                user.NomeCompleto = Input.NomeCompleto;
                 user.TipoUtilizador = Input.Role;
                 user.EstadoConta = "Ativo";
                 user.DataRegisto = DateTime.UtcNow;
@@ -203,7 +230,12 @@ namespace WebApplication1.Areas.Identity.Pages.Account
                         var vendedor = new Vendedor
                         {
                             VendedorId = autenticado.AuthId, // Usar ID da tabela Autenticado
-                            NomeCompleto = user.NomeCompleto ?? user.UserName!,
+                            NomeCompleto = Input.NomeCompleto,
+                            Telefone = Input.Telefone,
+                            Nif = Input.NIF,
+                            Morada = Input.Morada,
+                            Localidade = Input.Localidade,
+                            CodigoPostal = Input.CodigoPostal,
                             RatingMedio = 0,
                             TotalAvaliacoes = 0
                         };
@@ -214,7 +246,12 @@ namespace WebApplication1.Areas.Identity.Pages.Account
                         var comprador = new Comprador
                         {
                             CompradorId = autenticado.AuthId, // Usar ID da tabela Autenticado
-                            NomeCompleto = user.NomeCompleto ?? user.UserName!
+                            NomeCompleto = Input.NomeCompleto,
+                            Telefone = Input.Telefone,
+                            Nif = Input.NIF,
+                            Morada = Input.Morada,
+                            Localidade = Input.Localidade,
+                            CodigoPostal = Input.CodigoPostal
                         };
                         _marketplaceContext.Compradors.Add(comprador);
                     }

@@ -32,6 +32,47 @@
                         </div>
                         
                         <div class="form-floating mb-3">
+                            <input asp-for="Input.NomeCompleto" class="form-control" autocomplete="name" placeholder="Nome Completo" />
+                            <label asp-for="Input.NomeCompleto">Nome Completo</label>
+                            <span asp-validation-for="Input.NomeCompleto" class="text-danger"></span>
+                        </div>
+                        
+                        <div class="form-floating mb-3">
+                            <input asp-for="Input.Telefone" class="form-control" autocomplete="tel" placeholder="Telefone" />
+                            <label asp-for="Input.Telefone">Telefone</label>
+                            <span asp-validation-for="Input.Telefone" class="text-danger"></span>
+                        </div>
+                        
+                        <div class="form-floating mb-3">
+                            <input asp-for="Input.NIF" class="form-control" placeholder="NIF" maxlength="9" />
+                            <label asp-for="Input.NIF">NIF</label>
+                            <span asp-validation-for="Input.NIF" class="text-danger"></span>
+                        </div>
+                        
+                        <div class="form-floating mb-3">
+                            <input asp-for="Input.Morada" class="form-control" autocomplete="street-address" placeholder="Morada" />
+                            <label asp-for="Input.Morada">Morada</label>
+                            <span asp-validation-for="Input.Morada" class="text-danger"></span>
+                        </div>
+                        
+                        <div class="row g-2">
+                            <div class="col-md-8">
+                                <div class="form-floating mb-3">
+                                    <input asp-for="Input.Localidade" class="form-control" autocomplete="address-level2" placeholder="Localidade" />
+                                    <label asp-for="Input.Localidade">Localidade</label>
+                                    <span asp-validation-for="Input.Localidade" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-floating mb-3">
+                                    <input asp-for="Input.CodigoPostal" class="form-control" autocomplete="postal-code" placeholder="Código Postal" />
+                                    <label asp-for="Input.CodigoPostal">Código Postal</label>
+                                    <span asp-validation-for="Input.CodigoPostal" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-floating mb-3">
                             <select asp-for="Input.Role" asp-items="Model.Roles" class="form-select">
                                 <option value="">Selecione o tipo de utilizador</option>
                             </select>

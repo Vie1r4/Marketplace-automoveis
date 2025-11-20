@@ -5,6 +5,7 @@ using WebApplication1.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using System.Security.Claims;
 using WebApplication1.Helpers;
+using Microsoft.AspNetCore.Identity;
 
 namespace WebApplication1.Controllers
 {
@@ -12,10 +13,12 @@ namespace WebApplication1.Controllers
     public class PerfilController : Controller
     {
         private readonly MarketplaceVeiculosContext _context;
+        private readonly UserManager<ApplicationUser> _userManager;
 
-        public PerfilController(MarketplaceVeiculosContext context)
+        public PerfilController(MarketplaceVeiculosContext context, UserManager<ApplicationUser> userManager)
         {
             _context = context;
+            _userManager = userManager;
         }
 
         // --- [GET] /Perfil/Index ---
@@ -62,6 +65,22 @@ namespace WebApplication1.Controllers
                 .SelectMany(c => c.Mensagems)
                 .Count(m => m.DestinatarioId == userId && m.Lida == false);
 
+            // Obter email e username do Identity
+            var identityUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            ApplicationUser? applicationUser = null;
+            string email = string.Empty;
+            string userName = string.Empty;
+            
+            if (!string.IsNullOrEmpty(identityUserId))
+            {
+                applicationUser = await _userManager.FindByIdAsync(identityUserId);
+                if (applicationUser != null)
+                {
+                    email = applicationUser.Email ?? string.Empty;
+                    userName = applicationUser.UserName ?? string.Empty;
+                }
+            }
+
             var viewModel = new PerfilViewModel
             {
                 FormularioPerfil = new EditarPerfilViewModel
@@ -79,6 +98,8 @@ namespace WebApplication1.Controllers
 
             ViewBag.PropostasPendentes = propostasPendentes;
             ViewBag.MensagensNaoLidas = mensagensNaoLidas;
+            ViewBag.Email = email;
+            ViewBag.UserName = userName;
 
             return View(viewModel);
         }

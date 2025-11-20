@@ -29,6 +29,18 @@
                         <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
 
                         <div class="form-floating mb-3">
+                            <input type="email" class="form-control" value="@ViewBag.Email" readonly disabled />
+                            <label>Email</label>
+                            <small class="text-muted">O email não pode ser alterado</small>
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            <input type="text" class="form-control" value="@ViewBag.UserName" readonly disabled />
+                            <label>UserName</label>
+                            <small class="text-muted">O username não pode ser alterado</small>
+                        </div>
+
+                        <div class="form-floating mb-3">
                             <input asp-for="FormularioPerfil.NomeCompleto" class="form-control" />
                             <label asp-for="FormularioPerfil.NomeCompleto"></label>
                             <span asp-validation-for="FormularioPerfil.NomeCompleto" class="text-danger"></span>
