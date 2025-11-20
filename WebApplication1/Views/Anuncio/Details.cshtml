@@ -12,7 +12,7 @@
             @* 1. Carousel de Imagens *@
             @if (Model.ImagemAnuncios != null && Model.ImagemAnuncios.Any())
             {
-                <div id="carouselAnuncio" class="carousel slide mb-4 rounded" data-bs-ride="carousel" style="box-shadow: var(--shadow-md);">
+                <div id="carouselAnuncio" class="carousel slide mb-4 rounded overflow-hidden" data-bs-ride="carousel" style="box-shadow: var(--shadow-md); background: var(--bg-secondary);">
                     <div class="carousel-indicators">
                         @for (int i = 0; i < Model.ImagemAnuncios.Count; i++)
                         {
@@ -23,7 +23,9 @@
                         @foreach (var imagem in Model.ImagemAnuncios.OrderBy(img => img.Ordem))
                         {
                             <div class="carousel-item @(imagem.Ordem == 1 ? "active" : "")">
-                                <img src="@imagem.ImagemUrl" class="d-block w-100" alt="@Model.Titulo" style="height: 500px; object-fit: cover;">
+                                <div class="carousel-image-container">
+                                    <img src="@imagem.ImagemUrl" class="d-block w-100 carousel-image" alt="@Model.Titulo">
+                                </div>
                             </div>
                         }
                     </div>
