@@ -199,11 +199,20 @@
                     return false;
                 }
 
+                // Validação client-side do jQuery Unobtrusive Validation
+                // Só continua se o formulário for considerado válido
+                if (formCriar.data('validator') && !formCriar.valid()) {
+                    // Há erros de validação de modelo -> não bloquear o botão
+                    return;
+                }
+
+                // Validação HTML5 (campos required, tipos, etc.)
                 if (this.checkValidity && !this.checkValidity()) {
                     // Se o próprio browser detectar campos inválidos, não marca como submetido
                     return;
                 }
 
+                // A partir daqui o formulário está válido e o POST vai mesmo ser enviado
                 formularioSubmetido = true;
                 btnSubmeter.prop('disabled', true);
                 btnSubmeter.addClass('disabled');
