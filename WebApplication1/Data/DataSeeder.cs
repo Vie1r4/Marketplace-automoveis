@@ -49,21 +49,42 @@ namespace WebApplication1.Data
             foreach (var brand in carList)
             {
                 var novaMarca = new Marca { Nome = brand.BrandName };
+
                 foreach (var model in brand.Models)
                 {
-                    string modelTitle = model.ModelName;
-                    bool isSubModel = modelTitle.StartsWith(" - ");
-                    bool isGroupHeader = modelTitle.Contains(" Models (");
-                    bool isOtherModel = modelTitle.Contains("Other ");
+                    var rawTitle = model.ModelName?.Trim() ?? string.Empty;
+                    if (string.IsNullOrWhiteSpace(rawTitle))
+                        continue;
 
-                    if (!isSubModel && !isGroupHeader && !isOtherModel)
+                    // Ignorar apenas cabeçalhos de grupo (ex: "TL Models (3)")
+                    bool isGroupHeader = rawTitle.Contains(" Models(") || rawTitle.Contains(" Models (");
+                    if (isGroupHeader)
+                        continue;
+
+                    // Alguns títulos vêm como " - 3.2TL" -> remover o prefixo
+                    if (rawTitle.StartsWith("-"))
+                        rawTitle = rawTitle.TrimStart('-').Trim();
+                    if (rawTitle.StartsWith("–")) // traço diferente, por segurança
+                        rawTitle = rawTitle.TrimStart('–').Trim();
+
+                    // Ignorar entradas muito genéricas como "Other Acura Models"
+                    if (rawTitle.StartsWith("Other ", StringComparison.OrdinalIgnoreCase))
+                        continue;
+
+                    // Evitar duplicados dentro da mesma marca
+                    if (!novaMarca.Modelos.Any(m => m.Nome.Equals(rawTitle, StringComparison.OrdinalIgnoreCase)))
                     {
-                        novaMarca.Modelos.Add(new Modelo { Nome = modelTitle });
+                        novaMarca.Modelos.Add(new Modelo { Nome = rawTitle });
                     }
                 }
 
                 if (novaMarca.Modelos.Count > 0)
                 {
+                    // Ordenar modelos alfabeticamente para melhor UX
+                    novaMarca.Modelos = novaMarca.Modelos
+                        .OrderBy(m => m.Nome)
+                        .ToList();
+
                     novasMarcas.Add(novaMarca);
                 }
             }

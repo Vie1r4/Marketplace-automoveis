@@ -59,14 +59,14 @@
                     <div class="row">
                         <div class="col-md-6 mb-3">
                             <label asp-for="MarcaId" class="form-label"></label>
-                            <select asp-for="MarcaId" asp-items="@Model.Marcas" class="form-select" id="marcaSelect">
+                            <select asp-for="MarcaId" asp-items="@Model.Marcas" class="form-select select2-marca" id="marcaSelect">
                                 <option value="">-- Selecione uma Marca --</option>
                             </select>
                             <span asp-validation-for="MarcaId" class="text-danger"></span>
                         </div>
                         <div class="col-md-6 mb-3">
                             <label asp-for="ModeloId" class="form-label"></label>
-                            <select asp-for="ModeloId" asp-items="@Model.Modelos" class="form-select" id="modeloSelect">
+                            <select asp-for="ModeloId" asp-items="@Model.Modelos" class="form-select select2-modelo" id="modeloSelect">
                                 <option value="">-- Selecione um Modelo --</option>
                             </select>
                             <span asp-validation-for="ModeloId" class="text-danger"></span>
@@ -193,6 +193,52 @@
             const formCriar = $('#formCriarAnuncio');
 
             formCriar.on('submit', function (e) {
+            formCriar.on('submit', function (e) {
+            formCriar.on('submit', function (e) {
+            formCriar.on('submit', function (e) {
+            formCriar.on('submit', function (e) {
+            formCriar.on('submit', function (e) {
+            formCriar.on('submit', function (e) {
+            formCriar.on('submit', function (e) {
+            formCriar.on('submit', function (e) {
+            formCriar.on('submit', function (e) {
+            formCriar.on('submit', function (e) {
+            formCriar.on('submit', function (e) {
+            formCriar.on('submit', function (e) {
+            formCriar.on('submit', function (e) {
+            formCriar.on('submit', function (e) {
+            formCriar.on('submit', function (e) {
+            formCriar.on('submit', function (e) {
+            formCriar.on('submit', function (e) {
+            formCriar.on('submit', function (e) {
+            formCriar.on('submit', function (e) {
+            formCriar.on('submit', function (e) {
+            formCriar.on('submit', function (e) {
+            formCriar.on('submit', function (e) {
+            formCriar.on('submit', function (e) {
+            formCriar.on('submit', function (e) {
+            formCriar.on('submit', function (e) {
+            formCriar.on('submit', function (e) {
+            formCriar.on('submit', function (e) {
+            formCriar.on('submit', function (e) {
+            formCriar.on('submit', function (e) {
+            formCriar.on('submit', function (e) {
+            formCriar.on('submit', function (e) {
+            formCriar.on('submit', function (e) {
+            formCriar.on('submit', function (e) {
+            formCriar.on('submit', function (e) {
+            formCriar.on('submit', function (e) {
+            formCriar.on('submit', function (e) {
+            formCriar.on('submit', function (e) {
+            formCriar.on('submit', function (e) {
+            formCriar.on('submit', function (e) {
+            formCriar.on('submit', function (e) {
+            formCriar.on('submit', function (e) {
+            formCriar.on('submit', function (e) {
+            formCriar.on('submit', function (e) {
+            formCriar.on('submit', function (e) {
+            formCriar.on('submit', function (e) {
+            formCriar.on('submit', function (e) {
                 if (formularioSubmetido) {
                     // Se já foi submetido, ignora cliques adicionais
                     e.preventDefault();
@@ -241,13 +287,32 @@
                                     text: modelo.nome
                                 }));
                             });
+
+                            // Atualizar Select2 após recarregar os modelos
+                            $('#modeloSelect').trigger('change.select2');
                         }
                     });
                 } else {
                     modeloSelect.empty();
                     modeloSelect.append($('<option/>', { value: '', text: '-- Selecione um Modelo --' }));
+                    $('#modeloSelect').trigger('change.select2');
                 }
             });
+
+            // --- Ativar Select2 para Marca e Modelo (pesquisa nas listas) ---
+            if ($.fn.select2) {
+                $('#marcaSelect').select2({
+                    placeholder: '-- Selecione uma Marca --',
+                    allowClear: true,
+                    width: '100%'
+                });
+
+                $('#modeloSelect').select2({
+                    placeholder: '-- Selecione um Modelo --',
+                    allowClear: true,
+                    width: '100%'
+                });
+            }
 
             // --- Script para pré-visualização de imagens ---
             const inputFicheiros = document.getElementById('novasImagensInput');
