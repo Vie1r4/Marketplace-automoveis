@@ -5,6 +5,8 @@ using Microsoft.EntityFrameworkCore;
 using WebApplication1.Data;
 using WebApplication1.Models;
 using WebApplication1.ViewModels;
+using WebApplication1.Services;
+using WebApplication1.Helpers;
 
 namespace WebApplication1.Controllers
 {
@@ -14,17 +16,20 @@ namespace WebApplication1.Controllers
         private readonly ApplicationDbContext _identityContext;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly RoleManager<IdentityRole> _roleManager;
+        private readonly ILoggingService _loggingService;
 
         public AdminController(
             MarketplaceVeiculosContext marketplaceContext,
             ApplicationDbContext identityContext,
             UserManager<ApplicationUser> userManager,
-            RoleManager<IdentityRole> roleManager)
+            RoleManager<IdentityRole> roleManager,
+            ILoggingService loggingService)
         {
             _marketplaceContext = marketplaceContext;
             _identityContext = identityContext;
             _userManager = userManager;
             _roleManager = roleManager;
+            _loggingService = loggingService;
         }
 
         // Método público para criar o primeiro Admin (apenas se não existir nenhum)
@@ -329,6 +334,10 @@ namespace WebApplication1.Controllers
                     }
                 }
 
+                // Registrar ação no log
+                var adminAuthId = await UserMappingHelper.GetUserIdForControllersAsync(User, _marketplaceContext);
+                await _loggingService.LogActionAsync(adminAuthId, "Bloquear Utilizador", $"Utilizador bloqueado: {user.Email} (ID: {user.Id})");
+
                 return Json(new { success = true, message = "Utilizador bloqueado com sucesso." });
             }
 
@@ -365,6 +374,10 @@ namespace WebApplication1.Controllers
                         await _marketplaceContext.SaveChangesAsync();
                     }
                 }
+
+                // Registrar ação no log
+                var adminAuthId = await UserMappingHelper.GetUserIdForControllersAsync(User, _marketplaceContext);
+                await _loggingService.LogActionAsync(adminAuthId, "Desbloquear Utilizador", $"Utilizador desbloqueado: {user.Email} (ID: {user.Id})");
 
                 return Json(new { success = true, message = "Utilizador desbloqueado com sucesso." });
             }
@@ -539,9 +552,14 @@ namespace WebApplication1.Controllers
             }
 
             // Apagar utilizador do Identity
+            var userEmail = user.Email; // Guardar antes de apagar
             var result = await _userManager.DeleteAsync(user);
             if (result.Succeeded)
             {
+                // Registrar ação no log
+                var adminAuthId = await UserMappingHelper.GetUserIdForControllersAsync(User, _marketplaceContext);
+                await _loggingService.LogActionAsync(adminAuthId, "Apagar Utilizador", $"Utilizador apagado: {userEmail} (ID: {id})");
+
                 return Json(new { success = true, message = "Utilizador apagado com sucesso." });
             }
 
@@ -622,6 +640,10 @@ namespace WebApplication1.Controllers
             anuncio.EstadoAnuncio = "Rejeitado";
             await _marketplaceContext.SaveChangesAsync();
 
+            // Registrar ação no log
+            var adminAuthId = await UserMappingHelper.GetUserIdForControllersAsync(User, _marketplaceContext);
+            await _loggingService.LogActionAsync(adminAuthId, "Rejeitar Anúncio", $"Anúncio rejeitado: {anuncio.Titulo} (ID: {id})");
+
             return Json(new { success = true, message = "Anúncio rejeitado com sucesso." });
         }
 
@@ -676,8 +698,13 @@ namespace WebApplication1.Controllers
                     "DELETE FROM Anuncio_Extra WHERE AnuncioID = {0}", id);
 
                 // 8. Apagar anúncio
+                var tituloAnuncio = anuncio.Titulo; // Guardar antes de apagar
                 _marketplaceContext.Anuncios.Remove(anuncio);
                 await _marketplaceContext.SaveChangesAsync();
+
+                // Registrar ação no log
+                var adminAuthId = await UserMappingHelper.GetUserIdForControllersAsync(User, _marketplaceContext);
+                await _loggingService.LogActionAsync(adminAuthId, "Apagar Anúncio (Admin)", $"Anúncio apagado por admin: {tituloAnuncio} (ID: {id})");
 
                 return Json(new { success = true, message = "Anúncio apagado com sucesso." });
             }

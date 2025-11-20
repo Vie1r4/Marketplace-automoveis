@@ -19,11 +19,13 @@ namespace WebApplication1.Controllers
     {
         private readonly MarketplaceVeiculosContext _context;
         private readonly IEmailService _emailService;
+        private readonly ILoggingService _loggingService;
 
-        public PropostaController(MarketplaceVeiculosContext context, IEmailService emailService)
+        public PropostaController(MarketplaceVeiculosContext context, IEmailService emailService, ILoggingService loggingService)
         {
             _context = context;
             _emailService = emailService;
+            _loggingService = loggingService;
         }
 
         /// <summary>
@@ -129,6 +131,9 @@ namespace WebApplication1.Controllers
 
             _context.Proposta.Add(proposta);
             await _context.SaveChangesAsync();
+
+            // Registrar ação no log
+            await _loggingService.LogActionAsync(compradorId, "Criar Proposta", $"Proposta criada: {proposta.ValorProposta:C} para anúncio ID {viewModel.AnuncioId}");
 
             Conversa? conversa = null;
 
@@ -351,6 +356,9 @@ namespace WebApplication1.Controllers
             proposta.EstadoProposta = "Aceite";
             await _context.SaveChangesAsync();
 
+            // Registrar ação no log
+            await _loggingService.LogActionAsync(vendedorId, "Aceitar Proposta", $"Proposta aceite: {proposta.ValorProposta:C} para anúncio ID {proposta.AnuncioId}");
+
             // Criar mensagem automática sobre a aceitação
             var conversa = await _context.Conversas
                 .FirstOrDefaultAsync(c => c.AnuncioId == proposta.AnuncioId && 
@@ -445,6 +453,9 @@ namespace WebApplication1.Controllers
                 // Recusar a proposta
                 proposta.EstadoProposta = "Recusada";
                 await _context.SaveChangesAsync();
+
+                // Registrar ação no log
+                await _loggingService.LogActionAsync(vendedorId, "Recusar Proposta", $"Proposta recusada: {proposta.ValorProposta:C} para anúncio ID {proposta.AnuncioId}");
 
                 // Criar mensagem automática sobre a recusa (se houver conversa)
                 try

@@ -36,6 +36,9 @@ builder.Services.Configure<EmailSettings>(
     builder.Configuration.GetSection("EmailSettings"));
 builder.Services.AddScoped<IEmailService, EmailService>();
 
+// --- Configuracao do Servico de Logging ---
+builder.Services.AddScoped<ILoggingService, LoggingService>();
+
 // ===================================================================
 // AUTENTICACAO E AUTORIZACAO - ASP.NET Core Security
 // ===================================================================

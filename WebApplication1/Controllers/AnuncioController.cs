@@ -17,12 +17,14 @@ namespace WebApplication1.Controllers
         private readonly MarketplaceVeiculosContext _context;
         private readonly IWebHostEnvironment _webHostEnvironment;
         private readonly IEmailService _emailService;
+        private readonly ILoggingService _loggingService;
 
-        public AnuncioController(MarketplaceVeiculosContext context, IWebHostEnvironment webHostEnvironment, IEmailService emailService)
+        public AnuncioController(MarketplaceVeiculosContext context, IWebHostEnvironment webHostEnvironment, IEmailService emailService, ILoggingService loggingService)
         {
             _context = context;
             _webHostEnvironment = webHostEnvironment;
             _emailService = emailService;
+            _loggingService = loggingService;
         }
 
         // --- 1. MOSTRAR O FORMULÁRIO DE CRIAÇÃO [GET] ---
@@ -111,6 +113,9 @@ namespace WebApplication1.Controllers
             {
                 // Se falhar ao enviar email, continua mesmo assim - não bloqueia a operação
             }
+
+            // Registrar ação no log
+            await _loggingService.LogActionAsync(vendedorId, "Criar Anúncio", $"Anúncio criado: {anuncio.Titulo} (ID: {anuncio.AnuncioId})");
 
             TempData["SuccessMessage"] = "Anúncio criado com sucesso!";
             return RedirectToAction("Index", "Home");
@@ -251,6 +256,9 @@ namespace WebApplication1.Controllers
             anuncio.Localizacao = viewModel.Localizacao;
 
             await _context.SaveChangesAsync();
+
+            // Registrar ação no log
+            await _loggingService.LogActionAsync(vendedorId, "Editar Anúncio", $"Anúncio editado: {anuncio.Titulo} (ID: {anuncio.AnuncioId})");
 
             TempData["SuccessMessage"] = "Anúncio atualizado com sucesso!";
             return RedirectToAction("Index", "Perfil"); // Redireciona para o Perfil
@@ -393,8 +401,12 @@ namespace WebApplication1.Controllers
             _context.ImagemAnuncios.RemoveRange(anuncio.ImagemAnuncios);
 
             // 8. Por fim, apagar o anúncio
+            var tituloAnuncio = anuncio.Titulo; // Guardar antes de apagar
             _context.Anuncios.Remove(anuncio);
             await _context.SaveChangesAsync();
+
+            // Registrar ação no log
+            await _loggingService.LogActionAsync(vendedorId, "Apagar Anúncio", $"Anúncio apagado: {tituloAnuncio} (ID: {id})");
 
             TempData["SuccessMessage"] = "Anúncio apagado com sucesso!";
             return RedirectToAction("Index", "Perfil");
