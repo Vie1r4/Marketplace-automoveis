@@ -76,21 +76,64 @@ namespace WebApplication1.Areas.Identity.Pages.Account
         {
             ReturnUrl = returnUrl;
             
-            // Carregar roles para dropdown
-            var roles = await _roleManager.Roles.ToListAsync();
-            Roles = new SelectList(roles, "Name", "Name");
+            // Carregar roles para dropdown - APENAS Vendedor e Comprador (Admin não pode ser registado)
+            var allRoles = await _roleManager.Roles.ToListAsync();
+            var allowedRoles = allRoles.Where(r => r.Name == "Vendedor" || r.Name == "Comprador").ToList();
+            Roles = new SelectList(allowedRoles, "Name", "Name");
         }
 
         public async Task<IActionResult> OnPostAsync(string? returnUrl = null)
         {
             returnUrl ??= Url.Content("~/");
             
-            // Carregar roles para dropdown (caso haja erro)
-            var roles = _roleManager.Roles.ToList();
-            Roles = new SelectList(roles, "Name", "Name");
+            // Carregar roles para dropdown (caso haja erro) - APENAS Vendedor e Comprador
+            var allRoles = _roleManager.Roles.ToList();
+            var allowedRoles = allRoles.Where(r => r.Name == "Vendedor" || r.Name == "Comprador").ToList();
+            Roles = new SelectList(allowedRoles, "Name", "Name");
 
             if (ModelState.IsValid)
             {
+                // Validar que o role não é Admin
+                if (Input.Role == "Admin")
+                {
+                    ModelState.AddModelError(string.Empty, "Não é possível registar-se como Administrador.");
+                    return Page();
+                }
+
+                // Verificar se o email já existe no Identity
+                var existingIdentityUser = await _userManager.FindByEmailAsync(Input.Email);
+                if (existingIdentityUser != null)
+                {
+                    ModelState.AddModelError(string.Empty, "Este email já está registado.");
+                    return Page();
+                }
+
+                // Verificar se o email já existe na tabela Autenticado
+                var existingAutenticado = await _marketplaceContext.Autenticados
+                    .FirstOrDefaultAsync(a => a.Email == Input.Email);
+                if (existingAutenticado != null)
+                {
+                    ModelState.AddModelError(string.Empty, "Este email já está registado.");
+                    return Page();
+                }
+
+                // Verificar se o username já existe no Identity
+                var existingUserByName = await _userManager.FindByNameAsync(Input.UserName);
+                if (existingUserByName != null)
+                {
+                    ModelState.AddModelError(string.Empty, "Este nome de utilizador já está registado.");
+                    return Page();
+                }
+
+                // Verificar se o username já existe na tabela Autenticado
+                var existingAutenticadoByUsername = await _marketplaceContext.Autenticados
+                    .FirstOrDefaultAsync(a => a.Username == Input.UserName);
+                if (existingAutenticadoByUsername != null)
+                {
+                    ModelState.AddModelError(string.Empty, "Este nome de utilizador já está registado.");
+                    return Page();
+                }
+
                 var user = CreateUser();
 
                 await _userStore.SetUserNameAsync(user, Input.UserName, CancellationToken.None);
