@@ -404,23 +404,91 @@ namespace WebApplication1.Controllers
             {
                 var oldAuthId = userMapping.OldAuthId.Value;
 
-                // Apagar anúncios do vendedor
+                // 1. Apagar anúncios do vendedor (com todas as dependências)
                 var anuncios = await _marketplaceContext.Anuncios
+                    .Include(a => a.ImagemAnuncios)
+                    .Include(a => a.Conversas)
+                    .Include(a => a.Favoritos)
+                    .Include(a => a.Proposta)
+                    .Include(a => a.AvaliacaoVendedors)
                     .Where(a => a.VendedorId == oldAuthId)
                     .ToListAsync();
-                _marketplaceContext.Anuncios.RemoveRange(anuncios);
 
-                // Apagar propostas do comprador
+                foreach (var anuncio in anuncios)
+                {
+                    // Apagar mensagens dentro das conversas primeiro
+                    var conversasIds = anuncio.Conversas.Select(c => c.ConversaId).ToList();
+                    if (conversasIds.Any())
+                    {
+                        var mensagens = await _marketplaceContext.Mensagems
+                            .Where(m => conversasIds.Contains(m.ConversaId))
+                            .ToListAsync();
+                        _marketplaceContext.Mensagems.RemoveRange(mensagens);
+                    }
+
+                    // Apagar conversas relacionadas
+                    _marketplaceContext.Conversas.RemoveRange(anuncio.Conversas);
+                    
+                    // Apagar favoritos relacionados
+                    _marketplaceContext.Favoritos.RemoveRange(anuncio.Favoritos);
+                    
+                    // Apagar propostas relacionadas
+                    _marketplaceContext.Proposta.RemoveRange(anuncio.Proposta);
+                    
+                    // Apagar avaliações relacionadas
+                    _marketplaceContext.AvaliacaoVendedors.RemoveRange(anuncio.AvaliacaoVendedors);
+                    
+                    // Apagar imagens
+                    _marketplaceContext.ImagemAnuncios.RemoveRange(anuncio.ImagemAnuncios);
+                    
+                    // Apagar relações Anuncio_Extra
+                    await _marketplaceContext.Database.ExecuteSqlRawAsync(
+                        "DELETE FROM Anuncio_Extra WHERE AnuncioID = {0}", anuncio.AnuncioId);
+                }
+
+                // Apagar anúncios
+                _marketplaceContext.Anuncios.RemoveRange(anuncios);
+                await _marketplaceContext.SaveChangesAsync();
+
+                // 2. Apagar propostas do comprador (que não foram apagadas acima)
                 var propostas = await _marketplaceContext.Proposta
+                    .Include(p => p.Mensagems)
                     .Where(p => p.CompradorId == oldAuthId)
                     .ToListAsync();
+                
+                // Apagar mensagens relacionadas às propostas primeiro
+                foreach (var proposta in propostas)
+                {
+                    if (proposta.Mensagems.Any())
+                    {
+                        _marketplaceContext.Mensagems.RemoveRange(proposta.Mensagems);
+                    }
+                }
+                await _marketplaceContext.SaveChangesAsync();
+                
+                // Apagar propostas
                 _marketplaceContext.Proposta.RemoveRange(propostas);
+                await _marketplaceContext.SaveChangesAsync();
 
-                // Apagar conversas
-                var conversas = await _marketplaceContext.Conversas
+                // 3. Apagar conversas restantes (que não foram apagadas acima)
+                var conversasRestantes = await _marketplaceContext.Conversas
                     .Where(c => c.CompradorId == oldAuthId || c.VendedorId == oldAuthId)
                     .ToListAsync();
-                _marketplaceContext.Conversas.RemoveRange(conversas);
+                
+                // Apagar mensagens dessas conversas primeiro
+                var conversasRestantesIds = conversasRestantes.Select(c => c.ConversaId).ToList();
+                if (conversasRestantesIds.Any())
+                {
+                    var mensagensRestantes = await _marketplaceContext.Mensagems
+                        .Where(m => conversasRestantesIds.Contains(m.ConversaId))
+                        .ToListAsync();
+                    _marketplaceContext.Mensagems.RemoveRange(mensagensRestantes);
+                    await _marketplaceContext.SaveChangesAsync();
+                }
+                
+                // Apagar conversas
+                _marketplaceContext.Conversas.RemoveRange(conversasRestantes);
+                await _marketplaceContext.SaveChangesAsync();
 
                 // Apagar favoritos
                 var favoritos = await _marketplaceContext.Favoritos
@@ -562,27 +630,61 @@ namespace WebApplication1.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteAnuncio(int id)
         {
-            var anuncio = await _marketplaceContext.Anuncios
-                .Include(a => a.ImagemAnuncios)
-                .FirstOrDefaultAsync(a => a.AnuncioId == id);
-            
-            if (anuncio == null)
+            try
             {
-                return Json(new { success = false, message = "Anúncio não encontrado." });
+                var anuncio = await _marketplaceContext.Anuncios
+                    .Include(a => a.ImagemAnuncios)
+                    .Include(a => a.Conversas)
+                    .Include(a => a.Favoritos)
+                    .Include(a => a.Proposta)
+                    .Include(a => a.AvaliacaoVendedors)
+                    .FirstOrDefaultAsync(a => a.AnuncioId == id);
+                
+                if (anuncio == null)
+                {
+                    return Json(new { success = false, message = "Anúncio não encontrado." });
+                }
+
+                // 1. Apagar mensagens dentro das conversas primeiro
+                var conversasIds = anuncio.Conversas.Select(c => c.ConversaId).ToList();
+                if (conversasIds.Any())
+                {
+                    var mensagens = await _marketplaceContext.Mensagems
+                        .Where(m => conversasIds.Contains(m.ConversaId))
+                        .ToListAsync();
+                    _marketplaceContext.Mensagems.RemoveRange(mensagens);
+                    await _marketplaceContext.SaveChangesAsync();
+                }
+
+                // 2. Apagar conversas relacionadas ao anúncio
+                _marketplaceContext.Conversas.RemoveRange(anuncio.Conversas);
+                
+                // 3. Apagar favoritos relacionados ao anúncio
+                _marketplaceContext.Favoritos.RemoveRange(anuncio.Favoritos);
+                
+                // 4. Apagar propostas relacionadas ao anúncio
+                _marketplaceContext.Proposta.RemoveRange(anuncio.Proposta);
+                
+                // 5. Apagar avaliações relacionadas ao anúncio
+                _marketplaceContext.AvaliacaoVendedors.RemoveRange(anuncio.AvaliacaoVendedors);
+                
+                // 6. Apagar imagens
+                _marketplaceContext.ImagemAnuncios.RemoveRange(anuncio.ImagemAnuncios);
+                
+                // 7. Apagar relações Anuncio_Extra
+                await _marketplaceContext.Database.ExecuteSqlRawAsync(
+                    "DELETE FROM Anuncio_Extra WHERE AnuncioID = {0}", id);
+
+                // 8. Apagar anúncio
+                _marketplaceContext.Anuncios.Remove(anuncio);
+                await _marketplaceContext.SaveChangesAsync();
+
+                return Json(new { success = true, message = "Anúncio apagado com sucesso." });
             }
-
-            // Apagar imagens
-            _marketplaceContext.ImagemAnuncios.RemoveRange(anuncio.ImagemAnuncios);
-            
-            // Apagar relações
-            await _marketplaceContext.Database.ExecuteSqlRawAsync(
-                "DELETE FROM Anuncio_Extra WHERE AnuncioID = {0}", id);
-
-            // Apagar anúncio
-            _marketplaceContext.Anuncios.Remove(anuncio);
-            await _marketplaceContext.SaveChangesAsync();
-
-            return Json(new { success = true, message = "Anúncio apagado com sucesso." });
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = $"Erro ao apagar anúncio: {ex.Message}" });
+            }
         }
 
         // ============================================
