@@ -1,0 +1,177 @@
+@model List<WebApplication1.Models.Anuncio>
+@{
+    ViewData["Title"] = "Gerir Anúncios";
+    var searchTerm = ViewBag.SearchTerm as string;
+    var filterStatus = ViewBag.FilterStatus as string;
+    var currentPage = (int)(ViewBag.CurrentPage ?? 1);
+    var totalPages = (int)(ViewBag.TotalPages ?? 1);
+    var totalAnuncios = (int)(ViewBag.TotalAnuncios ?? 0);
+}
+
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="bi bi-megaphone me-2"></i>Gerir Anúncios</h2>
+        <a asp-action="Index" class="btn btn-secondary">
+            <i class="bi bi-arrow-left me-1"></i>Voltar ao Dashboard
+        </a>
+    </div>
+
+    <!-- Filtros -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get" asp-action="Anuncios">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Pesquisar</label>
+                        <input type="text" class="form-control" name="searchTerm" value="@searchTerm" placeholder="Título, descrição, marca ou modelo">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Estado</label>
+                        <select class="form-select" name="filterStatus">
+                            <option value="">Todos</option>
+                            <option value="Pendente" selected="@(filterStatus == "Pendente")">Pendente</option>
+                            <option value="Ativo" selected="@(filterStatus == "Ativo")">Ativo</option>
+                            <option value="Rejeitado" selected="@(filterStatus == "Rejeitado")">Rejeitado</option>
+                            <option value="Vendido" selected="@(filterStatus == "Vendido")">Vendido</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2 d-flex align-items-end">
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="bi bi-search me-1"></i>Filtrar
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Tabela de Anúncios -->
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">Anúncios (@totalAnuncios)</h5>
+        </div>
+        <div class="card-body">
+            @if (Model.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Título</th>
+                                <th>Marca/Modelo</th>
+                                <th>Vendedor</th>
+                                <th>Preço</th>
+                                <th>Estado</th>
+                                <th>Data</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var anuncio in Model)
+                            {
+                                <tr>
+                                    <td>@anuncio.AnuncioId</td>
+                                    <td>@anuncio.Titulo</td>
+                                    <td>@anuncio.Modelo?.Marca?.Nome @anuncio.Modelo?.Nome</td>
+                                    <td>@anuncio.Vendedor?.NomeCompleto</td>
+                                    <td>@anuncio.Preco.ToString("C")</td>
+                                    <td>
+                                        <span class="badge bg-@(anuncio.EstadoAnuncio == "Ativo" ? "success" : anuncio.EstadoAnuncio == "Pendente" ? "warning" : "danger")">
+                                            @anuncio.EstadoAnuncio
+                                        </span>
+                                    </td>
+                                    <td>@anuncio.DataPublicacao?.ToString("dd/MM/yyyy")</td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm">
+                                            <a asp-controller="Anuncio" asp-action="Details" asp-route-id="@anuncio.AnuncioId" class="btn btn-info" title="Ver Detalhes" target="_blank">
+                                                <i class="bi bi-eye"></i>
+                                            </a>
+                                            @if (anuncio.EstadoAnuncio == "Pendente")
+                                            {
+                                                <button onclick="approveAnuncio(@anuncio.AnuncioId)" class="btn btn-success" title="Aprovar">
+                                                    <i class="bi bi-check-circle"></i>
+                                                </button>
+                                                <button onclick="rejectAnuncio(@anuncio.AnuncioId)" class="btn btn-warning" title="Rejeitar">
+                                                    <i class="bi bi-x-circle"></i>
+                                                </button>
+                                            }
+                                            <button onclick="deleteAnuncio(@anuncio.AnuncioId, '@anuncio.Titulo')" class="btn btn-danger" title="Apagar">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Paginação -->
+                @if (totalPages > 1)
+                {
+                    <nav>
+                        <ul class="pagination justify-content-center">
+                            @for (int i = 1; i <= totalPages; i++)
+                            {
+                                <li class="page-item @(i == currentPage ? "active" : "")">
+                                    <a class="page-link" asp-action="Anuncios" 
+                                       asp-route-page="@i" 
+                                       asp-route-searchTerm="@searchTerm"
+                                       asp-route-filterStatus="@filterStatus">@i</a>
+                                </li>
+                            }
+                        </ul>
+                    </nav>
+                }
+            }
+            else
+            {
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle me-2"></i>Nenhum anúncio encontrado.
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function approveAnuncio(id) {
+            if (confirm('Tem certeza que deseja aprovar este anúncio?')) {
+                $.post('@Url.Action("ApproveAnuncio")', { id: id }, function(response) {
+                    if (response.success) {
+                        location.reload();
+                    } else {
+                        alert(response.message);
+                    }
+                });
+            }
+        }
+
+        function rejectAnuncio(id) {
+            if (confirm('Tem certeza que deseja rejeitar este anúncio?')) {
+                $.post('@Url.Action("RejectAnuncio")', { id: id }, function(response) {
+                    if (response.success) {
+                        location.reload();
+                    } else {
+                        alert(response.message);
+                    }
+                });
+            }
+        }
+
+        function deleteAnuncio(id, titulo) {
+            if (confirm(`ATENÇÃO: Tem certeza que deseja apagar permanentemente o anúncio "${titulo}"? Esta ação não pode ser desfeita!`)) {
+                $.post('@Url.Action("DeleteAnuncio")', { id: id }, function(response) {
+                    if (response.success) {
+                        location.reload();
+                    } else {
+                        alert(response.message);
+                    }
+                });
+            }
+        }
+    </script>
+}
+

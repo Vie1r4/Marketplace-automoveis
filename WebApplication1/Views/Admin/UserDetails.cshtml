@@ -1,0 +1,228 @@
+@{
+    ViewData["Title"] = "Detalhes do Utilizador";
+    var user = ViewBag.User as WebApplication1.Models.ApplicationUser;
+    var roles = ViewBag.Roles as IList<string>;
+    var anuncios = ViewBag.Anuncios as List<WebApplication1.Models.Anuncio>;
+    var propostas = ViewBag.Propostas as List<WebApplication1.Models.Propostum>;
+    var conversas = ViewBag.Conversas as List<WebApplication1.Models.Conversa>;
+    var userMapping = ViewBag.UserMapping as WebApplication1.Models.UserMapping;
+}
+
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="bi bi-person-circle me-2"></i>Detalhes do Utilizador</h2>
+        <a asp-action="Users" class="btn btn-secondary">
+            <i class="bi bi-arrow-left me-1"></i>Voltar à Lista
+        </a>
+    </div>
+
+    @if (user != null)
+    {
+        <div class="row">
+            <!-- Informações do Utilizador -->
+            <div class="col-md-4">
+                <div class="card mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0"><i class="bi bi-info-circle me-2"></i>Informações</h5>
+                    </div>
+                    <div class="card-body">
+                        <p><strong>Email:</strong> @user.Email</p>
+                        <p><strong>Username:</strong> @(user.UserName ?? "N/A")</p>
+                        <p><strong>Nome Completo:</strong> @(user.NomeCompleto ?? "N/A")</p>
+                        <p><strong>Tipo:</strong> 
+                            <span class="badge bg-@(user.TipoUtilizador == "Admin" ? "warning" : user.TipoUtilizador == "Vendedor" ? "success" : "info")">
+                                @user.TipoUtilizador
+                            </span>
+                        </p>
+                        <p><strong>Estado:</strong> 
+                            <span class="badge bg-@(user.EstadoConta == "Ativo" ? "success" : "danger")">
+                                @user.EstadoConta
+                            </span>
+                        </p>
+                        <p><strong>Data Registo:</strong> @(user.DataRegisto?.ToString("dd/MM/yyyy HH:mm") ?? "N/A")</p>
+                        <p><strong>Último Login:</strong> @(user.UltimoLogin?.ToString("dd/MM/yyyy HH:mm") ?? "Nunca")</p>
+                        @if (roles != null && roles.Any())
+                        {
+                            <p><strong>Roles:</strong> 
+                                @foreach (var role in roles)
+                                {
+                                    <span class="badge bg-secondary me-1">@role</span>
+                                }
+                            </p>
+                        }
+                    </div>
+                    <div class="card-footer">
+                        <div class="btn-group w-100">
+                            @if (user.EstadoConta == "Ativo")
+                            {
+                                <button onclick="blockUser('@user.Id', '@user.Email')" class="btn btn-warning">
+                                    <i class="bi bi-lock me-1"></i>Bloquear
+                                </button>
+                            }
+                            else
+                            {
+                                <button onclick="unblockUser('@user.Id', '@user.Email')" class="btn btn-success">
+                                    <i class="bi bi-unlock me-1"></i>Desbloquear
+                                </button>
+                            }
+                            <button onclick="deleteUser('@user.Id', '@user.Email')" class="btn btn-danger">
+                                <i class="bi bi-trash me-1"></i>Apagar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Estatísticas -->
+            <div class="col-md-8">
+                <div class="row mb-4">
+                    <div class="col-md-4">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <h3 class="text-primary">@(anuncios?.Count ?? 0)</h3>
+                                <p class="mb-0">Anúncios</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <h3 class="text-info">@(propostas?.Count ?? 0)</h3>
+                                <p class="mb-0">Propostas</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <h3 class="text-success">@(conversas?.Count ?? 0)</h3>
+                                <p class="mb-0">Conversas</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Anúncios -->
+                @if (anuncios != null && anuncios.Any())
+                {
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="bi bi-megaphone me-2"></i>Anúncios (@anuncios.Count)</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-sm">
+                                    <thead>
+                                        <tr>
+                                            <th>Título</th>
+                                            <th>Marca/Modelo</th>
+                                            <th>Preço</th>
+                                            <th>Estado</th>
+                                            <th>Data</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var anuncio in anuncios.Take(5))
+                                        {
+                                            <tr>
+                                                <td>@anuncio.Titulo</td>
+                                                <td>@anuncio.Modelo?.Marca?.Nome @anuncio.Modelo?.Nome</td>
+                                                <td>@anuncio.Preco.ToString("C")</td>
+                                                <td>
+                                                    <span class="badge bg-@(anuncio.EstadoAnuncio == "Ativo" ? "success" : anuncio.EstadoAnuncio == "Pendente" ? "warning" : "danger")">
+                                                        @anuncio.EstadoAnuncio
+                                                    </span>
+                                                </td>
+                                                <td>@anuncio.DataPublicacao?.ToString("dd/MM/yyyy")</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                }
+
+                <!-- Propostas -->
+                @if (propostas != null && propostas.Any())
+                {
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="bi bi-hand-thumbs-up me-2"></i>Propostas (@propostas.Count)</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-sm">
+                                    <thead>
+                                        <tr>
+                                            <th>Anúncio</th>
+                                            <th>Valor</th>
+                                            <th>Estado</th>
+                                            <th>Data</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var proposta in propostas.Take(5))
+                                        {
+                                            <tr>
+                                                <td>@proposta.Anuncio?.Titulo</td>
+                                                <td>@proposta.ValorProposta.ToString("C")</td>
+                                                <td>
+                                                    <span class="badge bg-@(proposta.EstadoProposta == "Aceite" ? "success" : proposta.EstadoProposta == "Pendente" ? "warning" : "danger")">
+                                                        @proposta.EstadoProposta
+                                                    </span>
+                                                </td>
+                                                <td>@proposta.DataProposta?.ToString("dd/MM/yyyy")</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        function blockUser(userId, email) {
+            if (confirm(`Tem certeza que deseja bloquear o utilizador ${email}?`)) {
+                $.post('@Url.Action("BlockUser")', { id: userId }, function(response) {
+                    if (response.success) {
+                        location.reload();
+                    } else {
+                        alert(response.message);
+                    }
+                });
+            }
+        }
+
+        function unblockUser(userId, email) {
+            if (confirm(`Tem certeza que deseja desbloquear o utilizador ${email}?`)) {
+                $.post('@Url.Action("UnblockUser")', { id: userId }, function(response) {
+                    if (response.success) {
+                        location.reload();
+                    } else {
+                        alert(response.message);
+                    }
+                });
+            }
+        }
+
+        function deleteUser(userId, email) {
+            if (confirm(`ATENÇÃO: Tem certeza que deseja apagar permanentemente o utilizador ${email}? Esta ação não pode ser desfeita!`)) {
+                $.post('@Url.Action("DeleteUser")', { id: userId }, function(response) {
+                    if (response.success) {
+                        window.location.href = '@Url.Action("Users")';
+                    } else {
+                        alert(response.message);
+                    }
+                });
+            }
+        }
+    </script>
+}
+

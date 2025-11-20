@@ -130,6 +130,464 @@ namespace WebApplication1.Controllers
             return View(model);
         }
 
+        // ============================================
+        // DASHBOARD
+        // ============================================
+        [Authorize(Roles = "Admin")]
+        [HttpGet]
+        public async Task<IActionResult> Index()
+        {
+            var viewModel = new AdminDashboardViewModel
+            {
+                TotalUtilizadores = await _userManager.Users.CountAsync(),
+                TotalVendedores = (await _userManager.GetUsersInRoleAsync("Vendedor")).Count,
+                TotalCompradores = (await _userManager.GetUsersInRoleAsync("Comprador")).Count,
+                TotalAdmins = (await _userManager.GetUsersInRoleAsync("Admin")).Count,
+                TotalAnuncios = await _marketplaceContext.Anuncios.CountAsync(),
+                AnunciosPendentes = await _marketplaceContext.Anuncios.CountAsync(a => a.EstadoAnuncio == "Pendente"),
+                AnunciosAtivos = await _marketplaceContext.Anuncios.CountAsync(a => a.EstadoAnuncio == "Ativo"),
+                TotalPropostas = await _marketplaceContext.Proposta.CountAsync(),
+                PropostasPendentes = await _marketplaceContext.Proposta.CountAsync(p => p.EstadoProposta == "Pendente"),
+                TotalConversas = await _marketplaceContext.Conversas.CountAsync(),
+                UtilizadoresBloqueados = await _userManager.Users.CountAsync(u => u.EstadoConta == "Bloqueado"),
+                UtilizadoresAtivos = await _userManager.Users.CountAsync(u => u.EstadoConta == "Ativo")
+            };
+
+            return View(viewModel);
+        }
+
+        // ============================================
+        // GESTÃO DE UTILIZADORES
+        // ============================================
+        [Authorize(Roles = "Admin")]
+        [HttpGet]
+        public async Task<IActionResult> Users(string? searchTerm, string? filterRole, string? filterStatus, int page = 1)
+        {
+            const int pageSize = 20;
+            var query = _userManager.Users.AsQueryable();
+
+            // Filtros
+            if (!string.IsNullOrWhiteSpace(searchTerm))
+            {
+                query = query.Where(u => 
+                    u.Email != null && u.Email.Contains(searchTerm) || 
+                    (u.UserName != null && u.UserName.Contains(searchTerm)) || 
+                    (u.NomeCompleto != null && u.NomeCompleto.Contains(searchTerm)));
+            }
+
+            if (!string.IsNullOrWhiteSpace(filterRole))
+            {
+                var usersInRole = await _userManager.GetUsersInRoleAsync(filterRole);
+                var userIds = usersInRole.Select(u => u.Id).ToList();
+                query = query.Where(u => userIds.Contains(u.Id));
+            }
+
+            if (!string.IsNullOrWhiteSpace(filterStatus))
+            {
+                query = query.Where(u => u.EstadoConta == filterStatus);
+            }
+
+            var totalUsers = await query.CountAsync();
+            var users = await query
+                .OrderByDescending(u => u.DataRegisto)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync();
+
+            var userInfos = new List<UserInfo>();
+            foreach (var user in users)
+            {
+                var roles = await _userManager.GetRolesAsync(user);
+                var role = roles.FirstOrDefault() ?? "N/A";
+                
+                var userMapping = await _marketplaceContext.UserMappings
+                    .FirstOrDefaultAsync(m => m.IdentityUserId == user.Id);
+
+                var totalAnuncios = 0;
+                var totalPropostas = 0;
+                if (userMapping?.OldAuthId.HasValue == true)
+                {
+                    totalAnuncios = await _marketplaceContext.Anuncios
+                        .CountAsync(a => a.VendedorId == userMapping.OldAuthId.Value);
+                    totalPropostas = await _marketplaceContext.Proposta
+                        .CountAsync(p => p.CompradorId == userMapping.OldAuthId.Value);
+                }
+
+                userInfos.Add(new UserInfo
+                {
+                    Id = user.Id,
+                    Email = user.Email ?? "",
+                    UserName = user.UserName,
+                    NomeCompleto = user.NomeCompleto,
+                    Role = role,
+                    EstadoConta = user.EstadoConta,
+                    DataRegisto = user.DataRegisto,
+                    UltimoLogin = user.UltimoLogin,
+                    OldAuthId = userMapping?.OldAuthId,
+                    TotalAnuncios = totalAnuncios,
+                    TotalPropostas = totalPropostas
+                });
+            }
+
+            var viewModel = new AdminUserListViewModel
+            {
+                Users = userInfos,
+                SearchTerm = searchTerm,
+                FilterRole = filterRole,
+                FilterStatus = filterStatus,
+                CurrentPage = page,
+                TotalPages = (int)Math.Ceiling(totalUsers / (double)pageSize),
+                TotalUsers = totalUsers
+            };
+
+            return View(viewModel);
+        }
+
+        [Authorize(Roles = "Admin")]
+        [HttpGet]
+        public async Task<IActionResult> UserDetails(string id)
+        {
+            var user = await _userManager.FindByIdAsync(id);
+            if (user == null)
+            {
+                TempData["ErrorMessage"] = "Utilizador não encontrado.";
+                return RedirectToAction("Users");
+            }
+
+            var roles = await _userManager.GetRolesAsync(user);
+            var userMapping = await _marketplaceContext.UserMappings
+                .FirstOrDefaultAsync(m => m.IdentityUserId == user.Id);
+
+            var anuncios = new List<Anuncio>();
+            var propostas = new List<Propostum>();
+            var conversas = new List<Conversa>();
+
+            if (userMapping?.OldAuthId.HasValue == true)
+            {
+                anuncios = await _marketplaceContext.Anuncios
+                    .Include(a => a.Modelo).ThenInclude(m => m.Marca)
+                    .Include(a => a.Vendedor)
+                    .Where(a => a.VendedorId == userMapping.OldAuthId.Value)
+                    .ToListAsync();
+
+                propostas = await _marketplaceContext.Proposta
+                    .Include(p => p.Anuncio).ThenInclude(a => a.Modelo).ThenInclude(m => m.Marca)
+                    .Where(p => p.CompradorId == userMapping.OldAuthId.Value)
+                    .ToListAsync();
+
+                conversas = await _marketplaceContext.Conversas
+                    .Include(c => c.Anuncio)
+                    .Where(c => c.CompradorId == userMapping.OldAuthId.Value || 
+                               c.VendedorId == userMapping.OldAuthId.Value)
+                    .ToListAsync();
+            }
+
+            ViewBag.User = user;
+            ViewBag.Roles = roles;
+            ViewBag.Anuncios = anuncios;
+            ViewBag.Propostas = propostas;
+            ViewBag.Conversas = conversas;
+            ViewBag.UserMapping = userMapping;
+
+            return View();
+        }
+
+        [Authorize(Roles = "Admin")]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> BlockUser(string id)
+        {
+            var user = await _userManager.FindByIdAsync(id);
+            if (user == null)
+            {
+                return Json(new { success = false, message = "Utilizador não encontrado." });
+            }
+
+            // Não permitir bloquear a si mesmo
+            if (user.Id == _userManager.GetUserId(User))
+            {
+                return Json(new { success = false, message = "Não pode bloquear a sua própria conta." });
+            }
+
+            user.EstadoConta = "Bloqueado";
+            user.LockoutEnd = DateTimeOffset.UtcNow.AddYears(100); // Bloquear permanentemente
+            var result = await _userManager.UpdateAsync(user);
+
+            if (result.Succeeded)
+            {
+                // Atualizar também na tabela Autenticado se existir
+                var userMapping = await _marketplaceContext.UserMappings
+                    .FirstOrDefaultAsync(m => m.IdentityUserId == user.Id);
+                if (userMapping?.OldAuthId.HasValue == true)
+                {
+                    var autenticado = await _marketplaceContext.Autenticados
+                        .FirstOrDefaultAsync(a => a.AuthId == userMapping.OldAuthId.Value);
+                    if (autenticado != null)
+                    {
+                        autenticado.EstadoConta = "Bloqueado";
+                        await _marketplaceContext.SaveChangesAsync();
+                    }
+                }
+
+                return Json(new { success = true, message = "Utilizador bloqueado com sucesso." });
+            }
+
+            return Json(new { success = false, message = "Erro ao bloquear utilizador." });
+        }
+
+        [Authorize(Roles = "Admin")]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> UnblockUser(string id)
+        {
+            var user = await _userManager.FindByIdAsync(id);
+            if (user == null)
+            {
+                return Json(new { success = false, message = "Utilizador não encontrado." });
+            }
+
+            user.EstadoConta = "Ativo";
+            user.LockoutEnd = null;
+            var result = await _userManager.UpdateAsync(user);
+
+            if (result.Succeeded)
+            {
+                // Atualizar também na tabela Autenticado se existir
+                var userMapping = await _marketplaceContext.UserMappings
+                    .FirstOrDefaultAsync(m => m.IdentityUserId == user.Id);
+                if (userMapping?.OldAuthId.HasValue == true)
+                {
+                    var autenticado = await _marketplaceContext.Autenticados
+                        .FirstOrDefaultAsync(a => a.AuthId == userMapping.OldAuthId.Value);
+                    if (autenticado != null)
+                    {
+                        autenticado.EstadoConta = "Ativo";
+                        await _marketplaceContext.SaveChangesAsync();
+                    }
+                }
+
+                return Json(new { success = true, message = "Utilizador desbloqueado com sucesso." });
+            }
+
+            return Json(new { success = false, message = "Erro ao desbloquear utilizador." });
+        }
+
+        [Authorize(Roles = "Admin")]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteUser(string id)
+        {
+            var user = await _userManager.FindByIdAsync(id);
+            if (user == null)
+            {
+                return Json(new { success = false, message = "Utilizador não encontrado." });
+            }
+
+            // Não permitir apagar a si mesmo
+            if (user.Id == _userManager.GetUserId(User))
+            {
+                return Json(new { success = false, message = "Não pode apagar a sua própria conta." });
+            }
+
+            // Não permitir apagar se for o último admin
+            var admins = await _userManager.GetUsersInRoleAsync("Admin");
+            if (admins.Count == 1 && admins.First().Id == user.Id)
+            {
+                return Json(new { success = false, message = "Não pode apagar o último administrador do sistema." });
+            }
+
+            // Apagar dados relacionados
+            var userMapping = await _marketplaceContext.UserMappings
+                .FirstOrDefaultAsync(m => m.IdentityUserId == user.Id);
+
+            if (userMapping?.OldAuthId.HasValue == true)
+            {
+                var oldAuthId = userMapping.OldAuthId.Value;
+
+                // Apagar anúncios do vendedor
+                var anuncios = await _marketplaceContext.Anuncios
+                    .Where(a => a.VendedorId == oldAuthId)
+                    .ToListAsync();
+                _marketplaceContext.Anuncios.RemoveRange(anuncios);
+
+                // Apagar propostas do comprador
+                var propostas = await _marketplaceContext.Proposta
+                    .Where(p => p.CompradorId == oldAuthId)
+                    .ToListAsync();
+                _marketplaceContext.Proposta.RemoveRange(propostas);
+
+                // Apagar conversas
+                var conversas = await _marketplaceContext.Conversas
+                    .Where(c => c.CompradorId == oldAuthId || c.VendedorId == oldAuthId)
+                    .ToListAsync();
+                _marketplaceContext.Conversas.RemoveRange(conversas);
+
+                // Apagar favoritos
+                var favoritos = await _marketplaceContext.Favoritos
+                    .Where(f => f.CompradorId == oldAuthId)
+                    .ToListAsync();
+                _marketplaceContext.Favoritos.RemoveRange(favoritos);
+
+                // Apagar avaliações
+                var avaliacoes = await _marketplaceContext.AvaliacaoVendedors
+                    .Where(a => a.VendedorId == oldAuthId || a.CompradorId == oldAuthId)
+                    .ToListAsync();
+                _marketplaceContext.AvaliacaoVendedors.RemoveRange(avaliacoes);
+
+                // Apagar perfis
+                var vendedor = await _marketplaceContext.Vendedors
+                    .FirstOrDefaultAsync(v => v.VendedorId == oldAuthId);
+                if (vendedor != null)
+                {
+                    _marketplaceContext.Vendedors.Remove(vendedor);
+                }
+
+                var comprador = await _marketplaceContext.Compradors
+                    .FirstOrDefaultAsync(c => c.CompradorId == oldAuthId);
+                if (comprador != null)
+                {
+                    _marketplaceContext.Compradors.Remove(comprador);
+                }
+
+                var admin = await _marketplaceContext.Admins
+                    .FirstOrDefaultAsync(a => a.AdminId == oldAuthId);
+                if (admin != null)
+                {
+                    _marketplaceContext.Admins.Remove(admin);
+                }
+
+                // Apagar Autenticado
+                var autenticado = await _marketplaceContext.Autenticados
+                    .FirstOrDefaultAsync(a => a.AuthId == oldAuthId);
+                if (autenticado != null)
+                {
+                    _marketplaceContext.Autenticados.Remove(autenticado);
+                }
+
+                // Apagar UserMapping
+                _marketplaceContext.UserMappings.Remove(userMapping);
+
+                await _marketplaceContext.SaveChangesAsync();
+            }
+
+            // Apagar utilizador do Identity
+            var result = await _userManager.DeleteAsync(user);
+            if (result.Succeeded)
+            {
+                return Json(new { success = true, message = "Utilizador apagado com sucesso." });
+            }
+
+            return Json(new { success = false, message = "Erro ao apagar utilizador." });
+        }
+
+        // ============================================
+        // GESTÃO DE ANÚNCIOS
+        // ============================================
+        [Authorize(Roles = "Admin")]
+        [HttpGet]
+        public async Task<IActionResult> Anuncios(string? searchTerm, string? filterStatus, int page = 1)
+        {
+            const int pageSize = 20;
+            var query = _marketplaceContext.Anuncios
+                .Include(a => a.Modelo).ThenInclude(m => m.Marca)
+                .Include(a => a.Vendedor)
+                .AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(searchTerm))
+            {
+                query = query.Where(a => 
+                    a.Titulo.Contains(searchTerm) || 
+                    a.Descricao!.Contains(searchTerm) ||
+                    a.Modelo.Nome.Contains(searchTerm) ||
+                    a.Modelo.Marca.Nome.Contains(searchTerm));
+            }
+
+            if (!string.IsNullOrWhiteSpace(filterStatus))
+            {
+                query = query.Where(a => a.EstadoAnuncio == filterStatus);
+            }
+
+            var totalAnuncios = await query.CountAsync();
+            var anuncios = await query
+                .OrderByDescending(a => a.DataPublicacao)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync();
+
+            ViewBag.SearchTerm = searchTerm;
+            ViewBag.FilterStatus = filterStatus;
+            ViewBag.CurrentPage = page;
+            ViewBag.TotalPages = (int)Math.Ceiling(totalAnuncios / (double)pageSize);
+            ViewBag.TotalAnuncios = totalAnuncios;
+
+            return View(anuncios);
+        }
+
+        [Authorize(Roles = "Admin")]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ApproveAnuncio(int id)
+        {
+            var anuncio = await _marketplaceContext.Anuncios.FindAsync(id);
+            if (anuncio == null)
+            {
+                return Json(new { success = false, message = "Anúncio não encontrado." });
+            }
+
+            anuncio.EstadoAnuncio = "Ativo";
+            await _marketplaceContext.SaveChangesAsync();
+
+            return Json(new { success = true, message = "Anúncio aprovado com sucesso." });
+        }
+
+        [Authorize(Roles = "Admin")]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> RejectAnuncio(int id)
+        {
+            var anuncio = await _marketplaceContext.Anuncios.FindAsync(id);
+            if (anuncio == null)
+            {
+                return Json(new { success = false, message = "Anúncio não encontrado." });
+            }
+
+            anuncio.EstadoAnuncio = "Rejeitado";
+            await _marketplaceContext.SaveChangesAsync();
+
+            return Json(new { success = true, message = "Anúncio rejeitado com sucesso." });
+        }
+
+        [Authorize(Roles = "Admin")]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteAnuncio(int id)
+        {
+            var anuncio = await _marketplaceContext.Anuncios
+                .Include(a => a.ImagemAnuncios)
+                .FirstOrDefaultAsync(a => a.AnuncioId == id);
+            
+            if (anuncio == null)
+            {
+                return Json(new { success = false, message = "Anúncio não encontrado." });
+            }
+
+            // Apagar imagens
+            _marketplaceContext.ImagemAnuncios.RemoveRange(anuncio.ImagemAnuncios);
+            
+            // Apagar relações
+            await _marketplaceContext.Database.ExecuteSqlRawAsync(
+                "DELETE FROM Anuncio_Extra WHERE AnuncioID = {0}", id);
+
+            // Apagar anúncio
+            _marketplaceContext.Anuncios.Remove(anuncio);
+            await _marketplaceContext.SaveChangesAsync();
+
+            return Json(new { success = true, message = "Anúncio apagado com sucesso." });
+        }
+
+        // ============================================
+        // RESET DATABASE
+        // ============================================
         [Authorize(Roles = "Admin")]
         [HttpGet]
         public IActionResult ResetDatabase()

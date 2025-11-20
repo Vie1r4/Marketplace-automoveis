@@ -1,0 +1,202 @@
+@model WebApplication1.ViewModels.AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Painel de Administração";
+}
+
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="bi bi-speedometer2 me-2"></i>Painel de Administração</h2>
+        <div>
+            <a asp-action="Users" class="btn btn-primary me-2">
+                <i class="bi bi-people me-1"></i>Gerir Utilizadores
+            </a>
+            <a asp-action="Anuncios" class="btn btn-success me-2">
+                <i class="bi bi-megaphone me-1"></i>Gerir Anúncios
+            </a>
+        </div>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>@TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>@TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- Estatísticas de Utilizadores -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card text-white bg-primary">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title mb-0">Total Utilizadores</h6>
+                            <h2 class="mb-0">@Model.TotalUtilizadores</h2>
+                        </div>
+                        <i class="bi bi-people" style="font-size: 3rem; opacity: 0.3;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-success">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title mb-0">Vendedores</h6>
+                            <h2 class="mb-0">@Model.TotalVendedores</h2>
+                        </div>
+                        <i class="bi bi-shop" style="font-size: 3rem; opacity: 0.3;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-info">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title mb-0">Compradores</h6>
+                            <h2 class="mb-0">@Model.TotalCompradores</h2>
+                        </div>
+                        <i class="bi bi-cart" style="font-size: 3rem; opacity: 0.3;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-warning">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title mb-0">Administradores</h6>
+                            <h2 class="mb-0">@Model.TotalAdmins</h2>
+                        </div>
+                        <i class="bi bi-shield-check" style="font-size: 3rem; opacity: 0.3;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Estatísticas de Anúncios -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card text-white bg-dark">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title mb-0">Total Anúncios</h6>
+                            <h2 class="mb-0">@Model.TotalAnuncios</h2>
+                        </div>
+                        <i class="bi bi-megaphone" style="font-size: 3rem; opacity: 0.3;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-white bg-warning">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title mb-0">Pendentes</h6>
+                            <h2 class="mb-0">@Model.AnunciosPendentes</h2>
+                        </div>
+                        <i class="bi bi-clock-history" style="font-size: 3rem; opacity: 0.3;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-white bg-success">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title mb-0">Ativos</h6>
+                            <h2 class="mb-0">@Model.AnunciosAtivos</h2>
+                        </div>
+                        <i class="bi bi-check-circle" style="font-size: 3rem; opacity: 0.3;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Outras Estatísticas -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-body">
+                    <h6 class="card-title">Propostas</h6>
+                    <h3>@Model.TotalPropostas</h3>
+                    <small class="text-muted">@Model.PropostasPendentes pendentes</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-body">
+                    <h6 class="card-title">Conversas</h6>
+                    <h3>@Model.TotalConversas</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-body">
+                    <h6 class="card-title">Utilizadores Ativos</h6>
+                    <h3 class="text-success">@Model.UtilizadoresAtivos</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-body">
+                    <h6 class="card-title">Utilizadores Bloqueados</h6>
+                    <h3 class="text-danger">@Model.UtilizadoresBloqueados</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ações Rápidas -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0"><i class="bi bi-lightning-charge me-2"></i>Ações Rápidas</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-3 mb-2">
+                    <a asp-action="Users" asp-route-filterStatus="Bloqueado" class="btn btn-outline-danger w-100">
+                        <i class="bi bi-lock me-1"></i>Ver Utilizadores Bloqueados
+                    </a>
+                </div>
+                <div class="col-md-3 mb-2">
+                    <a asp-action="Anuncios" asp-route-filterStatus="Pendente" class="btn btn-outline-warning w-100">
+                        <i class="bi bi-clock-history me-1"></i>Ver Anúncios Pendentes
+                    </a>
+                </div>
+                <div class="col-md-3 mb-2">
+                    <a asp-action="ResetDatabase" class="btn btn-outline-danger w-100">
+                        <i class="bi bi-database-x me-1"></i>Reset Base de Dados
+                    </a>
+                </div>
+                <div class="col-md-3 mb-2">
+                    <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary w-100">
+                        <i class="bi bi-house me-1"></i>Voltar ao Início
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+

@@ -1,0 +1,222 @@
+@model WebApplication1.ViewModels.AdminUserListViewModel
+@{
+    ViewData["Title"] = "Gerir Utilizadores";
+}
+
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="bi bi-people me-2"></i>Gerir Utilizadores</h2>
+        <a asp-action="Index" class="btn btn-secondary">
+            <i class="bi bi-arrow-left me-1"></i>Voltar ao Dashboard
+        </a>
+    </div>
+
+    <!-- Filtros -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get" asp-action="Users">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label">Pesquisar</label>
+                        <input type="text" class="form-control" name="searchTerm" value="@Model.SearchTerm" placeholder="Email, Username ou Nome">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Tipo</label>
+                        <select class="form-select" name="filterRole">
+                            <option value="">Todos</option>
+                            <option value="Vendedor" selected="@(Model.FilterRole == "Vendedor")">Vendedor</option>
+                            <option value="Comprador" selected="@(Model.FilterRole == "Comprador")">Comprador</option>
+                            <option value="Admin" selected="@(Model.FilterRole == "Admin")">Admin</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Estado</label>
+                        <select class="form-select" name="filterStatus">
+                            <option value="">Todos</option>
+                            <option value="Ativo" selected="@(Model.FilterStatus == "Ativo")">Ativo</option>
+                            <option value="Bloqueado" selected="@(Model.FilterStatus == "Bloqueado")">Bloqueado</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2 d-flex align-items-end">
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="bi bi-search me-1"></i>Filtrar
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Tabela de Utilizadores -->
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">Utilizadores (@Model.TotalUsers)</h5>
+        </div>
+        <div class="card-body">
+            @if (Model.Users.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Email</th>
+                                <th>Nome</th>
+                                <th>Tipo</th>
+                                <th>Estado</th>
+                                <th>Data Registo</th>
+                                <th>Último Login</th>
+                                <th>Anúncios</th>
+                                <th>Propostas</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var user in Model.Users)
+                            {
+                                <tr>
+                                    <td>@user.Email</td>
+                                    <td>@(user.NomeCompleto ?? user.UserName ?? "N/A")</td>
+                                    <td>
+                                        <span class="badge bg-@(user.Role == "Admin" ? "warning" : user.Role == "Vendedor" ? "success" : "info")">
+                                            @user.Role
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-@(user.EstadoConta == "Ativo" ? "success" : "danger")">
+                                            @user.EstadoConta
+                                        </span>
+                                    </td>
+                                    <td>@(user.DataRegisto?.ToString("dd/MM/yyyy") ?? "N/A")</td>
+                                    <td>@(user.UltimoLogin?.ToString("dd/MM/yyyy HH:mm") ?? "Nunca")</td>
+                                    <td>@user.TotalAnuncios</td>
+                                    <td>@user.TotalPropostas</td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm">
+                                            <a asp-action="UserDetails" asp-route-id="@user.Id" class="btn btn-info" title="Ver Detalhes">
+                                                <i class="bi bi-eye"></i>
+                                            </a>
+                                            @if (user.EstadoConta == "Ativo")
+                                            {
+                                                <button onclick="blockUser('@user.Id', '@user.Email')" class="btn btn-warning" title="Bloquear">
+                                                    <i class="bi bi-lock"></i>
+                                                </button>
+                                            }
+                                            else
+                                            {
+                                                <button onclick="unblockUser('@user.Id', '@user.Email')" class="btn btn-success" title="Desbloquear">
+                                                    <i class="bi bi-unlock"></i>
+                                                </button>
+                                            }
+                                            <button onclick="deleteUser('@user.Id', '@user.Email')" class="btn btn-danger" title="Apagar">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Paginação -->
+                @if (Model.TotalPages > 1)
+                {
+                    <nav>
+                        <ul class="pagination justify-content-center">
+                            @for (int i = 1; i <= Model.TotalPages; i++)
+                            {
+                                <li class="page-item @(i == Model.CurrentPage ? "active" : "")">
+                                    <a class="page-link" asp-action="Users" 
+                                       asp-route-page="@i" 
+                                       asp-route-searchTerm="@Model.SearchTerm"
+                                       asp-route-filterRole="@Model.FilterRole"
+                                       asp-route-filterStatus="@Model.FilterStatus">@i</a>
+                                </li>
+                            }
+                        </ul>
+                    </nav>
+                }
+            }
+            else
+            {
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle me-2"></i>Nenhum utilizador encontrado.
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- Modal de Confirmação -->
+<div class="modal fade" id="confirmModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalTitle">Confirmar Ação</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="modalBody">
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-primary" id="confirmBtn">Confirmar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function blockUser(userId, email) {
+            $('#modalTitle').text('Bloquear Utilizador');
+            $('#modalBody').html(`<p>Tem certeza que deseja bloquear o utilizador <strong>${email}</strong>?</p>`);
+            $('#confirmBtn').removeClass('btn-danger btn-success').addClass('btn-warning').text('Bloquear');
+            $('#confirmBtn').off('click').on('click', function() {
+                $.post('@Url.Action("BlockUser")', { id: userId }, function(response) {
+                    if (response.success) {
+                        location.reload();
+                    } else {
+                        alert(response.message);
+                    }
+                });
+                $('#confirmModal').modal('hide');
+            });
+            $('#confirmModal').modal('show');
+        }
+
+        function unblockUser(userId, email) {
+            $('#modalTitle').text('Desbloquear Utilizador');
+            $('#modalBody').html(`<p>Tem certeza que deseja desbloquear o utilizador <strong>${email}</strong>?</p>`);
+            $('#confirmBtn').removeClass('btn-danger btn-warning').addClass('btn-success').text('Desbloquear');
+            $('#confirmBtn').off('click').on('click', function() {
+                $.post('@Url.Action("UnblockUser")', { id: userId }, function(response) {
+                    if (response.success) {
+                        location.reload();
+                    } else {
+                        alert(response.message);
+                    }
+                });
+                $('#confirmModal').modal('hide');
+            });
+            $('#confirmModal').modal('show');
+        }
+
+        function deleteUser(userId, email) {
+            $('#modalTitle').text('Apagar Utilizador');
+            $('#modalBody').html(`<p class="text-danger"><strong>Atenção!</strong> Tem certeza que deseja apagar permanentemente o utilizador <strong>${email}</strong>? Esta ação não pode ser desfeita e irá apagar todos os dados relacionados (anúncios, propostas, etc.).</p>`);
+            $('#confirmBtn').removeClass('btn-success btn-warning').addClass('btn-danger').text('Apagar');
+            $('#confirmBtn').off('click').on('click', function() {
+                $.post('@Url.Action("DeleteUser")', { id: userId }, function(response) {
+                    if (response.success) {
+                        location.reload();
+                    } else {
+                        alert(response.message);
+                    }
+                });
+                $('#confirmModal').modal('hide');
+            });
+            $('#confirmModal').modal('show');
+        }
+    </script>
+}
+

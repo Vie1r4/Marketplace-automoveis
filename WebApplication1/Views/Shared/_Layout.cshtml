@@ -79,6 +79,11 @@
                                     @if (User.IsInRole("Admin") || User.HasClaim("TipoUtilizador", "Admin"))
                                     {
                                         <li>
+                                            <a class="dropdown-item" asp-controller="Admin" asp-action="Index">
+                                                <i class="bi bi-speedometer2"></i> Painel de Admin
+                                            </a>
+                                        </li>
+                                        <li>
                                             <a class="dropdown-item text-warning" asp-controller="Admin" asp-action="ResetDatabase">
                                                 <i class="bi bi-database-x"></i> Reset Base de Dados
                                             </a>
