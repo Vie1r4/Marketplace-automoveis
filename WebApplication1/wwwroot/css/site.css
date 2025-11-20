@@ -699,6 +699,39 @@ main > .container-fluid {
     color: #ffffff !important;
 }
 
+/* Botões na hero-section - ajustar para fundo preto */
+.hero-section .btn-primary {
+    background: #ffffff !important;
+    border: 2px solid #ffffff !important;
+    color: #000000 !important;
+    font-weight: var(--font-weight-semibold);
+    transition: all var(--transition-base);
+}
+
+.hero-section .btn-primary:hover {
+    background: #e0e0e0 !important;
+    border-color: #e0e0e0 !important;
+    color: #000000 !important;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 16px rgba(255, 255, 255, 0.2);
+}
+
+.hero-section .btn-outline-primary {
+    background: transparent !important;
+    border: 2px solid #ffffff !important;
+    color: #ffffff !important;
+    font-weight: var(--font-weight-semibold);
+    transition: all var(--transition-base);
+}
+
+.hero-section .btn-outline-primary:hover {
+    background: #ffffff !important;
+    border-color: #ffffff !important;
+    color: #000000 !important;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 16px rgba(255, 255, 255, 0.2);
+}
+
 /* --- CARDS DE ANÚNCIOS COM CONTRASTE PROFISSIONAL --- */
 .anuncio-card {
     background: #ffffff;
