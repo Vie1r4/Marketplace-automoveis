@@ -257,7 +257,7 @@
                 @foreach (var anuncio in Model.Anuncios)
                 {
                     <div class="col">
-                        <div class="card h-100">
+                        <div class="card h-100 anuncio-card">
                             @{
                                 var primeiraImagem = anuncio.ImagemAnuncios?.FirstOrDefault()?.ImagemUrl ?? "/images/placeholder.png";
                             }

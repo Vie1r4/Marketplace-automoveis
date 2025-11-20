@@ -55,18 +55,20 @@
     --text-light: #94a3b8;
     --text-white: #ffffff;
     
-    /* Bordas */
+    /* Bordas com Melhor Contraste */
     --border-color: #e2e8f0;
     --border-color-light: #f1f5f9;
     --border-color-dark: #cbd5e1;
+    --border-color-strong: #cbd5e1;
     
-    /* Sombras Suaves */
+    /* Sombras Profissionais com Melhor Contraste */
     --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.05);
-    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.1);
-    --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
-    --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1);
-    --shadow-xl: 0 20px 25px rgba(0, 0, 0, 0.1);
-    --shadow-2xl: 0 25px 50px rgba(0, 0, 0, 0.15);
+    --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+    --shadow-md: 0 4px 8px rgba(0, 0, 0, 0.08), 0 2px 4px rgba(0, 0, 0, 0.06);
+    --shadow-lg: 0 10px 20px rgba(0, 0, 0, 0.1), 0 4px 8px rgba(0, 0, 0, 0.08);
+    --shadow-xl: 0 16px 32px rgba(0, 0, 0, 0.12), 0 4px 16px rgba(0, 0, 0, 0.08);
+    --shadow-2xl: 0 25px 50px rgba(0, 0, 0, 0.15), 0 8px 16px rgba(0, 0, 0, 0.1);
+    --shadow-card-hover: 0 12px 28px rgba(0, 0, 0, 0.12), 0 4px 12px rgba(0, 0, 0, 0.08);
     
     /* Espaçamentos */
     --spacing-xs: 0.25rem;
@@ -99,6 +101,7 @@
 html {
     font-size: 16px;
     scroll-behavior: smooth;
+    height: 100%;
 }
 
 body {
@@ -111,7 +114,7 @@ body {
     padding: 0;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    min-height: 100vh;
+    height: 100%;
     display: flex;
     flex-direction: column;
 }
@@ -281,23 +284,38 @@ body {
     border-radius: var(--radius-lg);
 }
 
-/* --- CARDS MODERNOS --- */
+/* --- CARDS MODERNOS COM MELHOR CONTRASTE PROFISSIONAL --- */
 .card {
-    background: var(--bg-card);
+    background: #ffffff;
     color: var(--text-primary);
-    border: 1px solid var(--border-color);
+    border: 1px solid #e2e8f0;
     border-radius: var(--radius-xl);
     transition: all var(--transition-base);
     overflow: hidden;
-    box-shadow: var(--shadow-sm);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
     position: relative;
     margin-bottom: var(--spacing-lg);
 }
 
 .card:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-md);
-    border-color: var(--border-color-dark);
+    transform: translateY(-4px);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.12), 0 4px 12px rgba(0, 0, 0, 0.08);
+    border-color: var(--primary);
+}
+
+/* Cards de anúncios com contraste profissional ainda melhor */
+.row .card,
+.anuncio-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.row .card:hover,
+.anuncio-card:hover {
+    box-shadow: 0 16px 32px rgba(0, 0, 0, 0.14), 0 6px 16px rgba(0, 0, 0, 0.1);
+    border-color: var(--primary);
+    transform: translateY(-6px);
 }
 
 .card-header {
@@ -500,14 +518,17 @@ h2 {
     color: var(--text-muted) !important;
 }
 
-/* --- FOOTER MODERNO --- */
+/* --- FOOTER MODERNO - SEMPRE NO FUNDO --- */
 .footer {
     background: linear-gradient(180deg, var(--bg-footer) 0%, #0f172a 100%);
     color: var(--text-light);
     border-top: 1px solid var(--border-color-dark);
     padding: 2rem 0;
-    margin-top: auto;
     flex-shrink: 0;
+    width: 100%;
+    margin-top: auto;
+    position: relative;
+    z-index: 1;
 }
 
 .footer a {
@@ -533,13 +554,16 @@ h2 {
 
 /* Páginas específicas com melhor espaçamento */
 main {
-    flex: 1;
+    flex: 1 0 auto;
+    width: 100%;
+    min-height: 0;
 }
 
 main > .container,
 main > .container-fluid {
     padding-top: 2.5rem;
-    padding-bottom: 3rem;
+    padding-bottom: 4rem;
+    min-height: calc(100vh - 200px);
 }
 
 /* --- HERO SECTION MODERNA --- */
@@ -570,20 +594,20 @@ main > .container-fluid {
     background: radial-gradient(circle, rgba(99, 102, 241, 0.03) 0%, transparent 70%);
 }
 
-/* --- CARDS DE ANÚNCIOS --- */
+/* --- CARDS DE ANÚNCIOS COM CONTRASTE PROFISSIONAL --- */
 .anuncio-card {
-    background: var(--bg-card);
-    border: 1px solid var(--border-color);
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
     border-radius: var(--radius-xl);
     overflow: hidden;
     transition: all var(--transition-base);
-    box-shadow: var(--shadow-sm);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
     height: 100%;
 }
 
 .anuncio-card:hover {
-    transform: translateY(-4px);
-    box-shadow: var(--shadow-md);
+    transform: translateY(-6px);
+    box-shadow: 0 16px 32px rgba(0, 0, 0, 0.12), 0 4px 16px rgba(0, 0, 0, 0.08);
     border-color: var(--primary);
 }
 
@@ -595,7 +619,30 @@ main > .container-fluid {
 }
 
 .anuncio-card:hover .anuncio-card-img {
-    transform: scale(1.03);
+    transform: scale(1.05);
+}
+
+/* Separação visual entre cards - melhor espaçamento */
+.row.g-4 {
+    margin-left: -0.5rem;
+    margin-right: -0.5rem;
+}
+
+.row.g-4 > * {
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+    margin-bottom: 1.5rem;
+}
+
+/* Card image overlay melhorado */
+.card-img-top {
+    background: #f8fafc;
+    border-bottom: 1px solid #e2e8f0;
+    transition: transform var(--transition-slow);
+}
+
+.card:hover .card-img-top {
+    transform: scale(1.02);
 }
 
 /* --- MELHORIAS DE ESPAÇAMENTO --- */
