@@ -4,26 +4,133 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using WebApplication1.Data;
 using WebApplication1.Models;
+using WebApplication1.ViewModels;
 
 namespace WebApplication1.Controllers
 {
-    [Authorize(Roles = "Admin")]
     public class AdminController : Controller
     {
         private readonly MarketplaceVeiculosContext _marketplaceContext;
         private readonly ApplicationDbContext _identityContext;
         private readonly UserManager<ApplicationUser> _userManager;
+        private readonly RoleManager<IdentityRole> _roleManager;
 
         public AdminController(
             MarketplaceVeiculosContext marketplaceContext,
             ApplicationDbContext identityContext,
-            UserManager<ApplicationUser> userManager)
+            UserManager<ApplicationUser> userManager,
+            RoleManager<IdentityRole> roleManager)
         {
             _marketplaceContext = marketplaceContext;
             _identityContext = identityContext;
             _userManager = userManager;
+            _roleManager = roleManager;
         }
 
+        // Método público para criar o primeiro Admin (apenas se não existir nenhum)
+        [AllowAnonymous]
+        [HttpGet]
+        public IActionResult CreateFirstAdmin()
+        {
+            // Verificar se já existe algum admin
+            var hasAdmin = _userManager.GetUsersInRoleAsync("Admin").Result.Any();
+            if (hasAdmin)
+            {
+                TempData["ErrorMessage"] = "Já existe um administrador no sistema. Faça login como administrador para criar mais.";
+                return RedirectToAction("Index", "Home");
+            }
+
+            return View();
+        }
+
+        [AllowAnonymous]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> CreateFirstAdmin(CreateAdminViewModel model)
+        {
+            // Verificar se já existe algum admin
+            var existingAdmins = await _userManager.GetUsersInRoleAsync("Admin");
+            if (existingAdmins.Any())
+            {
+                TempData["ErrorMessage"] = "Já existe um administrador no sistema. Faça login como administrador para criar mais.";
+                return RedirectToAction("Index", "Home");
+            }
+
+            if (ModelState.IsValid)
+            {
+                // Criar utilizador
+                var user = new ApplicationUser
+                {
+                    UserName = model.UserName,
+                    Email = model.Email,
+                    EmailConfirmed = true,
+                    NomeCompleto = model.NomeCompleto,
+                    TipoUtilizador = "Admin",
+                    EstadoConta = "Ativo",
+                    DataRegisto = DateTime.UtcNow
+                };
+
+                var result = await _userManager.CreateAsync(user, model.Password);
+
+                if (result.Succeeded)
+                {
+                    // Garantir que o role Admin existe
+                    if (!await _roleManager.RoleExistsAsync("Admin"))
+                    {
+                        await _roleManager.CreateAsync(new IdentityRole("Admin"));
+                    }
+
+                    // Adicionar ao role Admin
+                    await _userManager.AddToRoleAsync(user, "Admin");
+
+                    // Criar UserMapping
+                    var userMapping = new UserMapping
+                    {
+                        IdentityUserId = user.Id,
+                        TipoUtilizador = "Admin"
+                    };
+                    _marketplaceContext.UserMappings.Add(userMapping);
+
+                    // Criar Autenticado para compatibilidade
+                    var autenticado = new Autenticado
+                    {
+                        Email = user.Email!,
+                        Username = user.UserName,
+                        PasswordHash = "MIGRATED_TO_IDENTITY",
+                        TipoUtilizador = "Admin",
+                        EstadoConta = "Ativo",
+                        DataRegisto = DateTime.UtcNow
+                    };
+                    _marketplaceContext.Autenticados.Add(autenticado);
+                    await _marketplaceContext.SaveChangesAsync();
+
+                    userMapping.OldAuthId = autenticado.AuthId;
+                    await _marketplaceContext.SaveChangesAsync();
+
+                    // Criar Admin
+                    var admin = new Admin
+                    {
+                        AdminId = autenticado.AuthId,
+                        NomeCompleto = user.NomeCompleto ?? user.UserName!,
+                        NivelAcesso = 1
+                    };
+                    _marketplaceContext.Admins.Add(admin);
+                    await _marketplaceContext.SaveChangesAsync();
+
+                    TempData["SuccessMessage"] = "Conta de administrador criada com sucesso! Pode fazer login agora.";
+                    return RedirectToAction("Login", "Account");
+                }
+
+                foreach (var error in result.Errors)
+                {
+                    ModelState.AddModelError(string.Empty, error.Description);
+                }
+            }
+
+            return View(model);
+        }
+
+        [Authorize(Roles = "Admin")]
         [HttpGet]
         public IActionResult ResetDatabase()
         {

@@ -13,6 +13,23 @@
     </div>
 }
 
+@* --- AVISO: Criar Primeiro Admin --- *@
+@if (ViewData["HasAdmin"] != null && !(bool)ViewData["HasAdmin"]!)
+{
+    <div class="alert alert-warning alert-dismissible fade show" role="alert">
+        <div class="d-flex align-items-center">
+            <i class="bi bi-shield-exclamation me-2" style="font-size: 1.5rem;"></i>
+            <div class="flex-grow-1">
+                <strong>Atenção:</strong> Nenhum administrador foi encontrado no sistema. 
+                <a asp-controller="Admin" asp-action="CreateFirstAdmin" class="alert-link fw-bold">
+                    Clique aqui para criar o primeiro administrador
+                </a>
+            </div>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
 @* --- HERO SECTION --- *@
 <section class="hero-section mb-4" style="padding: 2rem 0;">
     <div class="container">

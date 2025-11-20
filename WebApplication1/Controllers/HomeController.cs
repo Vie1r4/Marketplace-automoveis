@@ -4,6 +4,7 @@ using WebApplication1.Models;
 using WebApplication1.ViewModels;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.AspNetCore.Identity;
 using System.Linq;
 
 namespace WebApplication1.Controllers
@@ -11,10 +12,17 @@ namespace WebApplication1.Controllers
     public class HomeController : Controller
     {
         private readonly MarketplaceVeiculosContext _context;
+        private readonly UserManager<ApplicationUser> _userManager;
+        private readonly RoleManager<IdentityRole> _roleManager;
 
-        public HomeController(MarketplaceVeiculosContext context)
+        public HomeController(
+            MarketplaceVeiculosContext context,
+            UserManager<ApplicationUser> userManager,
+            RoleManager<IdentityRole> roleManager)
         {
             _context = context;
+            _userManager = userManager;
+            _roleManager = roleManager;
         }
 
         // Método Index com filtros
@@ -118,6 +126,11 @@ namespace WebApplication1.Controllers
             viewModel.Anuncios = await query.ToListAsync();
 
             viewModel.TotalResultados = viewModel.Anuncios.Count();
+
+            // Verificar se existe algum admin
+            var hasAdmin = await _roleManager.RoleExistsAsync("Admin") && 
+                          (await _userManager.GetUsersInRoleAsync("Admin")).Any();
+            ViewData["HasAdmin"] = hasAdmin;
 
             return View(viewModel);
         }
