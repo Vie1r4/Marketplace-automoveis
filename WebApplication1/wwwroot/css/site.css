@@ -202,13 +202,42 @@ body {
     transform: translateY(-1px);
 }
 
-.navbar-brand img {
+.navbar-brand img,
+.navbar-brand .logo-img {
     max-height: 40px;
     width: auto;
     object-fit: contain;
     transition: all var(--transition-base);
     background: transparent !important;
     background-color: transparent !important;
+    border: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    display: inline-block;
+}
+
+.logo-img {
+    background: transparent !important;
+    background-color: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    mix-blend-mode: normal;
+}
+
+/* Força remoção de qualquer fundo branco da imagem */
+.navbar-brand img[src*="logo"] {
+    background: transparent !important;
+    background-color: transparent !important;
+}
+
+/* Tenta tornar fundo branco transparente usando mix-blend-mode */
+.navbar-brand {
+    background: var(--cor-preto) !important;
+}
+
+.navbar-brand img {
+    mix-blend-mode: multiply;
+    filter: contrast(1.1);
 }
 
 .navbar-brand:hover img {
