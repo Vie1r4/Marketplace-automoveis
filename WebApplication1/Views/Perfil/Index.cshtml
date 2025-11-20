@@ -98,7 +98,7 @@
     {
         <a asp-controller="Conversa" asp-action="Listar" class="btn btn-outline-primary">
             <i class="bi bi-chat-dots me-2"></i> Mensagens
-            <span class="badge bg-danger ms-2">@ViewBag.MensagensNaoLidas</span>
+            <span class="badge bg-danger text-white ms-2">@ViewBag.MensagensNaoLidas</span>
         </a>
     }
     else
@@ -126,7 +126,7 @@
             <i class="bi bi-archive me-2"></i>Histórico
             @if (Model.HistoricoPropostas.Any())
             {
-                <span class="badge bg-secondary ms-2">@Model.HistoricoPropostas.Count()</span>
+                <span class="badge bg-secondary text-white ms-2">@Model.HistoricoPropostas.Count()</span>
             }
         </button>
     </li>
@@ -252,15 +252,15 @@
                                         <td>
                                             @if (proposta.EstadoProposta == "Aceite")
                                             {
-                                                <span class="badge bg-dark">@proposta.EstadoProposta</span>
+                                                <span class="badge bg-dark text-white">@proposta.EstadoProposta</span>
                                             }
                                             else if (proposta.EstadoProposta == "Recusada")
                                             {
-                                                <span class="badge bg-dark">@proposta.EstadoProposta</span>
+                                                <span class="badge bg-dark text-white">@proposta.EstadoProposta</span>
                                             }
                                             else
                                             {
-                                                <span class="badge bg-secondary">@proposta.EstadoProposta</span>
+                                                <span class="badge bg-secondary text-white">@proposta.EstadoProposta</span>
                                             }
                                         </td>
                                         <td>
