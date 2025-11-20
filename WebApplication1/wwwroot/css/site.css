@@ -207,6 +207,8 @@ body {
     width: auto;
     object-fit: contain;
     transition: all var(--transition-base);
+    background: transparent !important;
+    background-color: transparent !important;
 }
 
 .navbar-brand:hover img {
