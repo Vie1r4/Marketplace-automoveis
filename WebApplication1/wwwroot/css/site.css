@@ -202,10 +202,15 @@ body {
     transform: translateY(-1px);
 }
 
-.navbar-brand::before {
-    content: "🚗";
-    font-size: 1.5rem;
-    filter: grayscale(0);
+.navbar-brand img {
+    max-height: 40px;
+    width: auto;
+    object-fit: contain;
+    transition: all var(--transition-base);
+}
+
+.navbar-brand:hover img {
+    transform: scale(1.05);
 }
 
 .navbar .nav-link {

@@ -97,7 +97,7 @@ namespace WebApplication1.Services
                             </p>
                         </div>
                         <div style='text-align: center; padding: 20px; color: #666; font-size: 0.8em;'>
-                            <p>Chassos e Vinho Verde - Marketplace de Veículos</p>
+                            <p>Chassos - Marketplace de Veículos</p>
                         </div>
                     </div>
                 </body>
@@ -138,7 +138,7 @@ namespace WebApplication1.Services
                             </p>
                         </div>
                         <div style='text-align: center; padding: 20px; color: #666; font-size: 0.8em;'>
-                            <p>Chassos e Vinho Verde - Marketplace de Veículos</p>
+                            <p>Chassos - Marketplace de Veículos</p>
                         </div>
                     </div>
                 </body>
@@ -179,7 +179,7 @@ namespace WebApplication1.Services
                             </p>
                         </div>
                         <div style='text-align: center; padding: 20px; color: #666; font-size: 0.8em;'>
-                            <p>Chassos e Vinho Verde - Marketplace de Veículos</p>
+                            <p>Chassos - Marketplace de Veículos</p>
                         </div>
                     </div>
                 </body>
@@ -223,7 +223,7 @@ namespace WebApplication1.Services
                             </p>
                         </div>
                         <div style='text-align: center; padding: 20px; color: #666; font-size: 0.8em;'>
-                            <p>Chassos e Vinho Verde - Marketplace de Veículos</p>
+                            <p>Chassos - Marketplace de Veículos</p>
                         </div>
                     </div>
                 </body>
@@ -263,7 +263,7 @@ namespace WebApplication1.Services
                             </p>
                         </div>
                         <div style='text-align: center; padding: 20px; color: #666; font-size: 0.8em;'>
-                            <p>Chassos e Vinho Verde - Marketplace de Veículos</p>
+                            <p>Chassos - Marketplace de Veículos</p>
                         </div>
                     </div>
                 </body>
@@ -284,7 +284,7 @@ namespace WebApplication1.Services
         public string SmtpPassword { get; set; } = string.Empty;
         public bool EnableSsl { get; set; } = true;
         public string FromEmail { get; set; } = string.Empty;
-        public string FromName { get; set; } = "Chassos e Vinho Verde";
+        public string FromName { get; set; } = "Chassos";
         public string BaseUrl { get; set; } = "https://localhost:7221";
     }
 }
