@@ -113,18 +113,8 @@
             <div>
                 <h2 class="display-5 fw-bold mb-2">
                     <i class="bi bi-grid-3x3-gap text-primary me-2"></i>
-                    Anúncios
+                    Anúncios em destaque
                 </h2>
-                @if (Model.TotalResultados > 0)
-                {
-                    <p class="text-muted">
-                        Encontrados <strong>@Model.TotalResultados</strong> anúncio(s)
-                        @if (Model.TotalPaginas > 1)
-                        {
-                            <span class="ms-2">(página @Model.PaginaAtual de @Model.TotalPaginas)</span>
-                        }
-                    </p>
-                }
             </div>
             @* Na página inicial mostramos apenas os 4 anúncios em destaque.
                A pesquisa completa (com ordenação e paginação) ficará na página de resultados. *@
