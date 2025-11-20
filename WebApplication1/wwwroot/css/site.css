@@ -49,13 +49,13 @@
     --bg-navbar: #ffffff;       /* Branco puro */
     --bg-footer: #000000;       /* Preto puro */
     
-    /* Cores de Texto - Ajustadas para fundo branco */
-    --text-primary: #0f172a;
-    --text-secondary: #475569;
-    --text-muted: #64748b;
-    --text-light: #94a3b8;
+    /* Cores de Texto - Preto e Branco Premium */
+    --text-primary: #000000;      /* Preto puro */
+    --text-secondary: #1a1a1a;    /* Preto quase puro */
+    --text-muted: #4a4a4a;        /* Cinza escuro */
+    --text-light: #8a8a8a;        /* Cinza médio */
     --text-white: #ffffff;
-    --text-dark: #1e293b;
+    --text-dark: #000000;         /* Preto puro */
     
     /* Bordas - Preto e Branco Premium */
     --border-color: #e0e0e0;      /* Cinza claro */
@@ -599,12 +599,15 @@ p, span, div {
 /* Remover duplicação - já definido acima com .site-body */
 
 .footer a {
-    color: var(--text-light);
+    color: var(--text-white);
     transition: all var(--transition-base);
+    opacity: 0.9;
 }
 
 .footer a:hover {
-    color: var(--text-primary);
+    color: var(--text-white);
+    opacity: 1;
+    text-decoration: underline;
 }
 
 /* --- CONTAINER --- */
