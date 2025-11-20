@@ -49,6 +49,8 @@ public partial class MarketplaceVeiculosContext : DbContext
 
     public virtual DbSet<Vendedor> Vendedors { get; set; }
 
+    public virtual DbSet<UserMapping> UserMappings { get; set; }
+
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {
         // A configuração da conexão é feita através do Program.cs

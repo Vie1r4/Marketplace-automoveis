@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
 using WebApplication1.Models;
 using WebApplication1.ViewModels.Comprador;
+using WebApplication1.Helpers;
 
 namespace WebApplication1.Controllers
 {
@@ -27,7 +28,7 @@ namespace WebApplication1.Controllers
         [HttpGet]
         public async Task<IActionResult> Index()
         {
-            var compradorId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            var compradorId = await UserMappingHelper.GetUserIdForControllersAsync(User, _context);
             var comprador = await _context.Compradors
                 .Include(c => c.Favoritos)
                     .ThenInclude(f => f.Anuncio)
@@ -77,7 +78,7 @@ namespace WebApplication1.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> EditarPerfil([Bind(Prefix = "FormularioPerfil")] EditarPerfilCompradorViewModel form)
         {
-            var compradorId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            var compradorId = await UserMappingHelper.GetUserIdForControllersAsync(User, _context);
 
             if (!ModelState.IsValid)
             {

@@ -4,6 +4,7 @@ using WebApplication1.Models;
 using WebApplication1.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using System.Security.Claims;
+using WebApplication1.Helpers;
 
 namespace WebApplication1.Controllers
 {
@@ -20,7 +21,7 @@ namespace WebApplication1.Controllers
         // --- [GET] /Perfil/Index ---
         public async Task<IActionResult> Index()
         {
-            var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            var userId = await UserMappingHelper.GetUserIdForControllersAsync(User, _context);
             var vendedor = await _context.Vendedors.FindAsync(userId);
 
             if (vendedor == null)
@@ -89,7 +90,7 @@ namespace WebApplication1.Controllers
         // [Bind(Prefix = "FormularioPerfil")] -> Esta é a correção que fizemos
         public async Task<IActionResult> EditarPerfil([Bind(Prefix = "FormularioPerfil")] EditarPerfilViewModel form)
         {
-            var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            var userId = await UserMappingHelper.GetUserIdForControllersAsync(User, _context);
 
             if (!ModelState.IsValid)
             {

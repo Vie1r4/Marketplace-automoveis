@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
 using WebApplication1.Models;
+using WebApplication1.Helpers;
 
 namespace WebApplication1.Controllers
 {
@@ -27,7 +28,7 @@ namespace WebApplication1.Controllers
         [HttpPost]
         public async Task<IActionResult> Adicionar(int anuncioId)
         {
-            var compradorId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            var compradorId = await UserMappingHelper.GetUserIdForControllersAsync(User, _context);
 
             // Verificar se o anúncio existe
             var anuncio = await _context.Anuncios.FindAsync(anuncioId);
@@ -68,7 +69,7 @@ namespace WebApplication1.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Remover(int anuncioId)
         {
-            var compradorId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            var compradorId = await UserMappingHelper.GetUserIdForControllersAsync(User, _context);
 
             var favorito = await _context.Favoritos
                 .FirstOrDefaultAsync(f => f.CompradorId == compradorId && f.AnuncioId == anuncioId);
@@ -101,7 +102,7 @@ namespace WebApplication1.Controllers
         [HttpGet]
         public async Task<IActionResult> RemoverGet(int anuncioId)
         {
-            var compradorId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            var compradorId = await UserMappingHelper.GetUserIdForControllersAsync(User, _context);
 
             var favorito = await _context.Favoritos
                 .FirstOrDefaultAsync(f => f.CompradorId == compradorId && f.AnuncioId == anuncioId);
@@ -128,7 +129,7 @@ namespace WebApplication1.Controllers
         [HttpGet]
         public async Task<IActionResult> Verificar(int anuncioId)
         {
-            var compradorId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            var compradorId = await UserMappingHelper.GetUserIdForControllersAsync(User, _context);
 
             var existe = await _context.Favoritos
                 .AnyAsync(f => f.CompradorId == compradorId && f.AnuncioId == anuncioId);
@@ -143,7 +144,7 @@ namespace WebApplication1.Controllers
         [HttpGet]
         public async Task<IActionResult> Index()
         {
-            var compradorId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            var compradorId = await UserMappingHelper.GetUserIdForControllersAsync(User, _context);
 
             var favoritos = await _context.Favoritos
                 .Where(f => f.CompradorId == compradorId)

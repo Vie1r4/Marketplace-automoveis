@@ -5,6 +5,7 @@ using System.Security.Claims;
 using WebApplication1.Models;
 using WebApplication1.ViewModels;
 using WebApplication1.Services;
+using WebApplication1.Helpers;
 
 namespace WebApplication1.Controllers
 {
@@ -33,8 +34,10 @@ namespace WebApplication1.Controllers
         [HttpGet]
         public async Task<IActionResult> Iniciar(int? anuncioId = null, int? conversaId = null, int? propostaId = null)
         {
-            var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-            var tipoUtilizador = User.FindFirstValue("TipoUtilizador");
+            var userId = await UserMappingHelper.GetUserIdForControllersAsync(User, _context);
+            var tipoUtilizador = User.IsInRole("Vendedor") ? "Vendedor" : 
+                                 User.IsInRole("Comprador") ? "Comprador" : 
+                                 User.FindFirstValue("TipoUtilizador");
 
             Conversa? conversa = null;
 
@@ -261,7 +264,7 @@ namespace WebApplication1.Controllers
                 return Json(new { success = false, message = "A mensagem não pode estar vazia." });
             }
 
-            var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            var userId = await UserMappingHelper.GetUserIdForControllersAsync(User, _context);
 
             var conversa = await _context.Conversas
                 .Include(c => c.Anuncio)
@@ -364,8 +367,10 @@ namespace WebApplication1.Controllers
         [HttpGet]
         public async Task<IActionResult> Listar()
         {
-            var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-            var tipoUtilizador = User.FindFirstValue("TipoUtilizador");
+            var userId = await UserMappingHelper.GetUserIdForControllersAsync(User, _context);
+            var tipoUtilizador = User.IsInRole("Vendedor") ? "Vendedor" : 
+                                 User.IsInRole("Comprador") ? "Comprador" : 
+                                 User.FindFirstValue("TipoUtilizador");
 
             List<Conversa> conversas;
 
@@ -413,7 +418,7 @@ namespace WebApplication1.Controllers
         [HttpGet]
         public async Task<IActionResult> ObterMensagens(int conversaId)
         {
-            var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            var userId = await UserMappingHelper.GetUserIdForControllersAsync(User, _context);
 
             var conversa = await _context.Conversas
                 .FirstOrDefaultAsync(c => c.ConversaId == conversaId);

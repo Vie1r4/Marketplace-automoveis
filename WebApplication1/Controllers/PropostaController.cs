@@ -7,6 +7,7 @@ using WebApplication1.Models;
 using WebApplication1.ViewModels;
 using System.Globalization;
 using WebApplication1.Services;
+using WebApplication1.Helpers;
 
 namespace WebApplication1.Controllers
 {
@@ -43,7 +44,7 @@ namespace WebApplication1.Controllers
                 return NotFound("Anúncio não encontrado.");
             }
 
-            var compradorId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            var compradorId = await UserMappingHelper.GetUserIdForControllersAsync(User, _context);
 
             // Verificar se o comprador já tem uma proposta PENDENTE para este anúncio
             var propostaExistente = await _context.Proposta
@@ -93,7 +94,7 @@ namespace WebApplication1.Controllers
                 return View(viewModel);
             }
 
-            var compradorId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            var compradorId = await UserMappingHelper.GetUserIdForControllersAsync(User, _context);
 
             // Verificar se o anúncio ainda existe
             var anuncioVerificar = await _context.Anuncios.FindAsync(viewModel.AnuncioId);
@@ -232,7 +233,7 @@ namespace WebApplication1.Controllers
         [IgnoreAntiforgeryToken]
         public async Task<IActionResult> Cancelar(int propostaId)
         {
-            var compradorId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            var compradorId = await UserMappingHelper.GetUserIdForControllersAsync(User, _context);
 
             var proposta = await _context.Proposta
                 .FirstOrDefaultAsync(p => p.PropostaId == propostaId && p.CompradorId == compradorId);
@@ -280,7 +281,7 @@ namespace WebApplication1.Controllers
         [HttpGet]
         public async Task<IActionResult> Detalhes(int id)
         {
-            var compradorId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            var compradorId = await UserMappingHelper.GetUserIdForControllersAsync(User, _context);
 
             var proposta = await _context.Proposta
                 .Include(p => p.Anuncio)
@@ -323,7 +324,7 @@ namespace WebApplication1.Controllers
         [IgnoreAntiforgeryToken]
         public async Task<IActionResult> Aceitar(int propostaId)
         {
-            var vendedorId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            var vendedorId = await UserMappingHelper.GetUserIdForControllersAsync(User, _context);
 
             var proposta = await _context.Proposta
                 .Include(p => p.Anuncio)
@@ -408,7 +409,7 @@ namespace WebApplication1.Controllers
         {
             try
             {
-                var vendedorId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+                var vendedorId = await UserMappingHelper.GetUserIdForControllersAsync(User, _context);
 
                 var proposta = await _context.Proposta
                     .Include(p => p.Anuncio)

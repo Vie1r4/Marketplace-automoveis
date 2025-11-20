@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Authorization; // Para proteger as páginas
 using System.Security.Claims; // Para encontrar o ID do utilizador logado
 using System.Linq;
 using WebApplication1.Services;
+using WebApplication1.Helpers;
 
 namespace WebApplication1.Controllers
 {
@@ -52,7 +53,7 @@ namespace WebApplication1.Controllers
                 return View(viewModel);
             }
 
-            var vendedorId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            var vendedorId = await UserMappingHelper.GetUserIdForControllersAsync(User, _context);
 
             var marcaNome = await _context.Marcas.Where(m => m.MarcaId == viewModel.MarcaId).Select(m => m.Nome).FirstOrDefaultAsync();
             var modeloNome = await _context.Modelos.Where(m => m.ModeloId == viewModel.ModeloId).Select(m => m.Nome).FirstOrDefaultAsync();
@@ -129,7 +130,7 @@ namespace WebApplication1.Controllers
                 return NotFound();
             }
 
-            var vendedorId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            var vendedorId = await UserMappingHelper.GetUserIdForControllersAsync(User, _context);
             if (anuncio.VendedorId != vendedorId)
             {
                 return Forbid(); // Não é o dono
@@ -199,7 +200,7 @@ namespace WebApplication1.Controllers
                 return NotFound();
             }
 
-            var vendedorId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            var vendedorId = await UserMappingHelper.GetUserIdForControllersAsync(User, _context);
             if (anuncio.VendedorId != vendedorId)
             {
                 return Forbid();
@@ -286,12 +287,11 @@ namespace WebApplication1.Controllers
             }
 
             // Se for o vendedor dono do anúncio, passar estatísticas
-            if (User.Identity?.IsAuthenticated == true && User.HasClaim("TipoUtilizador", "Vendedor"))
+            if (User.Identity?.IsAuthenticated == true && (User.IsInRole("Vendedor") || User.HasClaim("TipoUtilizador", "Vendedor")))
             {
-                var vendedorIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
-                if (vendedorIdClaim != null)
+                var vendedorId = await UserMappingHelper.GetUserIdForControllersAsync(User, _context);
+                if (vendedorId > 0)
                 {
-                    var vendedorId = int.Parse(vendedorIdClaim.Value);
                     if (anuncio.VendedorId == vendedorId)
                     {
                         ViewBag.TotalFavoritos = anuncio.Favoritos?.Count ?? 0;
@@ -319,7 +319,7 @@ namespace WebApplication1.Controllers
 
             if (anuncio == null) return NotFound();
 
-            var vendedorId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            var vendedorId = await UserMappingHelper.GetUserIdForControllersAsync(User, _context);
             if (anuncio.VendedorId != vendedorId) return Forbid();
 
             return View(anuncio);
@@ -337,7 +337,7 @@ namespace WebApplication1.Controllers
 
             if (anuncio == null) return NotFound();
 
-            var vendedorId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            var vendedorId = await UserMappingHelper.GetUserIdForControllersAsync(User, _context);
             if (anuncio.VendedorId != vendedorId) return Forbid();
 
             // 1. Apagar mensagens relacionadas às conversas deste anúncio

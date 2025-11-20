@@ -108,12 +108,39 @@ namespace WebApplication1.Areas.Identity.Pages.Account
                     // Atribuir role ao utilizador
                     await _userManager.AddToRoleAsync(user, Input.Role);
 
+                    // Criar mapeamento de utilizador
+                    var userMapping = new UserMapping
+                    {
+                        IdentityUserId = user.Id,
+                        TipoUtilizador = Input.Role
+                    };
+                    _marketplaceContext.UserMappings.Add(userMapping);
+                    
                     // Criar perfil no marketplace (Vendedor ou Comprador)
+                    // Nota: Como Vendedor/Comprador usam int ID e Identity usa string,
+                    // vamos criar um ID temporário e mapear depois
+                    // Por agora, vamos criar uma entrada na tabela Autenticado também para compatibilidade
+                    var autenticado = new Autenticado
+                    {
+                        Email = user.Email!,
+                        Username = user.UserName,
+                        PasswordHash = "MIGRATED_TO_IDENTITY", // Marcador
+                        TipoUtilizador = Input.Role,
+                        EstadoConta = "Ativo",
+                        DataRegisto = DateTime.UtcNow
+                    };
+                    _marketplaceContext.Autenticados.Add(autenticado);
+                    await _marketplaceContext.SaveChangesAsync();
+                    
+                    // Atualizar mapeamento com o ID antigo
+                    userMapping.OldAuthId = autenticado.AuthId;
+                    
+                    // Criar perfil no marketplace
                     if (Input.Role == "Vendedor")
                     {
                         var vendedor = new Vendedor
                         {
-                            VendedorId = user.Id,
+                            VendedorId = autenticado.AuthId, // Usar ID da tabela Autenticado
                             NomeCompleto = user.NomeCompleto ?? user.UserName!,
                             RatingMedio = 0,
                             TotalAvaliacoes = 0
@@ -124,7 +151,7 @@ namespace WebApplication1.Areas.Identity.Pages.Account
                     {
                         var comprador = new Comprador
                         {
-                            CompradorId = user.Id,
+                            CompradorId = autenticado.AuthId, // Usar ID da tabela Autenticado
                             NomeCompleto = user.NomeCompleto ?? user.UserName!
                         };
                         _marketplaceContext.Compradors.Add(comprador);

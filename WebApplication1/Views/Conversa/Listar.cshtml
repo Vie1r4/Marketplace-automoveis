@@ -3,7 +3,7 @@
     ViewData["Title"] = "Minhas Conversas";
     var userIdClaim = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier);
     var userId = userIdClaim != null ? int.Parse(userIdClaim.Value) : 0;
-    var isComprador = User.HasClaim("TipoUtilizador", "Comprador");
+    var isComprador = User.IsInRole("Comprador") || User.HasClaim("TipoUtilizador", "Comprador");
     
     // Para vendedores, agrupar conversas por comprador para identificar múltiplas conversas
     var conversasAgrupadas = isComprador 

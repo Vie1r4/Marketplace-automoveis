@@ -95,7 +95,7 @@
                     }
 
                     @* Botões de Ação para Compradores *@
-                    @if (User.Identity?.IsAuthenticated == true && User.HasClaim("TipoUtilizador", "Comprador"))
+                    @if (User.Identity?.IsAuthenticated == true && (User.IsInRole("Comprador") || User.HasClaim("TipoUtilizador", "Comprador")))
                     {
                         <div class="mt-3">
                             @* Botão Favorito *@
@@ -114,7 +114,7 @@
                             </a>
                         </div>
                     }
-                    else if (User.Identity?.IsAuthenticated == true && User.HasClaim("TipoUtilizador", "Vendedor"))
+                    else if (User.Identity?.IsAuthenticated == true && (User.IsInRole("Vendedor") || User.HasClaim("TipoUtilizador", "Vendedor")))
                     {
                         @* Se for o próprio vendedor, mostrar botões de gestão *@
                         var vendedorIdClaim = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier);
@@ -383,7 +383,7 @@
 @section Scripts {
     <script>
         // Função para verificar se o anúncio está nos favoritos ao carregar a página
-        @if (User.Identity?.IsAuthenticated == true && User.HasClaim("TipoUtilizador", "Comprador"))
+        @if (User.Identity?.IsAuthenticated == true && (User.IsInRole("Comprador") || User.HasClaim("TipoUtilizador", "Comprador")))
         {
             <text>
             $(document).ready(function() {
