@@ -309,6 +309,19 @@ body {
     color: #ffffff;
 }
 
+/* Garantir que o texto e ícones em botões sólidos ficam sempre brancos,
+   mesmo dentro de cards (onde spans/divs têm cor própria) */
+.btn-success span,
+.btn-success i,
+.btn-danger span,
+.btn-danger i,
+.btn-warning span,
+.btn-warning i,
+.btn-info span,
+.btn-info i {
+    color: #ffffff !important;
+}
+
 .btn-lg {
     padding: var(--spacing-md) var(--spacing-xl);
     font-size: 1.125rem;
