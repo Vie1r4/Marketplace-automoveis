@@ -100,7 +100,31 @@ namespace WebApplication1.Controllers
         [HttpGet]
         public async Task<IActionResult> Logout()
         {
-            await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+            // Fazer logout do esquema antigo (Cookies) se existir
+            // Verificar se o utilizador está autenticado com o sistema antigo (tem claim TipoUtilizador mas não tem roles do Identity)
+            if (User.Identity?.IsAuthenticated == true)
+            {
+                var isOldSystem = (User.HasClaim("TipoUtilizador", "Vendedor") || 
+                                  User.HasClaim("TipoUtilizador", "Comprador") || 
+                                  User.HasClaim("TipoUtilizador", "Admin")) &&
+                                 !User.IsInRole("Vendedor") && 
+                                 !User.IsInRole("Comprador") && 
+                                 !User.IsInRole("Admin");
+                
+                if (isOldSystem)
+                {
+                    // Utilizador do sistema antigo - fazer logout do esquema Cookies
+                    try
+                    {
+                        await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+                    }
+                    catch (InvalidOperationException)
+                    {
+                        // Esquema não registrado - ignorar (pode acontecer se já estiver usando Identity)
+                    }
+                }
+            }
+            
             return RedirectToAction("Index", "Home");
         }
 
