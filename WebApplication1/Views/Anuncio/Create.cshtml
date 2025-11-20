@@ -14,7 +14,7 @@
 <div class="row">
     <div class="col-lg-10 col-xl-9">
         @* 1. ATUALIZAR O FORMULÁRIO para aceitar ficheiros (enctype) *@
-        <form asp-action="Create" method="post" enctype="multipart/form-data">
+        <form id="formCriarAnuncio" asp-action="Create" method="post" enctype="multipart/form-data">
 
             @Html.AntiForgeryToken()
             <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
@@ -190,8 +190,9 @@
             // --- Evitar submissões múltiplas do formulário ---
             let formularioSubmetido = false;
             const btnSubmeter = $('#btnPublicarAnuncio');
+            const formCriar = $('#formCriarAnuncio');
 
-            $('form[asp-action="Create"]').on('submit', function (e) {
+            formCriar.on('submit', function (e) {
                 if (formularioSubmetido) {
                     // Se já foi submetido, ignora cliques adicionais
                     e.preventDefault();
