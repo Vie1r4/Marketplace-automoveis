@@ -1,8 +1,8 @@
-using Microsoft.EntityFrameworkCore.Migrations;
+﻿using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
-namespace WebApplication1.Migrations
+namespace WebApplication1.Migrations.MarketplaceVeiculos
 {
     /// <inheritdoc />
     public partial class AddUserMapping : Migration
@@ -23,24 +23,7 @@ namespace WebApplication1.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_UserMapping", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_UserMapping_Autenticado_OldAuthId",
-                        column: x => x.OldAuthId,
-                        principalTable: "Autenticado",
-                        principalColumn: "AuthID",
-                        onDelete: ReferentialAction.SetNull);
                 });
-
-            migrationBuilder.CreateIndex(
-                name: "IX_UserMapping_IdentityUserId",
-                table: "UserMapping",
-                column: "IdentityUserId",
-                unique: true);
-
-            migrationBuilder.CreateIndex(
-                name: "IX_UserMapping_OldAuthId",
-                table: "UserMapping",
-                column: "OldAuthId");
         }
 
         /// <inheritdoc />
@@ -51,4 +34,3 @@ namespace WebApplication1.Migrations
         }
     }
 }
-

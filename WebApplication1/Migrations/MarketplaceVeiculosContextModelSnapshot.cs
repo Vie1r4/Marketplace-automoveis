@@ -723,6 +723,32 @@ namespace WebApplication1.Migrations
                     b.ToTable("TipoCombustivel");
                 });
 
+            modelBuilder.Entity("WebApplication1.Models.UserMapping", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("IdentityUserId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<int?>("OldAuthId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("TipoUtilizador")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("UserMapping");
+                });
+
             modelBuilder.Entity("WebApplication1.Models.Vendedor", b =>
                 {
                     b.Property<int>("VendedorId")
