@@ -76,6 +76,15 @@
                                     <span class="d-none d-md-inline">@(User.Identity.Name ?? "Utilizador")</span>
                                 </a>
                                 <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+                                    @if (User.IsInRole("Admin") || User.HasClaim("TipoUtilizador", "Admin"))
+                                    {
+                                        <li>
+                                            <a class="dropdown-item text-warning" asp-controller="Admin" asp-action="ResetDatabase">
+                                                <i class="bi bi-database-x"></i> Reset Base de Dados
+                                            </a>
+                                        </li>
+                                        <li><hr class="dropdown-divider"></li>
+                                    }
                                     @if (User.IsInRole("Vendedor") || User.HasClaim("TipoUtilizador", "Vendedor"))
                                     {
                                         <li>
