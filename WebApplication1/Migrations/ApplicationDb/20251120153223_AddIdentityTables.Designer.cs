@@ -9,10 +9,10 @@ using WebApplication1.Data;
 
 #nullable disable
 
-namespace WebApplication1.Migrations
+namespace WebApplication1.Migrations.ApplicationDb
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20251120152606_AddIdentityTables")]
+    [Migration("20251120153223_AddIdentityTables")]
     partial class AddIdentityTables
     {
         /// <inheritdoc />
