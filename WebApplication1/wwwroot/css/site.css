@@ -929,7 +929,7 @@ main > .container-fluid {
 .carousel-image-container {
     position: relative;
     width: 100%;
-    padding-top: 75%; /* Aspect ratio 4:3 */
+    padding-top: 65%; /* Aspect ratio ajustado para imagens maiores */
     overflow: hidden;
     background: var(--bg-secondary);
 }
@@ -952,28 +952,28 @@ main > .container-fluid {
     object-fit: cover;
 }
 
-/* Ajustes para diferentes tamanhos de ecrã */
+/* Ajustes para diferentes tamanhos de ecrã - IMAGENS MAIORES */
 @media (min-width: 992px) {
     .carousel-image-container {
-        padding-top: 60%; /* Aspect ratio mais largo em desktop */
-        min-height: 500px;
-        max-height: 600px;
+        padding-top: 50%; /* Aspect ratio mais largo em desktop - MAIOR */
+        min-height: 650px;
+        max-height: 800px;
     }
 }
 
 @media (max-width: 991px) and (min-width: 768px) {
     .carousel-image-container {
-        padding-top: 70%; /* Aspect ratio médio em tablet */
-        min-height: 400px;
-        max-height: 500px;
+        padding-top: 60%; /* Aspect ratio médio em tablet - MAIOR */
+        min-height: 500px;
+        max-height: 650px;
     }
 }
 
 @media (max-width: 767px) {
     .carousel-image-container {
-        padding-top: 75%; /* Aspect ratio padrão em mobile */
-        min-height: 300px;
-        max-height: 400px;
+        padding-top: 70%; /* Aspect ratio padrão em mobile - MAIOR */
+        min-height: 400px;
+        max-height: 550px;
     }
 }
 
