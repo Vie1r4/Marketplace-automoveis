@@ -313,11 +313,16 @@ namespace WebApplication1.Controllers
     {
         private readonly MarketplaceVeiculosContext _context;
         private readonly IEmailService _emailService;
+        private readonly ILoggingService _loggingService;
 
-        public PropostaVendedorController(MarketplaceVeiculosContext context, IEmailService emailService)
+        public PropostaVendedorController(
+            MarketplaceVeiculosContext context,
+            IEmailService emailService,
+            ILoggingService loggingService)
         {
             _context = context;
             _emailService = emailService;
+            _loggingService = loggingService;
         }
 
         /// <summary>
