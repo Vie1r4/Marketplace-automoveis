@@ -26,14 +26,14 @@
     --gray-900: #212121;
     --gray-950: #0F0F0F;
     
-    /* Cores Principais - Neutras com acentos discretos */
-    --primary: #6366f1;      /* Azul suave */
-    --primary-hover: #4f46e5;
-    --primary-light: #818cf8;
-    --primary-dark: #4338ca;
+    /* Cores Principais - Preto para mais contraste */
+    --primary: #0f172a;      /* Preto escuro */
+    --primary-hover: #1e293b;
+    --primary-light: #334155;
+    --primary-dark: #020617;
     
-    --accent: #8b5cf6;       /* Roxo suave */
-    --accent-hover: #7c3aed;
+    --accent: #1e293b;       /* Cinza escuro */
+    --accent-hover: #0f172a;
     
     --success: #10b981;
     --danger: #ef4444;
@@ -57,11 +57,11 @@
     --text-dark: #1e293b;
     
     /* Bordas com Melhor Contraste para Fundo Branco */
-    --border-color: #e2e8f0;
-    --border-color-light: #f1f5f9;
-    --border-color-dark: #cbd5e1;
-    --border-color-strong: #94a3b8;
-    --border-color-hover: #cbd5e1;
+    --border-color: #94a3b8;      /* Cinza médio-escuro */
+    --border-color-light: #cbd5e1;
+    --border-color-dark: #64748b;  /* Cinza escuro */
+    --border-color-strong: #475569; /* Cinza muito escuro */
+    --border-color-hover: #334155;  /* Cinza escuro */
     
     /* Sombras Profissionais com Melhor Contraste */
     --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.05);
@@ -167,7 +167,7 @@ body {
 }
 
 .navbar-brand:hover {
-    color: var(--primary) !important;
+    color: var(--text-primary) !important;
     transform: translateY(-1px);
 }
 
@@ -195,13 +195,13 @@ body {
 }
 
 .navbar .nav-link:hover {
-    color: var(--primary) !important;
-    background-color: rgba(99, 102, 241, 0.08);
+    color: var(--text-primary) !important;
+    background-color: rgba(15, 23, 42, 0.08);
 }
 
 .navbar .nav-link.active {
-    color: var(--primary) !important;
-    background-color: rgba(99, 102, 241, 0.1);
+    color: var(--text-primary) !important;
+    background-color: rgba(15, 23, 42, 0.1);
     font-weight: var(--font-weight-semibold);
 }
 
@@ -232,7 +232,7 @@ body {
 
 .dropdown-item:hover {
     background-color: var(--bg-card-hover);
-    color: var(--primary);
+    color: var(--text-primary);
 }
 
 .dropdown-item.text-danger:hover {
@@ -262,27 +262,30 @@ body {
 }
 
 .btn-primary {
-    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
-    border: none;
+    background: var(--text-primary);
+    border: 2px solid var(--text-primary);
     color: var(--text-white);
     box-shadow: var(--shadow-sm);
+    font-weight: var(--font-weight-semibold);
 }
 
 .btn-primary:hover {
-    background: linear-gradient(135deg, var(--primary-hover) 0%, var(--primary-dark) 100%);
+    background: var(--primary-dark);
+    border-color: var(--primary-dark);
     box-shadow: var(--shadow-md);
     color: var(--text-white);
 }
 
 .btn-outline-primary {
-    color: var(--primary);
-    border: 2px solid var(--primary);
+    color: var(--text-primary);
+    border: 2px solid var(--text-primary);
     background: transparent;
+    font-weight: var(--font-weight-semibold);
 }
 
 .btn-outline-primary:hover {
-    background: var(--primary);
-    border-color: var(--primary);
+    background: var(--text-primary);
+    border-color: var(--text-primary);
     color: var(--text-white);
 }
 
@@ -320,7 +323,7 @@ body {
 .card:hover {
     transform: translateY(-4px);
     box-shadow: 0 12px 28px rgba(0, 0, 0, 0.12), 0 4px 12px rgba(0, 0, 0, 0.08);
-    border-color: var(--primary);
+    border-color: var(--border-color-strong);
 }
 
 /* Cards de anúncios com contraste profissional ainda melhor */
@@ -335,7 +338,7 @@ body {
 .row .card:hover,
 .anuncio-card:hover {
     box-shadow: 0 16px 32px rgba(0, 0, 0, 0.14), 0 6px 16px rgba(0, 0, 0, 0.1);
-    border-color: var(--primary);
+    border-color: var(--border-color-strong);
     transform: translateY(-6px);
 }
 
@@ -395,9 +398,9 @@ body {
 .form-control:focus,
 .form-select:focus {
     background-color: var(--bg-card);
-    border-color: var(--primary);
+    border-color: var(--text-primary);
     color: var(--text-primary);
-    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+    box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.1);
     outline: none;
 }
 
@@ -411,7 +414,7 @@ body {
 
 .form-floating > .form-control:focus ~ label,
 .form-floating > .form-control:not(:placeholder-shown) ~ label {
-    color: var(--primary);
+    color: var(--text-primary);
 }
 
 /* --- TABELAS MODERNAS --- */
@@ -452,7 +455,7 @@ body {
 }
 
 .bg-primary {
-    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%) !important;
+    background: var(--text-primary) !important;
     color: var(--text-white) !important;
 }
 
@@ -498,9 +501,9 @@ body {
 }
 
 .alert-info {
-    background-color: rgba(99, 102, 241, 0.1);
-    border-color: var(--primary);
-    color: #3730a3;
+    background-color: rgba(15, 23, 42, 0.1);
+    border-color: var(--text-primary);
+    color: var(--text-primary);
 }
 
 .alert-warning {
@@ -511,14 +514,15 @@ body {
 
 /* --- LINKS --- */
 a {
-    color: var(--primary);
+    color: var(--text-primary);
     text-decoration: none;
     transition: all var(--transition-base);
     font-weight: var(--font-weight-medium);
 }
 
 a:hover {
-    color: var(--primary-hover);
+    color: var(--primary-dark);
+    text-decoration: underline;
 }
 
 /* --- TIPOGRAFIA --- */
@@ -540,7 +544,7 @@ h2 {
 }
 
 .text-primary {
-    color: var(--primary) !important;
+    color: var(--text-primary) !important;
 }
 
 .text-secondary {
@@ -599,7 +603,7 @@ p, span, div {
 }
 
 .footer a:hover {
-    color: var(--primary-light);
+    color: var(--text-primary);
 }
 
 /* --- CONTAINER --- */
