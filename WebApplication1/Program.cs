@@ -1,40 +1,109 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Identity;
 using WebApplication1.Models;
 using WebApplication1.Data; // Importar o Seeder
 using WebApplication1.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// --- Configura��o da Base de Dados ---
+// ===================================================================
+// USER SECRETS - Gestao de Informacoes Sensiveis
+// ===================================================================
+// User Secrets permite armazenar informacoes confidenciais (senhas, 
+// chaves API) sem expo-las no codigo ou no repositorio Git.
+//
+// Para configurar a senha do email, execute no terminal:
+// dotnet user-secrets set "EmailSettings:SmtpPassword" "sua-senha-aqui"
+//
+// As User Secrets sao armazenadas apenas localmente e nunca sao
+// commitadas no Git, garantindo seguranca.
+// ===================================================================
+
+// --- Configuracao da Base de Dados ---
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+
+// Contexto para dados do marketplace (mantido para compatibilidade)
 builder.Services.AddDbContext<MarketplaceVeiculosContext>(options =>
     options.UseSqlServer(connectionString));
 
-// --- Configurao do Serviço de Email ---
+// Contexto para ASP.NET Identity (seguindo o tutorial)
+builder.Services.AddDbContext<ApplicationDbContext>(options =>
+    options.UseSqlServer(connectionString));
+
+// --- Configuracao do Servico de Email ---
 builder.Services.Configure<EmailSettings>(
     builder.Configuration.GetSection("EmailSettings"));
 builder.Services.AddScoped<IEmailService, EmailService>();
 
-// --- Configura��o da Autentica��o ---
-builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
-    .AddCookie(options =>
-    {
-        options.LoginPath = "/Account/Login";
-        options.LogoutPath = "/Account/Logout";
-        options.AccessDeniedPath = "/Home/AccessDenied";
-        options.ExpireTimeSpan = TimeSpan.FromDays(7);
-        options.SlidingExpiration = true;
-    });
+// ===================================================================
+// AUTENTICACAO E AUTORIZACAO - ASP.NET Core Security
+// ===================================================================
+// 
+// AUTENTICACAO (Authentication):
+// ------------------------------
+// Processo que verifica QUEM e o utilizador (identidade).
+// Exemplo: Login com email/password verifica se as credenciais sao validas.
+// 
+// AUTORIZACAO (Authorization):
+// ---------------------------
+// Processo que determina O QUE o utilizador pode fazer (permissoes).
+// Exemplo: Verificar se um utilizador tem permissao para criar anuncios.
+//
+// ===================================================================
 
-// --- Configura��o da Autoriza��o (Regras) ---
+// ===================================================================
+// ASP.NET IDENTITY - Configuracao seguindo o Tutorial Class 8
+// ===================================================================
+// Configura o Identity com Roles (seguindo o tutorial)
+builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
+{
+    // Configuracoes de senha
+    options.Password.RequireDigit = true;
+    options.Password.RequireLowercase = true;
+    options.Password.RequireUppercase = false;
+    options.Password.RequireNonAlphanumeric = false;
+    options.Password.RequiredLength = 6;
+    
+    // Configuracoes de utilizador
+    options.User.RequireUniqueEmail = true;
+    options.SignIn.RequireConfirmedEmail = false;
+})
+    .AddRoles<IdentityRole>() // Adiciona suporte para Roles (Admin, Client, etc.)
+    .AddEntityFrameworkStores<ApplicationDbContext>();
+
+// Configurar caminhos do Identity
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.LoginPath = "/Identity/Account/Login";
+    options.LogoutPath = "/Identity/Account/Logout";
+    options.AccessDeniedPath = "/Home/AccessDenied";
+    options.ExpireTimeSpan = TimeSpan.FromDays(7);
+    options.SlidingExpiration = true;
+});
+
+// --- Configuracao da AUTORIZACAO (Politicas de Acesso) ---
+// Define QUEM pode fazer O QUE atraves de Roles e Policies
 builder.Services.AddAuthorization(options =>
 {
+    // Politicas baseadas em Roles (seguindo o tutorial)
     options.AddPolicy("ApenasVendedores", policy =>
-        policy.RequireClaim("TipoUtilizador", "Vendedor"));
+        policy.RequireRole("Vendedor"));
+    
     options.AddPolicy("ApenasCompradores", policy =>
-        policy.RequireClaim("TipoUtilizador", "Comprador"));
+        policy.RequireRole("Comprador"));
+    
     options.AddPolicy("ApenasAdmin", policy =>
+        policy.RequireRole("Admin"));
+    
+    // Mantemos compatibilidade com Claims para transicao
+    options.AddPolicy("ApenasVendedoresClaim", policy =>
+        policy.RequireClaim("TipoUtilizador", "Vendedor"));
+    
+    options.AddPolicy("ApenasCompradoresClaim", policy =>
+        policy.RequireClaim("TipoUtilizador", "Comprador"));
+    
+    options.AddPolicy("ApenasAdminClaim", policy =>
         policy.RequireClaim("TipoUtilizador", "Admin"));
 });
 
@@ -52,13 +121,17 @@ using (var scope = app.Services.CreateScope())
         var context = services.GetRequiredService<MarketplaceVeiculosContext>();
         var env = services.GetRequiredService<IWebHostEnvironment>();
 
-        // --- ALTERA��O AQUI ---
+        // --- ALTERACAO AQUI ---
         // 1. Chama o Seeder de Tipos Comuns
         await DataSeeder.SeedTiposComunsAsync(context);
 
         // 2. Chama o Seeder de Marcas/Modelos (que usa o JSON)
         await DataSeeder.SeedMarcasEModelosAsync(context, env);
-        // --- FIM DA ALTERA��O ---
+        // --- FIM DA ALTERACAO ---
+        
+        // 3. Seed dos Roles do Identity (seguindo o tutorial)
+        var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
+        await SeedRoles.SeedAsync(roleManager);
     }
     catch (Exception ex)
     {
@@ -81,11 +154,15 @@ app.UseStaticFiles();
 
 app.UseRouting();
 
-app.UseAuthentication();
-app.UseAuthorization();
+// IMPORTANTE: UseAuthentication() deve vir ANTES de UseAuthorization()
+app.UseAuthentication();  // Verifica QUEM e o utilizador
+app.UseAuthorization();   // Verifica O QUE o utilizador pode fazer
 
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");
+
+// Mapear as rotas do Identity (seguindo o tutorial)
+app.MapRazorPages();
 
 app.Run();
