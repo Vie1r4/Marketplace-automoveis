@@ -291,16 +291,22 @@ body {
     color: var(--text-white);
 }
 
-.btn-success {
-    background: linear-gradient(135deg, var(--success) 0%, #059669 100%);
-    border: none;
-    color: var(--text-white);
+.btn-success,
+.btn-danger,
+.btn-warning,
+.btn-info {
+    background-color: #000000;
+    border: 2px solid #000000;
+    color: #ffffff;
 }
 
-.btn-danger {
-    background: linear-gradient(135deg, var(--danger) 0%, #dc2626 100%);
-    border: none;
-    color: var(--text-white);
+.btn-success:hover,
+.btn-danger:hover,
+.btn-warning:hover,
+.btn-info:hover {
+    background-color: #333333;
+    border-color: #333333;
+    color: #ffffff;
 }
 
 .btn-lg {
