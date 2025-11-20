@@ -42,7 +42,7 @@ namespace WebApplication1.Controllers
 
             // Carregar propostas recebidas para os anúncios do vendedor
             var anunciosIds = meusAnuncios.Select(a => a.AnuncioId).ToList();
-            var propostasRecebidas = await _context.Proposta
+            var todasPropostas = await _context.Proposta
                 .Where(p => anunciosIds.Contains(p.AnuncioId))
                 .Include(p => p.Anuncio)
                     .ThenInclude(a => a.Modelo)
@@ -51,8 +51,19 @@ namespace WebApplication1.Controllers
                 .OrderByDescending(p => p.DataProposta)
                 .ToListAsync();
 
+            // Separar propostas ativas (pendentes) do histórico (aceites/recusadas)
+            var propostasAtivas = todasPropostas
+                .Where(p => p.EstadoProposta == "Pendente")
+                .OrderByDescending(p => p.DataProposta)
+                .ToList();
+
+            var historicoPropostas = todasPropostas
+                .Where(p => p.EstadoProposta == "Aceite" || p.EstadoProposta == "Recusada")
+                .OrderByDescending(p => p.DataProposta)
+                .ToList();
+
             // Calcular propostas pendentes
-            var propostasPendentes = propostasRecebidas.Count(p => p.EstadoProposta == "Pendente");
+            var propostasPendentes = propostasAtivas.Count;
 
             // Carregar conversas do vendedor para mostrar mensagens não lidas
             var conversas = await _context.Conversas
@@ -93,7 +104,9 @@ namespace WebApplication1.Controllers
                     CodigoPostal = vendedor.CodigoPostal
                 },
                 MeusAnuncios = meusAnuncios,
-                PropostasRecebidas = propostasRecebidas
+                PropostasRecebidas = todasPropostas, // Manter para compatibilidade
+                PropostasAtivas = propostasAtivas,
+                HistoricoPropostas = historicoPropostas
             };
 
             ViewBag.PropostasPendentes = propostasPendentes;
