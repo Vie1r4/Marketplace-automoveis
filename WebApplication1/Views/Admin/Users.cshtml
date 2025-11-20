@@ -4,6 +4,7 @@
     Layout = "_AdminLayout";
 }
 
+@Html.AntiForgeryToken()
 <div class="container-fluid">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
@@ -173,11 +174,21 @@
             $('#modalBody').html(`<p>Tem certeza que deseja bloquear o utilizador <strong>${email}</strong>?</p>`);
             $('#confirmBtn').removeClass('btn-danger btn-success').addClass('btn-warning').text('Bloquear');
             $('#confirmBtn').off('click').on('click', function() {
-                $.post('@Url.Action("BlockUser")', { id: userId }, function(response) {
-                    if (response.success) {
-                        location.reload();
-                    } else {
-                        alert(response.message);
+                var token = $('input[name="__RequestVerificationToken"]').val();
+                $.ajax({
+                    url: '@Url.Action("BlockUser")',
+                    type: 'POST',
+                    headers: { 'RequestVerificationToken': token },
+                    data: { id: userId, __RequestVerificationToken: token },
+                    success: function(response) {
+                        if (response.success) {
+                            location.reload();
+                        } else {
+                            alert(response.message);
+                        }
+                    },
+                    error: function() {
+                        alert('Erro ao bloquear utilizador. Por favor, tente novamente.');
                     }
                 });
                 $('#confirmModal').modal('hide');
@@ -190,11 +201,21 @@
             $('#modalBody').html(`<p>Tem certeza que deseja desbloquear o utilizador <strong>${email}</strong>?</p>`);
             $('#confirmBtn').removeClass('btn-danger btn-warning').addClass('btn-success').text('Desbloquear');
             $('#confirmBtn').off('click').on('click', function() {
-                $.post('@Url.Action("UnblockUser")', { id: userId }, function(response) {
-                    if (response.success) {
-                        location.reload();
-                    } else {
-                        alert(response.message);
+                var token = $('input[name="__RequestVerificationToken"]').val();
+                $.ajax({
+                    url: '@Url.Action("UnblockUser")',
+                    type: 'POST',
+                    headers: { 'RequestVerificationToken': token },
+                    data: { id: userId, __RequestVerificationToken: token },
+                    success: function(response) {
+                        if (response.success) {
+                            location.reload();
+                        } else {
+                            alert(response.message);
+                        }
+                    },
+                    error: function() {
+                        alert('Erro ao desbloquear utilizador. Por favor, tente novamente.');
                     }
                 });
                 $('#confirmModal').modal('hide');
@@ -207,11 +228,21 @@
             $('#modalBody').html(`<p class="text-danger"><strong>Atenção!</strong> Tem certeza que deseja apagar permanentemente o utilizador <strong>${email}</strong>? Esta ação não pode ser desfeita e irá apagar todos os dados relacionados (anúncios, propostas, etc.).</p>`);
             $('#confirmBtn').removeClass('btn-success btn-warning').addClass('btn-danger').text('Apagar');
             $('#confirmBtn').off('click').on('click', function() {
-                $.post('@Url.Action("DeleteUser")', { id: userId }, function(response) {
-                    if (response.success) {
-                        location.reload();
-                    } else {
-                        alert(response.message);
+                var token = $('input[name="__RequestVerificationToken"]').val();
+                $.ajax({
+                    url: '@Url.Action("DeleteUser")',
+                    type: 'POST',
+                    headers: { 'RequestVerificationToken': token },
+                    data: { id: userId, __RequestVerificationToken: token },
+                    success: function(response) {
+                        if (response.success) {
+                            location.reload();
+                        } else {
+                            alert(response.message);
+                        }
+                    },
+                    error: function() {
+                        alert('Erro ao apagar utilizador. Por favor, tente novamente.');
                     }
                 });
                 $('#confirmModal').modal('hide');

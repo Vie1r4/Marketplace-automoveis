@@ -8,7 +8,9 @@
     var totalPages = (int)(ViewBag.TotalPages ?? 1);
     var totalAnuncios = (int)(ViewBag.TotalAnuncios ?? 0);
 }
+@Html.AntiForgeryToken()
 
+@Html.AntiForgeryToken()
 <div class="container-fluid">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
@@ -140,11 +142,21 @@
     <script>
         function approveAnuncio(id) {
             if (confirm('Tem certeza que deseja aprovar este anúncio?')) {
-                $.post('@Url.Action("ApproveAnuncio")', { id: id }, function(response) {
-                    if (response.success) {
-                        location.reload();
-                    } else {
-                        alert(response.message);
+                var token = $('input[name="__RequestVerificationToken"]').val();
+                $.ajax({
+                    url: '@Url.Action("ApproveAnuncio")',
+                    type: 'POST',
+                    headers: { 'RequestVerificationToken': token },
+                    data: { id: id, __RequestVerificationToken: token },
+                    success: function(response) {
+                        if (response.success) {
+                            location.reload();
+                        } else {
+                            alert(response.message);
+                        }
+                    },
+                    error: function() {
+                        alert('Erro ao aprovar anúncio. Por favor, tente novamente.');
                     }
                 });
             }
@@ -152,11 +164,21 @@
 
         function rejectAnuncio(id) {
             if (confirm('Tem certeza que deseja rejeitar este anúncio?')) {
-                $.post('@Url.Action("RejectAnuncio")', { id: id }, function(response) {
-                    if (response.success) {
-                        location.reload();
-                    } else {
-                        alert(response.message);
+                var token = $('input[name="__RequestVerificationToken"]').val();
+                $.ajax({
+                    url: '@Url.Action("RejectAnuncio")',
+                    type: 'POST',
+                    headers: { 'RequestVerificationToken': token },
+                    data: { id: id, __RequestVerificationToken: token },
+                    success: function(response) {
+                        if (response.success) {
+                            location.reload();
+                        } else {
+                            alert(response.message);
+                        }
+                    },
+                    error: function() {
+                        alert('Erro ao rejeitar anúncio. Por favor, tente novamente.');
                     }
                 });
             }
@@ -164,11 +186,21 @@
 
         function deleteAnuncio(id, titulo) {
             if (confirm(`ATENÇÃO: Tem certeza que deseja apagar permanentemente o anúncio "${titulo}"? Esta ação não pode ser desfeita!`)) {
-                $.post('@Url.Action("DeleteAnuncio")', { id: id }, function(response) {
-                    if (response.success) {
-                        location.reload();
-                    } else {
-                        alert(response.message);
+                var token = $('input[name="__RequestVerificationToken"]').val();
+                $.ajax({
+                    url: '@Url.Action("DeleteAnuncio")',
+                    type: 'POST',
+                    headers: { 'RequestVerificationToken': token },
+                    data: { id: id, __RequestVerificationToken: token },
+                    success: function(response) {
+                        if (response.success) {
+                            location.reload();
+                        } else {
+                            alert(response.message);
+                        }
+                    },
+                    error: function() {
+                        alert('Erro ao apagar anúncio. Por favor, tente novamente.');
                     }
                 });
             }

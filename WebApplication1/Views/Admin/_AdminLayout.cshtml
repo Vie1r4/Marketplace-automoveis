@@ -112,9 +112,13 @@
             padding: 2rem;
             transition: all 0.3s ease;
             position: relative;
-            overflow: hidden;
+            overflow: visible;
             background: var(--admin-bg);
             box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+            min-height: 150px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
         }
 
         .stat-card::before {
@@ -125,6 +129,13 @@
             width: 200%;
             height: 200%;
             background: radial-gradient(circle, rgba(0,0,0,0.03) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        .stat-card > * {
+            position: relative;
+            z-index: 1;
         }
 
         .stat-card:hover {
@@ -175,7 +186,28 @@
             box-shadow: 0 2px 12px rgba(0,0,0,0.06);
             transition: all 0.3s ease;
             background: var(--admin-bg);
-            overflow: hidden;
+            overflow: visible;
+            min-height: fit-content;
+        }
+        
+        .admin-card .card-body {
+            padding: 1.5rem;
+            overflow: visible;
+            min-height: 100px;
+        }
+        
+        .admin-card .card-body .d-flex {
+            flex-wrap: nowrap;
+        }
+        
+        @@media (max-width: 768px) {
+            .admin-card .card-body .d-flex {
+                flex-wrap: wrap;
+            }
+            
+            .stat-card {
+                min-height: 120px;
+            }
         }
 
         .admin-card:hover {
@@ -339,6 +371,7 @@
         @RenderBody()
     </div>
 
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
         // Mobile sidebar toggle

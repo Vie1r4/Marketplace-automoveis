@@ -8,7 +8,9 @@
     var conversas = ViewBag.Conversas as List<WebApplication1.Models.Conversa>;
     var userMapping = ViewBag.UserMapping as WebApplication1.Models.UserMapping;
 }
+@Html.AntiForgeryToken()
 
+@Html.AntiForgeryToken()
 <div class="container-fluid">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
@@ -191,11 +193,21 @@
     <script>
         function blockUser(userId, email) {
             if (confirm(`Tem certeza que deseja bloquear o utilizador ${email}?`)) {
-                $.post('@Url.Action("BlockUser")', { id: userId }, function(response) {
-                    if (response.success) {
-                        location.reload();
-                    } else {
-                        alert(response.message);
+                var token = $('input[name="__RequestVerificationToken"]').val();
+                $.ajax({
+                    url: '@Url.Action("BlockUser")',
+                    type: 'POST',
+                    headers: { 'RequestVerificationToken': token },
+                    data: { id: userId, __RequestVerificationToken: token },
+                    success: function(response) {
+                        if (response.success) {
+                            location.reload();
+                        } else {
+                            alert(response.message);
+                        }
+                    },
+                    error: function() {
+                        alert('Erro ao bloquear utilizador. Por favor, tente novamente.');
                     }
                 });
             }
@@ -203,11 +215,21 @@
 
         function unblockUser(userId, email) {
             if (confirm(`Tem certeza que deseja desbloquear o utilizador ${email}?`)) {
-                $.post('@Url.Action("UnblockUser")', { id: userId }, function(response) {
-                    if (response.success) {
-                        location.reload();
-                    } else {
-                        alert(response.message);
+                var token = $('input[name="__RequestVerificationToken"]').val();
+                $.ajax({
+                    url: '@Url.Action("UnblockUser")',
+                    type: 'POST',
+                    headers: { 'RequestVerificationToken': token },
+                    data: { id: userId, __RequestVerificationToken: token },
+                    success: function(response) {
+                        if (response.success) {
+                            location.reload();
+                        } else {
+                            alert(response.message);
+                        }
+                    },
+                    error: function() {
+                        alert('Erro ao desbloquear utilizador. Por favor, tente novamente.');
                     }
                 });
             }
@@ -215,11 +237,21 @@
 
         function deleteUser(userId, email) {
             if (confirm(`ATENÇÃO: Tem certeza que deseja apagar permanentemente o utilizador ${email}? Esta ação não pode ser desfeita!`)) {
-                $.post('@Url.Action("DeleteUser")', { id: userId }, function(response) {
-                    if (response.success) {
-                        window.location.href = '@Url.Action("Users")';
-                    } else {
-                        alert(response.message);
+                var token = $('input[name="__RequestVerificationToken"]').val();
+                $.ajax({
+                    url: '@Url.Action("DeleteUser")',
+                    type: 'POST',
+                    headers: { 'RequestVerificationToken': token },
+                    data: { id: userId, __RequestVerificationToken: token },
+                    success: function(response) {
+                        if (response.success) {
+                            window.location.href = '@Url.Action("Users")';
+                        } else {
+                            alert(response.message);
+                        }
+                    },
+                    error: function() {
+                        alert('Erro ao apagar utilizador. Por favor, tente novamente.');
                     }
                 });
             }
