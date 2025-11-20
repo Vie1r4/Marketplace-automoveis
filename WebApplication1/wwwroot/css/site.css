@@ -580,6 +580,12 @@ p, span, div {
     margin-top: auto;
     position: relative;
     z-index: 1;
+    order: 999;
+}
+
+/* Garantir que footer nunca aparece no meio */
+.site-body > footer {
+    order: 999 !important;
 }
 
 /* Remover duplicação - já definido acima com .site-body */
