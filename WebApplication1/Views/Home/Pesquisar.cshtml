@@ -96,6 +96,56 @@
     </div>
 </section>
 
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            // Dropdowns em cascata: Marca -> Modelo
+            $('#marcaSelectPesquisa').on('change', function () {
+                var marcaId = $(this).val();
+                var modeloSelect = $('#modeloSelectPesquisa');
+
+                modeloSelect.empty();
+                modeloSelect.append($('<option/>', { value: '', text: 'Carregando modelos...' }));
+
+                if (marcaId) {
+                    $.ajax({
+                        url: '@Url.Action("GetModelosPorMarca", "Home")',
+                        type: 'GET',
+                        data: { marcaId: marcaId },
+                        success: function (data) {
+                            modeloSelect.empty();
+                            modeloSelect.append($('<option/>', { value: '', text: 'Todos os modelos' }));
+                            $.each(data, function (index, modelo) {
+                                modeloSelect.append($('<option/>', {
+                                    value: modelo.modeloId,
+                                    text: modelo.nome
+                                }));
+                            });
+                        }
+                    });
+                } else {
+                    modeloSelect.empty();
+                    modeloSelect.append($('<option/>', { value: '', text: 'Todos os modelos' }));
+                }
+            });
+
+            // Ativar Select2 para melhorar pesquisa (se disponível)
+            if ($.fn.select2) {
+                $('#marcaSelectPesquisa').select2({
+                    placeholder: 'Todas as marcas',
+                    allowClear: true,
+                    width: '100%'
+                });
+
+                $('#modeloSelectPesquisa').select2({
+                    placeholder: 'Todos os modelos',
+                    allowClear: true,
+                    width: '100%'
+                });
+            }
+        });
+    </script>
+}
 <section class="mb-5">
     <div class="container">
         <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">

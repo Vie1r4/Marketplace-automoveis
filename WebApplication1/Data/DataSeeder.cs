@@ -25,11 +25,6 @@ namespace WebApplication1.Data
         // --- MÉTODO 1 (O que já tínhamos, para Marcas/Modelos) ---
         public static async Task SeedMarcasEModelosAsync(MarketplaceVeiculosContext context, IWebHostEnvironment env)
         {
-            if (await context.Marcas.AnyAsync())
-            {
-                return; // Já tem dados
-            }
-
             var jsonFilePath = Path.Combine(env.WebRootPath, "cars.json");
             if (!File.Exists(jsonFilePath))
             {
@@ -45,10 +40,30 @@ namespace WebApplication1.Data
                 return;
             }
 
+            // Carregar marcas já existentes (com modelos) para evitar duplicados
+            var marcasExistentes = await context.Marcas
+                .Include(m => m.Modelos)
+                .ToListAsync();
+
+            var lookupMarcas = marcasExistentes
+                .ToDictionary(m => m.Nome.Trim(), m => m, StringComparer.OrdinalIgnoreCase);
+
             var novasMarcas = new List<Marca>();
             foreach (var brand in carList)
             {
-                var novaMarca = new Marca { Nome = brand.BrandName };
+                var nomeMarca = (brand.BrandName ?? string.Empty).Trim();
+                if (string.IsNullOrWhiteSpace(nomeMarca))
+                    continue;
+
+                // Verificar se a marca já existe na BD
+                Marca? marcaDb;
+                if (!lookupMarcas.TryGetValue(nomeMarca, out marcaDb))
+                {
+                    marcaDb = new Marca { Nome = nomeMarca };
+                    lookupMarcas[nomeMarca] = marcaDb;
+                    novasMarcas.Add(marcaDb);
+                }
+
 
                 foreach (var model in brand.Models)
                 {
@@ -72,20 +87,18 @@ namespace WebApplication1.Data
                         continue;
 
                     // Evitar duplicados dentro da mesma marca
-                    if (!novaMarca.Modelos.Any(m => m.Nome.Equals(rawTitle, StringComparison.OrdinalIgnoreCase)))
+                    if (!marcaDb.Modelos.Any(m => m.Nome.Equals(rawTitle, StringComparison.OrdinalIgnoreCase)))
                     {
-                        novaMarca.Modelos.Add(new Modelo { Nome = rawTitle });
+                        marcaDb.Modelos.Add(new Modelo { Nome = rawTitle });
                     }
                 }
 
-                if (novaMarca.Modelos.Count > 0)
+                if (marcaDb.Modelos.Count > 0)
                 {
                     // Ordenar modelos alfabeticamente para melhor UX
-                    novaMarca.Modelos = novaMarca.Modelos
+                    marcaDb.Modelos = marcaDb.Modelos
                         .OrderBy(m => m.Nome)
                         .ToList();
-
-                    novasMarcas.Add(novaMarca);
                 }
             }
 
