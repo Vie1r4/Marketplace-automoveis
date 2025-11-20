@@ -35,6 +35,7 @@ namespace WebApplication1.Controllers
         public async Task<IActionResult> Iniciar(int? anuncioId = null, int? conversaId = null, int? propostaId = null)
         {
             var userId = await UserMappingHelper.GetUserIdForControllersAsync(User, _context);
+            ViewBag.UserId = userId; // Passar userId para a view
             var tipoUtilizador = User.IsInRole("Vendedor") ? "Vendedor" : 
                                  User.IsInRole("Comprador") ? "Comprador" : 
                                  User.FindFirstValue("TipoUtilizador");
@@ -368,6 +369,7 @@ namespace WebApplication1.Controllers
         public async Task<IActionResult> Listar()
         {
             var userId = await UserMappingHelper.GetUserIdForControllersAsync(User, _context);
+            ViewBag.UserId = userId; // Passar userId para a view
             var tipoUtilizador = User.IsInRole("Vendedor") ? "Vendedor" : 
                                  User.IsInRole("Comprador") ? "Comprador" : 
                                  User.FindFirstValue("TipoUtilizador");

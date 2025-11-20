@@ -117,8 +117,8 @@
                     else if (User.Identity?.IsAuthenticated == true && (User.IsInRole("Vendedor") || User.HasClaim("TipoUtilizador", "Vendedor")))
                     {
                         @* Se for o próprio vendedor, mostrar botões de gestão *@
-                        var vendedorIdClaim = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier);
-                        var vendedorId = vendedorIdClaim != null ? int.Parse(vendedorIdClaim.Value) : 0;
+                        @* Usar ViewBag.VendedorId que já foi calculado no controller *@
+                        var vendedorId = ViewBag.VendedorId != null ? (int)ViewBag.VendedorId : 0;
                         
                         if (vendedorId > 0 && Model.VendedorId == vendedorId)
                         {

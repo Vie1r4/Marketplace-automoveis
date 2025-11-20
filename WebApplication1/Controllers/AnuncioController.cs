@@ -290,6 +290,7 @@ namespace WebApplication1.Controllers
             if (User.Identity?.IsAuthenticated == true && (User.IsInRole("Vendedor") || User.HasClaim("TipoUtilizador", "Vendedor")))
             {
                 var vendedorId = await UserMappingHelper.GetUserIdForControllersAsync(User, _context);
+                ViewBag.VendedorId = vendedorId; // Passar vendedorId para a view
                 if (vendedorId > 0)
                 {
                     if (anuncio.VendedorId == vendedorId)
@@ -301,6 +302,10 @@ namespace WebApplication1.Controllers
                         ViewBag.IsDono = true;
                     }
                 }
+            }
+            else
+            {
+                ViewBag.VendedorId = 0; // Garantir que está definido mesmo quando não é vendedor
             }
 
             return View(anuncio);
