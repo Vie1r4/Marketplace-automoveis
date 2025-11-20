@@ -216,8 +216,7 @@ else
         @foreach (var anuncio in Model.MeusAnuncios)
         {
             <div class="col">
-                @* --- ALTERAÇÃO AQUI: 'h-100' REMOVIDO --- *@
-                <div class="card shadow-sm">
+                <div class="card shadow-sm h-100">
                     @{
                         var primeiraImagem = anuncio.ImagemAnuncios?.FirstOrDefault()?.ImagemUrl ?? "/images/placeholder.png";
                     }
@@ -228,11 +227,15 @@ else
                         <h6 class="card-subtitle mb-2 text-muted">@anuncio.Preco.ToString("C", new System.Globalization.CultureInfo("pt-PT"))</h6>
                         <p class="card-text flex-grow-1" style="font-size: 0.9rem;">@anuncio.Ano - @anuncio.Quilometragem.ToString("N0") Km</p>
 
-                        <a asp-controller="Anuncio" asp-action="Details" asp-route-id="@anuncio.AnuncioId" class="btn btn-sm btn-outline-primary mt-2">
-                            Ver Anúncio
-                        </a>
-                        <a asp-controller="Anuncio" asp-action="Edit" asp-route-id="@anuncio.AnuncioId" class="btn btn-sm btn-warning mt-2">Editar</a>
-                        <a asp-controller="Anuncio" asp-action="Delete" asp-route-id="@anuncio.AnuncioId" class="btn btn-sm btn-danger mt-2">Apagar</a>
+                        <div class="mt-auto d-grid gap-2">
+                            <a asp-controller="Anuncio" asp-action="Details" asp-route-id="@anuncio.AnuncioId" class="btn btn-sm btn-outline-primary">
+                                Ver Anúncio
+                            </a>
+                            <div class="btn-group" role="group">
+                                <a asp-controller="Anuncio" asp-action="Edit" asp-route-id="@anuncio.AnuncioId" class="btn btn-sm btn-warning">Editar</a>
+                                <a asp-controller="Anuncio" asp-action="Delete" asp-route-id="@anuncio.AnuncioId" class="btn btn-sm btn-danger">Apagar</a>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
