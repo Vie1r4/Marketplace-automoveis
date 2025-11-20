@@ -764,13 +764,15 @@ main > .container-fluid {
 .hero-section img.hero-logo {
     display: block !important;
     visibility: visible !important;
-    opacity: 0.9 !important;
-    filter: brightness(0) invert(1) !important;
+    opacity: 1 !important;
     position: relative !important;
     z-index: 1 !important;
     will-change: auto !important;
     transform: translateZ(0) !important; /* Force hardware acceleration */
     backface-visibility: hidden !important;
+    background: transparent !important;
+    /* Se a logo for preta, descomentar a linha abaixo para inverter para branca */
+    /* filter: brightness(0) invert(1) !important; */
 }
 
 /* Container da logo */
