@@ -761,11 +761,24 @@ main > .container-fluid {
 }
 
 /* Logo na hero section */
-.hero-logo {
+.hero-section img.hero-logo {
     display: block !important;
     visibility: visible !important;
     opacity: 0.9 !important;
     filter: brightness(0) invert(1) !important;
+    position: relative !important;
+    z-index: 1 !important;
+    will-change: auto !important;
+    transform: translateZ(0) !important; /* Force hardware acceleration */
+    backface-visibility: hidden !important;
+}
+
+/* Container da logo */
+.hero-section .position-relative {
+    min-height: 300px;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
 }
 
 /* --- CARDS DE ANÚNCIOS COM CONTRASTE PROFISSIONAL --- */
