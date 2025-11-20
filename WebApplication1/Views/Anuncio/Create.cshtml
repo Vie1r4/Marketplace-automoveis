@@ -1,4 +1,4 @@
-﻿@model WebApplication1.ViewModels.AnuncioCreateViewModel
+@model WebApplication1.ViewModels.AnuncioCreateViewModel
 @{
     ViewData["Title"] = "Criar Novo Anúncio";
 }
@@ -13,9 +13,7 @@
 
 <div class="row">
     <div class="col-lg-10 col-xl-9">
-        @* 1. ATUALIZAR O FORMULÁRIO para aceitar ficheiros (enctype) *@
         <form id="formCriarAnuncio" asp-action="Create" method="post" enctype="multipart/form-data">
-
             @Html.AntiForgeryToken()
             <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
 
@@ -59,14 +57,14 @@
                     <div class="row">
                         <div class="col-md-6 mb-3">
                             <label asp-for="MarcaId" class="form-label"></label>
-                            <select asp-for="MarcaId" asp-items="@Model.Marcas" class="form-select select2-marca" id="marcaSelect">
+                            <select asp-for="MarcaId" asp-items="@Model.Marcas" class="form-select" id="marcaSelect">
                                 <option value="">-- Selecione uma Marca --</option>
                             </select>
                             <span asp-validation-for="MarcaId" class="text-danger"></span>
                         </div>
                         <div class="col-md-6 mb-3">
                             <label asp-for="ModeloId" class="form-label"></label>
-                            <select asp-for="ModeloId" asp-items="@Model.Modelos" class="form-select select2-modelo" id="modeloSelect">
+                            <select asp-for="ModeloId" asp-items="@Model.Modelos" class="form-select" id="modeloSelect">
                                 <option value="">-- Selecione um Modelo --</option>
                             </select>
                             <span asp-validation-for="ModeloId" class="text-danger"></span>
@@ -145,7 +143,6 @@
                             <input asp-for="EstadoVeiculo" class="form-control" placeholder="Ex: Novo, Usado, Semi-novo..." />
                         </div>
                     </div>
-
                 </div>
             </div>
 
@@ -169,7 +166,6 @@
                 </div>
             </div>
 
-
             <div class="d-flex gap-3 justify-content-end mt-4">
                 <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary btn-lg">
                     <i class="bi bi-x-circle me-2"></i>Cancelar
@@ -187,85 +183,32 @@
 
     <script>
         $(document).ready(function () {
-            // --- Evitar submissões múltiplas do formulário ---
+            // Evitar submissões múltiplas do formulário
             let formularioSubmetido = false;
             const btnSubmeter = $('#btnPublicarAnuncio');
             const formCriar = $('#formCriarAnuncio');
 
             formCriar.on('submit', function (e) {
-            formCriar.on('submit', function (e) {
-            formCriar.on('submit', function (e) {
-            formCriar.on('submit', function (e) {
-            formCriar.on('submit', function (e) {
-            formCriar.on('submit', function (e) {
-            formCriar.on('submit', function (e) {
-            formCriar.on('submit', function (e) {
-            formCriar.on('submit', function (e) {
-            formCriar.on('submit', function (e) {
-            formCriar.on('submit', function (e) {
-            formCriar.on('submit', function (e) {
-            formCriar.on('submit', function (e) {
-            formCriar.on('submit', function (e) {
-            formCriar.on('submit', function (e) {
-            formCriar.on('submit', function (e) {
-            formCriar.on('submit', function (e) {
-            formCriar.on('submit', function (e) {
-            formCriar.on('submit', function (e) {
-            formCriar.on('submit', function (e) {
-            formCriar.on('submit', function (e) {
-            formCriar.on('submit', function (e) {
-            formCriar.on('submit', function (e) {
-            formCriar.on('submit', function (e) {
-            formCriar.on('submit', function (e) {
-            formCriar.on('submit', function (e) {
-            formCriar.on('submit', function (e) {
-            formCriar.on('submit', function (e) {
-            formCriar.on('submit', function (e) {
-            formCriar.on('submit', function (e) {
-            formCriar.on('submit', function (e) {
-            formCriar.on('submit', function (e) {
-            formCriar.on('submit', function (e) {
-            formCriar.on('submit', function (e) {
-            formCriar.on('submit', function (e) {
-            formCriar.on('submit', function (e) {
-            formCriar.on('submit', function (e) {
-            formCriar.on('submit', function (e) {
-            formCriar.on('submit', function (e) {
-            formCriar.on('submit', function (e) {
-            formCriar.on('submit', function (e) {
-            formCriar.on('submit', function (e) {
-            formCriar.on('submit', function (e) {
-            formCriar.on('submit', function (e) {
-            formCriar.on('submit', function (e) {
-            formCriar.on('submit', function (e) {
-            formCriar.on('submit', function (e) {
                 if (formularioSubmetido) {
-                    // Se já foi submetido, ignora cliques adicionais
                     e.preventDefault();
                     return false;
                 }
 
-                // Validação client-side do jQuery Unobtrusive Validation
-                // Só continua se o formulário for considerado válido
                 if (formCriar.data('validator') && !formCriar.valid()) {
-                    // Há erros de validação de modelo -> não bloquear o botão
                     return;
                 }
 
-                // Validação HTML5 (campos required, tipos, etc.)
                 if (this.checkValidity && !this.checkValidity()) {
-                    // Se o próprio browser detectar campos inválidos, não marca como submetido
                     return;
                 }
 
-                // A partir daqui o formulário está válido e o POST vai mesmo ser enviado
                 formularioSubmetido = true;
                 btnSubmeter.prop('disabled', true);
                 btnSubmeter.addClass('disabled');
-                btnSubmeter.html('<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>A publicar...');
+                btnSubmeter.html('<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>A publicar...</span>');
             });
 
-            // --- Script para Dropdowns em Cascata ---
+            // Dropdown em cascata: Marca -> Modelo
             $('#marcaSelect').on('change', function () {
                 var marcaId = $(this).val();
                 var modeloSelect = $('#modeloSelect');
@@ -288,18 +231,21 @@
                                 }));
                             });
 
-                            // Atualizar Select2 após recarregar os modelos
-                            $('#modeloSelect').trigger('change.select2');
+                            if ($.fn.select2) {
+                                $('#modeloSelect').trigger('change.select2');
+                            }
                         }
                     });
                 } else {
                     modeloSelect.empty();
                     modeloSelect.append($('<option/>', { value: '', text: '-- Selecione um Modelo --' }));
-                    $('#modeloSelect').trigger('change.select2');
+                    if ($.fn.select2) {
+                        $('#modeloSelect').trigger('change.select2');
+                    }
                 }
             });
 
-            // --- Ativar Select2 para Marca e Modelo (pesquisa nas listas) ---
+            // Ativar Select2 nos dropdowns (pesquisa)
             if ($.fn.select2) {
                 $('#marcaSelect').select2({
                     placeholder: '-- Selecione uma Marca --',
@@ -314,17 +260,15 @@
                 });
             }
 
-            // --- Script para pré-visualização de imagens ---
+            // Pré-visualização de imagens
             const inputFicheiros = document.getElementById('novasImagensInput');
             const previewContainer = document.getElementById('previewContainer');
 
             if (inputFicheiros) {
-                inputFicheiros.addEventListener('change', function(event) {
-
-                    previewContainer.innerHTML = ''; // Limpa as pré-visualizações antigas
+                inputFicheiros.addEventListener('change', function (event) {
+                    previewContainer.innerHTML = '';
 
                     if (this.files && this.files.length > 0) {
-
                         const title = document.createElement('label');
                         title.className = 'form-label mt-3';
                         title.innerText = 'Imagens a carregar:';
@@ -335,8 +279,7 @@
 
                         Array.from(this.files).forEach(file => {
                             const reader = new FileReader();
-
-                            reader.onload = function(e) {
+                            reader.onload = function (e) {
                                 const divCol = document.createElement('div');
                                 divCol.className = 'col-auto';
 
@@ -349,9 +292,10 @@
 
                                 divCol.appendChild(img);
                                 divRow.appendChild(divCol);
-                            }
-                            reader.readAsDataURL(file); // Lê o ficheiro
+                            };
+                            reader.readAsDataURL(file);
                         });
+
                         previewContainer.appendChild(divRow);
                     }
                 });
@@ -359,3 +303,4 @@
         });
     </script>
 }
+
