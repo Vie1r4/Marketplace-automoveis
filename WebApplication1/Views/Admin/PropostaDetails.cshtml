@@ -20,7 +20,7 @@
             <div class="admin-card mb-4">
                 <div class="admin-card-header d-flex justify-content-between align-items-center">
                     <h5 class="mb-0">Informação da Proposta</h5>
-                    <span class="badge badge-admin bg-@(Model.EstadoProposta == \"Aceite\" ? \"success\" : Model.EstadoProposta == \"Pendente\" ? \"warning\" : \"danger\")">
+                    <span class="badge badge-admin bg-@(Model.EstadoProposta == "Aceite" ? "success" : Model.EstadoProposta == "Pendente" ? "warning" : "danger")">
                         @Model.EstadoProposta
                     </span>
                 </div>
