@@ -729,21 +729,70 @@ namespace WebApplication1.Controllers
         // ============================================
         [Authorize(Roles = "Admin")]
         [HttpGet]
-        public async Task<IActionResult> Logs(int page = 1)
+        public async Task<IActionResult> Logs(string? searchTerm, string? acaoFilter, string? origemFilter, int page = 1)
         {
             const int pageSize = 50;
-            var logs = await _marketplaceContext.LogAcoes
+
+            var query = _marketplaceContext.LogAcoes
                 .Include(l => l.Auth)
+                .AsQueryable();
+
+            // Filtro de pesquisa (utilizador, email, ação ou detalhes)
+            if (!string.IsNullOrWhiteSpace(searchTerm))
+            {
+                var normalized = searchTerm.Trim().ToLower();
+
+                query = query.Where(l =>
+                    (l.Auth != null && (
+                        (l.Auth.Email != null && l.Auth.Email.ToLower().Contains(normalized)) ||
+                        (l.Auth.Username != null && l.Auth.Username.ToLower().Contains(normalized))
+                    )) ||
+                    (l.Acao != null && l.Acao.ToLower().Contains(normalized)) ||
+                    (l.Detalhes != null && l.Detalhes.ToLower().Contains(normalized))
+                );
+            }
+
+            // Filtro por tipo de ação
+            if (!string.IsNullOrWhiteSpace(acaoFilter))
+            {
+                query = query.Where(l => l.Acao == acaoFilter);
+            }
+
+            // Filtro por origem (Sistema / Utilizador)
+            if (!string.IsNullOrWhiteSpace(origemFilter))
+            {
+                if (origemFilter == "Sistema")
+                {
+                    query = query.Where(l => l.AuthId == null);
+                }
+                else if (origemFilter == "Utilizador")
+                {
+                    query = query.Where(l => l.AuthId != null);
+                }
+            }
+
+            var totalLogs = await query.CountAsync();
+
+            var logs = await query
                 .OrderByDescending(l => l.Timestamp)
                 .Skip((page - 1) * pageSize)
                 .Take(pageSize)
                 .ToListAsync();
 
-            var totalLogs = await _marketplaceContext.LogAcoes.CountAsync();
+            // Lista de ações distintas para o dropdown de filtro
+            var acoes = await _marketplaceContext.LogAcoes
+                .Select(l => l.Acao)
+                .Distinct()
+                .OrderBy(a => a)
+                .ToListAsync();
 
             ViewBag.CurrentPage = page;
             ViewBag.TotalPages = (int)Math.Ceiling(totalLogs / (double)pageSize);
             ViewBag.TotalLogs = totalLogs;
+            ViewBag.SearchTerm = searchTerm;
+            ViewBag.AcaoFilter = acaoFilter;
+            ViewBag.OrigemFilter = origemFilter;
+            ViewBag.Acoes = acoes;
 
             return View(logs);
         }

@@ -15,6 +15,51 @@
         </div>
     </div>
 
+    <!-- Filtros (igual estilo à gestão de utilizadores) -->
+    <div class="admin-card mb-4">
+        <div class="card-body">
+            <form method="get" asp-action="Logs">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label">Pesquisar</label>
+                        <input type="text"
+                               class="form-control"
+                               name="searchTerm"
+                               value="@(ViewBag.SearchTerm as string ?? string.Empty)"
+                               placeholder="Email, utilizador, ação ou detalhes">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Tipo de Ação</label>
+                        <select class="form-select" name="acaoFilter">
+                            <option value="">Todas</option>
+                            @if (ViewBag.Acoes != null)
+                            {
+                                foreach (string acao in (IEnumerable<string>)ViewBag.Acoes)
+                                {
+                                    var selected = (ViewBag.AcaoFilter as string) == acao ? "selected" : "";
+                                    <option value="@acao" @selected>@acao</option>
+                                }
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Origem</label>
+                        <select class="form-select" name="origemFilter">
+                            <option value="">Todas</option>
+                            <option value="Utilizador" selected="@(ViewBag.OrigemFilter as string == "Utilizador")">Utilizador</option>
+                            <option value="Sistema" selected="@(ViewBag.OrigemFilter as string == "Sistema")">Sistema</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2 d-flex align-items-end">
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="bi bi-search me-1"></i>Filtrar
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <div class="admin-card">
         <div class="admin-card-header d-flex justify-content-between align-items-center">
             <h5 class="mb-0">Logs (@totalLogs)</h5>
@@ -57,7 +102,14 @@
                             @for (int i = 1; i <= totalPages; i++)
                             {
                                 <li class="page-item @(i == currentPage ? "active" : "")">
-                                    <a class="page-link" asp-action="Logs" asp-route-page="@i">@i</a>
+                                    <a class="page-link"
+                                       asp-action="Logs"
+                                       asp-route-page="@i"
+                                       asp-route-searchTerm="@(ViewBag.SearchTerm as string ?? string.Empty)"
+                                       asp-route-acaoFilter="@(ViewBag.AcaoFilter as string ?? string.Empty)"
+                                       asp-route-origemFilter="@(ViewBag.OrigemFilter as string ?? string.Empty)">
+                                        @i
+                                    </a>
                                 </li>
                             }
                         </ul>
