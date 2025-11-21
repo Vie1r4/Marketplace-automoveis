@@ -36,8 +36,14 @@
                             {
                                 foreach (string acao in (IEnumerable<string>)ViewBag.Acoes)
                                 {
-                                    var selected = (ViewBag.AcaoFilter as string) == acao ? "selected" : "";
-                                    <option value="@acao" @selected>@acao</option>
+                                    if ((ViewBag.AcaoFilter as string) == acao)
+                                    {
+                                        <option value="@acao" selected="selected">@acao</option>
+                                    }
+                                    else
+                                    {
+                                        <option value="@acao">@acao</option>
+                                    }
                                 }
                             }
                         </select>
