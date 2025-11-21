@@ -1,0 +1,94 @@
+@model WebApplication1.Models.Propostum
+@{
+    ViewData["Title"] = "Detalhes da Proposta";
+    Layout = "_AdminLayout";
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1"><i class="bi bi-eye me-2"></i>Detalhes da Proposta</h2>
+            <p class="text-muted mb-0">Visualização completa da proposta selecionada</p>
+        </div>
+        <a asp-action="Propostas" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Voltar à lista
+        </a>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="admin-card mb-4">
+                <div class="admin-card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Informação da Proposta</h5>
+                    <span class="badge badge-admin bg-@(Model.EstadoProposta == \"Aceite\" ? \"success\" : Model.EstadoProposta == \"Pendente\" ? \"warning\" : \"danger\")">
+                        @Model.EstadoProposta
+                    </span>
+                </div>
+                <div class="card-body">
+                    <dl class="row mb-0">
+                        <dt class="col-sm-4">ID da Proposta</dt>
+                        <dd class="col-sm-8">@Model.PropostaId</dd>
+
+                        <dt class="col-sm-4">Valor Proposto</dt>
+                        <dd class="col-sm-8">@Model.ValorProposta?.ToString("C")</dd>
+
+                        <dt class="col-sm-4">Data da Proposta</dt>
+                        <dd class="col-sm-8">@Model.DataProposta?.ToString("dd/MM/yyyy HH:mm")</dd>
+
+                        <dt class="col-sm-4">Mensagem</dt>
+                        <dd class="col-sm-8">@(!string.IsNullOrWhiteSpace(Model.Mensagem) ? Model.Mensagem : "—")</dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="admin-card mb-4">
+                <div class="admin-card-header">
+                    <h5 class="mb-0">Anúncio</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.Anuncio != null)
+                    {
+                        <h5 class="card-title">@Model.Anuncio.Titulo</h5>
+                        <p class="mb-1">
+                            <strong>Preço do Anúncio:</strong>
+                            @Model.Anuncio.Preco.ToString("C")
+                        </p>
+                        <p class="mb-1">
+                            <strong>Marca / Modelo:</strong>
+                            @(Model.Anuncio.Modelo?.Marca?.Nome) @(Model.Anuncio.Modelo?.Nome)
+                        </p>
+                        <a asp-controller="Anuncio" asp-action="Details" asp-route-id="@Model.AnuncioId" class="btn btn-outline-primary btn-sm mt-2" target="_blank">
+                            <i class="bi bi-box-arrow-up-right"></i> Ver Anúncio
+                        </a>
+                    }
+                    else
+                    {
+                        <p class="text-muted mb-0">Anúncio não disponível.</p>
+                    }
+                </div>
+            </div>
+
+            <div class="admin-card">
+                <div class="admin-card-header">
+                    <h5 class="mb-0">Comprador</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.Comprador?.CompradorNavigation != null)
+                    {
+                        <h5 class="card-title">@Model.Comprador.NomeCompleto</h5>
+                        <p class="mb-1"><strong>Email:</strong> @Model.Comprador.CompradorNavigation.Email</p>
+                        <p class="mb-1"><strong>Telefone:</strong> @(Model.Comprador.Telefone ?? "—")</p>
+                    }
+                    else
+                    {
+                        <p class="text-muted mb-0">Informação de comprador não disponível.</p>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+

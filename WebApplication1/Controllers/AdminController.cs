@@ -724,6 +724,23 @@ namespace WebApplication1.Controllers
             return View(propostas);
         }
 
+        [Authorize(Roles = "Admin")]
+        [HttpGet]
+        public async Task<IActionResult> PropostaDetails(int id)
+        {
+            var proposta = await _marketplaceContext.Proposta
+                .Include(p => p.Anuncio).ThenInclude(a => a.Modelo).ThenInclude(m => m.Marca)
+                .Include(p => p.Comprador).ThenInclude(c => c.CompradorNavigation)
+                .FirstOrDefaultAsync(p => p.PropostaId == id);
+
+            if (proposta == null)
+            {
+                return NotFound("Proposta não encontrada.");
+            }
+
+            return View(proposta);
+        }
+
         // ============================================
         // LOGS DE AÇÕES
         // ============================================
