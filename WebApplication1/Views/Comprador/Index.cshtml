@@ -171,92 +171,191 @@
         </div>
     </div>
 
-    @* Secção de Propostas *@
+    @* Secção de Propostas - alinhada com o layout de Propostas Recebidas do vendedor *@
     <div class="row mt-4">
         <div class="col-12">
-            <div class="card">
-                <div class="card-header bg-warning text-dark d-flex justify-content-between align-items-center">
-                    <h5 class="mb-0"><i class="bi bi-file-earmark-text"></i> Minhas Propostas</h5>
-                    <span class="badge bg-dark">@Model.Propostas.Count()</span>
-                </div>
-                <div class="card-body">
-                    @if (Model.Propostas.Any())
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4 class="mb-0">
+                    <i class="bi bi-file-earmark-text me-2"></i> Minhas Propostas
+                </h4>
+                <a asp-controller="Conversa" asp-action="Listar" class="btn btn-outline-primary">
+                    <i class="bi bi-chat-dots me-2"></i> Mensagens
+                </a>
+            </div>
+
+            @* Tabs Propostas Ativas / Histórico *@
+            <ul class="nav nav-tabs mb-4" id="propostasCompradorTab" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="ativas-comprador-tab" data-bs-toggle="tab" data-bs-target="#ativas-comprador" type="button" role="tab" aria-controls="ativas-comprador" aria-selected="true">
+                        <i class="bi bi-clock-history me-2"></i>Propostas Ativas
+                        @if (Model.PropostasAtivas.Any())
+                        {
+                            <span class="badge bg-dark text-white ms-2">@Model.PropostasAtivas.Count()</span>
+                        }
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="historico-comprador-tab" data-bs-toggle="tab" data-bs-target="#historico-comprador" type="button" role="tab" aria-controls="historico-comprador" aria-selected="false">
+                        <i class="bi bi-archive me-2"></i>Histórico
+                        @if (Model.HistoricoPropostas.Any())
+                        {
+                            <span class="badge bg-secondary text-white ms-2">@Model.HistoricoPropostas.Count()</span>
+                        }
+                    </button>
+                </li>
+            </ul>
+
+            <div class="tab-content" id="propostasCompradorTabContent">
+                @* Propostas Ativas *@
+                <div class="tab-pane fade show active" id="ativas-comprador" role="tabpanel" aria-labelledby="ativas-comprador-tab">
+                    @if (Model.PropostasAtivas.Any())
                     {
-                        <div class="table-responsive">
-                            <table class="table table-hover">
-                                <thead>
-                                    <tr>
-                                        <th>Anúncio</th>
-                                        <th>Valor Proposto</th>
-                                        <th>Data</th>
-                                        <th>Estado</th>
-                                        <th>Ações</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @foreach (var proposta in Model.Propostas)
-                                    {
-                                        <tr>
-                                            <td>
-                                                <strong>@proposta.Anuncio.Titulo</strong><br>
-                                                <small class="text-muted">@proposta.Anuncio.Modelo?.Marca?.Nome @proposta.Anuncio.Modelo?.Nome</small>
-                                            </td>
-                                            <td class="fw-bold text-success">
-                                                @proposta.ValorProposta.ToString("C", new System.Globalization.CultureInfo("pt-PT"))
-                                            </td>
-                                            <td>@proposta.DataProposta?.ToString("dd/MM/yyyy HH:mm")</td>
-                                            <td>
-                                                @if (proposta.EstadoProposta == "Pendente")
-                                                {
-                                                    <span class="badge bg-warning text-dark">@proposta.EstadoProposta</span>
-                                                }
-                                                else if (proposta.EstadoProposta == "Aceite")
-                                                {
-                                                    <span class="badge bg-success">@proposta.EstadoProposta</span>
-                                                }
-                                                else if (proposta.EstadoProposta == "Recusada")
-                                                {
-                                                    <span class="badge bg-danger">@proposta.EstadoProposta</span>
-                                                }
-                                                else
-                                                {
-                                                    <span class="badge bg-secondary">@proposta.EstadoProposta</span>
-                                                }
-                                            </td>
-                                            <td>
-                                                <div class="btn-group btn-group-sm">
-                                                    <a asp-controller="Anuncio" asp-action="Details" asp-route-id="@proposta.AnuncioId" class="btn btn-outline-primary">
-                                                        Ver Anúncio
-                                                    </a>
-                                                    @if (proposta.EstadoProposta == "Pendente")
-                                                    {
-                                                        <a asp-controller="Conversa" asp-action="Iniciar" asp-route-anuncioId="@proposta.AnuncioId" class="btn btn-outline-info">
-                                                            <i class="bi bi-chat-dots"></i> Chat
-                                                        </a>
-                                                        <button class="btn btn-outline-danger" onclick="cancelarProposta(@proposta.PropostaId)">
-                                                            Cancelar
-                                                        </button>
-                                                    }
-                                                    else
-                                                    {
-                                                        <a asp-controller="Conversa" asp-action="Iniciar" asp-route-anuncioId="@proposta.AnuncioId" class="btn btn-outline-info">
-                                                            <i class="bi bi-chat-dots"></i> Chat
-                                                        </a>
-                                                    }
-                                                </div>
-                                            </td>
-                                        </tr>
-                                    }
-                                </tbody>
-                            </table>
+                        <div class="card shadow-sm mb-4">
+                            <div class="card-header">
+                                <h5 class="mb-0">
+                                    <i class="bi bi-exclamation-circle me-2"></i>
+                                    Propostas que aguardam resposta do vendedor
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table table-hover">
+                                        <thead>
+                                            <tr>
+                                                <th>Anúncio</th>
+                                                <th>Vendedor</th>
+                                                <th>Valor Proposto</th>
+                                                <th>Data</th>
+                                                <th>Ações</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var proposta in Model.PropostasAtivas)
+                                            {
+                                                <tr>
+                                                    <td>
+                                                        <strong>@proposta.Anuncio.Titulo</strong><br />
+                                                        <small class="text-muted">@proposta.Anuncio.Modelo?.Marca?.Nome @proposta.Anuncio.Modelo?.Nome</small>
+                                                    </td>
+                                                    <td>
+                                                        <strong>@proposta.Anuncio.Vendedor?.NomeCompleto</strong><br />
+                                                        <small class="text-muted">@proposta.Anuncio.Vendedor?.Telefone</small>
+                                                    </td>
+                                                    <td class="fw-bold" style="color: var(--text-primary);">
+                                                        @proposta.ValorProposta.ToString("C", new System.Globalization.CultureInfo("pt-PT"))
+                                                    </td>
+                                                    <td>@proposta.DataProposta?.ToString("dd/MM/yyyy HH:mm")</td>
+                                                    <td>
+                                                        <div class="d-flex flex-column gap-2">
+                                                            <div class="btn-group btn-group-sm">
+                                                                <a asp-controller="Anuncio" asp-action="Details" asp-route-id="@proposta.AnuncioId" class="btn btn-outline-primary">
+                                                                    <i class="bi bi-eye me-1"></i> Ver Anúncio
+                                                                </a>
+                                                                <a asp-controller="Conversa" asp-action="Iniciar" asp-route-anuncioId="@proposta.AnuncioId" asp-route-propostaId="@proposta.PropostaId" class="btn btn-outline-info">
+                                                                    <i class="bi bi-chat-dots me-1"></i> Mensagem
+                                                                </a>
+                                                            </div>
+                                                            <div class="btn-group btn-group-sm">
+                                                                <button class="btn btn-outline-danger" onclick="cancelarProposta(@proposta.PropostaId)">
+                                                                    <i class="bi bi-x-circle me-1"></i> Cancelar
+                                                                </button>
+                                                            </div>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
                         </div>
                     }
                     else
                     {
-                        <div class="text-center py-5">
-                            <i class="bi bi-file-earmark-text" style="font-size: 3rem; color: #ccc;"></i>
-                            <p class="text-muted mt-3">Ainda não fizeste nenhuma proposta.</p>
-                            <a asp-controller="Home" asp-action="Index" class="btn btn-primary">Explorar Anúncios</a>
+                        <div class="text-center py-5 mb-4">
+                            <i class="bi bi-check-circle" style="font-size: 3rem; color: #10b981;"></i>
+                            <p class="text-muted mt-3">Não tens propostas pendentes. Tudo em dia!</p>
+                        </div>
+                    }
+                </div>
+
+                @* Histórico de Propostas *@
+                <div class="tab-pane fade" id="historico-comprador" role="tabpanel" aria-labelledby="historico-comprador-tab">
+                    @if (Model.HistoricoPropostas.Any())
+                    {
+                        <div class="card shadow-sm mb-4">
+                            <div class="card-header">
+                                <h5 class="mb-0">
+                                    <i class="bi bi-clock-history me-2"></i>
+                                    Histórico de propostas processadas
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table table-hover">
+                                        <thead>
+                                            <tr>
+                                                <th>Anúncio</th>
+                                                <th>Vendedor</th>
+                                                <th>Valor Proposto</th>
+                                                <th>Data</th>
+                                                <th>Estado</th>
+                                                <th>Ações</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var proposta in Model.HistoricoPropostas)
+                                            {
+                                                <tr>
+                                                    <td>
+                                                        <strong>@proposta.Anuncio.Titulo</strong><br />
+                                                        <small class="text-muted">@proposta.Anuncio.Modelo?.Marca?.Nome @proposta.Anuncio.Modelo?.Nome</small>
+                                                    </td>
+                                                    <td>
+                                                        <strong>@proposta.Anuncio.Vendedor?.NomeCompleto</strong><br />
+                                                        <small class="text-muted">@proposta.Anuncio.Vendedor?.Telefone</small>
+                                                    </td>
+                                                    <td class="fw-bold" style="color: var(--text-primary);">
+                                                        @proposta.ValorProposta.ToString("C", new System.Globalization.CultureInfo("pt-PT"))
+                                                    </td>
+                                                    <td>@proposta.DataProposta?.ToString("dd/MM/yyyy HH:mm")</td>
+                                                    <td>
+                                                        @if (proposta.EstadoProposta == "Aceite")
+                                                        {
+                                                            <span class="badge bg-dark text-white">@proposta.EstadoProposta</span>
+                                                        }
+                                                        else if (proposta.EstadoProposta == "Recusada")
+                                                        {
+                                                            <span class="badge bg-dark text-white">@proposta.EstadoProposta</span>
+                                                        }
+                                                        else
+                                                        {
+                                                            <span class="badge bg-secondary text-white">@proposta.EstadoProposta</span>
+                                                        }
+                                                    </td>
+                                                    <td>
+                                                        <div class="btn-group btn-group-sm">
+                                                            <a asp-controller="Anuncio" asp-action="Details" asp-route-id="@proposta.AnuncioId" class="btn btn-outline-primary">
+                                                                <i class="bi bi-eye me-1"></i> Ver Anúncio
+                                                            </a>
+                                                            <a asp-controller="Conversa" asp-action="Iniciar" asp-route-anuncioId="@proposta.AnuncioId" asp-route-propostaId="@proposta.PropostaId" class="btn btn-outline-info">
+                                                                <i class="bi bi-chat-dots me-1"></i> Mensagem
+                                                            </a>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center py-5 mb-4">
+                            <i class="bi bi-archive" style="font-size: 3rem; color: #ccc;"></i>
+                            <p class="text-muted mt-3">Ainda não tens histórico de propostas.</p>
                         </div>
                     }
                 </div>

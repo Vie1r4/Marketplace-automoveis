@@ -70,6 +70,16 @@ namespace WebApplication1.Controllers
                 }
             }
 
+            var propostasAtivas = propostas
+                .Where(p => p.EstadoProposta == "Pendente")
+                .OrderByDescending(p => p.DataProposta)
+                .ToList();
+
+            var historicoPropostas = propostas
+                .Where(p => p.EstadoProposta != "Pendente")
+                .OrderByDescending(p => p.DataProposta)
+                .ToList();
+
             var viewModel = new PerfilCompradorViewModel
             {
                 FormularioPerfil = new EditarPerfilCompradorViewModel
@@ -82,7 +92,9 @@ namespace WebApplication1.Controllers
                     CodigoPostal = comprador.CodigoPostal
                 },
                 Favoritos = favoritos,
-                Propostas = propostas
+                Propostas = propostas,
+                PropostasAtivas = propostasAtivas,
+                HistoricoPropostas = historicoPropostas
             };
 
             ViewBag.Email = email;
