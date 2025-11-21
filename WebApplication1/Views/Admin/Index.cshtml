@@ -166,71 +166,9 @@
         </div>
     </div>
 
-    <!-- Alertas e Ações Rápidas -->
+    <!-- Ações Rápidas -->
     <div class="row g-4">
-        <div class="col-lg-8">
-            <div class="admin-card">
-                <div class="admin-card-header">
-                    <h5 class="mb-0"><i class="bi bi-bell me-2"></i>Alertas e Ações Necessárias</h5>
-                </div>
-                <div class="card-body">
-                    @if (Model.AnunciosPendentes > 0)
-                    {
-                        <div class="alert alert-warning d-flex align-items-center mb-3">
-                            <i class="bi bi-exclamation-triangle-fill me-2" style="font-size: 1.5rem;"></i>
-                            <div class="flex-grow-1">
-                                <strong>@Model.AnunciosPendentes anúncio(s) aguardando aprovação</strong>
-                                <br>
-                                <small>Revisão necessária antes de publicar</small>
-                            </div>
-                            <a asp-action="Anuncios" asp-route-filterStatus="Pendente" class="btn btn-primary btn-sm" style="background: #000000; border-color: #000000; color: #ffffff;">
-                                <i class="bi bi-arrow-right me-1"></i>Revisar
-                            </a>
-                        </div>
-                    }
-                    @if (Model.UtilizadoresBloqueados > 0)
-                    {
-                        <div class="alert alert-danger d-flex align-items-center mb-3">
-                            <i class="bi bi-lock-fill me-2" style="font-size: 1.5rem;"></i>
-                            <div class="flex-grow-1">
-                                <strong>@Model.UtilizadoresBloqueados utilizador(es) bloqueado(s)</strong>
-                                <br>
-                                <small>Contas suspensas no sistema</small>
-                            </div>
-                            <a asp-action="Users" asp-route-filterStatus="Bloqueado" class="btn btn-primary btn-sm" style="background: #000000; border-color: #000000; color: #ffffff;">
-                                <i class="bi bi-arrow-right me-1"></i>Ver
-                            </a>
-                        </div>
-                    }
-                    @if (Model.PropostasPendentes > 0)
-                    {
-                        <div class="alert alert-info d-flex align-items-center mb-3">
-                            <i class="bi bi-hourglass-split me-2" style="font-size: 1.5rem;"></i>
-                            <div class="flex-grow-1">
-                                <strong>@Model.PropostasPendentes proposta(s) pendente(s)</strong>
-                                <br>
-                                <small>Aguardando resposta dos vendedores</small>
-                            </div>
-                            <a asp-action="Propostas" asp-route-filterStatus="Pendente" class="btn btn-primary btn-sm" style="background: #000000; border-color: #000000; color: #ffffff;">
-                                <i class="bi bi-arrow-right me-1"></i>Ver
-                            </a>
-                        </div>
-                    }
-                    @if (Model.AnunciosPendentes == 0 && Model.UtilizadoresBloqueados == 0 && Model.PropostasPendentes == 0)
-                    {
-                        <div class="alert alert-success d-flex align-items-center">
-                            <i class="bi bi-check-circle-fill me-2" style="font-size: 1.5rem;"></i>
-                            <div>
-                                <strong>Tudo em ordem!</strong>
-                                <br>
-                                <small>Não há ações pendentes no momento</small>
-                            </div>
-                        </div>
-                    }
-                </div>
-            </div>
-        </div>
-        <div class="col-lg-4">
+        <div class="col-lg-4 ms-auto">
             <div class="admin-card">
                 <div class="admin-card-header">
                     <h5 class="mb-0"><i class="bi bi-lightning-charge me-2"></i>Ações Rápidas</h5>
