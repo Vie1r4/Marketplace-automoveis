@@ -740,15 +740,15 @@ namespace WebApplication1.Controllers
             // Filtro de pesquisa (utilizador, email, ação ou detalhes)
             if (!string.IsNullOrWhiteSpace(searchTerm))
             {
-                var normalized = searchTerm.Trim().ToLower();
+                var term = searchTerm.Trim();
 
                 query = query.Where(l =>
                     (l.Auth != null && (
-                        (l.Auth.Email != null && l.Auth.Email.ToLower().Contains(normalized)) ||
-                        (l.Auth.Username != null && l.Auth.Username.ToLower().Contains(normalized))
+                        (l.Auth.Email != null && l.Auth.Email.Contains(term)) ||
+                        (l.Auth.Username != null && l.Auth.Username.Contains(term))
                     )) ||
-                    (l.Acao != null && l.Acao.ToLower().Contains(normalized)) ||
-                    (l.Detalhes != null && l.Detalhes.ToLower().Contains(normalized))
+                    (l.Acao != null && l.Acao.Contains(term)) ||
+                    (l.Detalhes != null && l.Detalhes.Contains(term))
                 );
             }
 
