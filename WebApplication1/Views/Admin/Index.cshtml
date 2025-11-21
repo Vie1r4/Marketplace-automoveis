@@ -166,29 +166,47 @@
         </div>
     </div>
 
-    <!-- Ações Rápidas -->
+    <!-- Últimas atividades -->
     <div class="row g-4">
-        <div class="col-lg-4 ms-auto">
+        <div class="col-12">
             <div class="admin-card">
-                <div class="admin-card-header">
-                    <h5 class="mb-0"><i class="bi bi-lightning-charge me-2"></i>Ações Rápidas</h5>
+                <div class="admin-card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="bi bi-activity me-2"></i>Últimas Atividades</h5>
+                    <a asp-action="Logs" class="btn btn-outline-primary btn-sm">
+                        Ver todos os logs
+                    </a>
                 </div>
                 <div class="card-body">
-                    <div class="d-grid gap-2">
-                        <a asp-action="Users" class="btn btn-primary btn-admin">
-                            <i class="bi bi-people me-2"></i>Gerir Utilizadores
-                        </a>
-                        <a asp-action="Anuncios" class="btn btn-outline-primary btn-admin">
-                            <i class="bi bi-megaphone me-2"></i>Gerir Anúncios
-                        </a>
-                        <a asp-action="Propostas" class="btn btn-outline-primary btn-admin">
-                            <i class="bi bi-hand-thumbs-up me-2"></i>Ver Propostas
-                        </a>
-                        <hr>
-                        <a asp-action="ResetDatabase" class="btn btn-outline-primary btn-admin">
-                            <i class="bi bi-database-x me-2"></i>Reset Base de Dados
-                        </a>
-                    </div>
+                    @if (ViewBag.UltimosLogs != null && ((IEnumerable<WebApplication1.Models.LogAco>)ViewBag.UltimosLogs).Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Data/Hora</th>
+                                        <th>Utilizador</th>
+                                        <th>Ação</th>
+                                        <th>Detalhes</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var log in (IEnumerable<WebApplication1.Models.LogAco>)ViewBag.UltimosLogs)
+                                    {
+                                        <tr>
+                                            <td>@log.Timestamp?.ToString("dd/MM/yyyy HH:mm")</td>
+                                            <td>@(log.Auth?.Email ?? "Sistema")</td>
+                                            <td>@log.Acao</td>
+                                            <td>@log.Detalhes</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="text-muted mb-0">Ainda não existem ações registadas.</p>
+                    }
                 </div>
             </div>
         </div>

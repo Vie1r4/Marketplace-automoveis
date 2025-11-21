@@ -158,6 +158,15 @@ namespace WebApplication1.Controllers
                 UtilizadoresAtivos = await _userManager.Users.CountAsync(u => u.EstadoConta == "Ativo")
             };
 
+            // Últimos logs para contexto rápido no dashboard
+            var ultimosLogs = await _marketplaceContext.LogAcoes
+                .Include(l => l.Auth)
+                .OrderByDescending(l => l.Timestamp)
+                .Take(5)
+                .ToListAsync();
+
+            ViewBag.UltimosLogs = ultimosLogs;
+
             return View(viewModel);
         }
 
