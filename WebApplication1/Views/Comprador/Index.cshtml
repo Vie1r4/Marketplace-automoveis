@@ -115,62 +115,6 @@
         </div>
     </div>
 
-    @* Secção de Favoritos *@
-    <div class="row mt-4">
-        <div class="col-12">
-            <div class="card">
-                <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
-                    <h5 class="mb-0"><i class="bi bi-heart-fill"></i> Meus Favoritos</h5>
-                    <span class="badge bg-light text-dark">@Model.TotalFavoritos</span>
-                </div>
-                <div class="card-body">
-                    @if (Model.Favoritos.Any())
-                    {
-                        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
-                            @foreach (var favorito in Model.Favoritos)
-                            {
-                                var anuncio = favorito.Anuncio;
-                                var primeiraImagem = anuncio.ImagemAnuncios?.FirstOrDefault()?.ImagemUrl ?? "/images/placeholder.png";
-
-                                <div class="col">
-                                    <div class="card h-100 shadow-sm">
-                                        <img src="@primeiraImagem" class="card-img-top" alt="@anuncio.Titulo" style="height: 200px; object-fit: cover;">
-                                        <div class="card-body d-flex flex-column">
-                                            <h6 class="card-title">@anuncio.Titulo</h6>
-                                            <p class="card-text text-primary fw-bold mb-2">
-                                                @anuncio.Preco.ToString("C", new System.Globalization.CultureInfo("pt-PT"))
-                                            </p>
-                                            <div class="text-muted small mb-2">
-                                                <span><i class="bi bi-calendar-event"></i> @anuncio.Ano</span> |
-                                                <span><i class="bi bi-speedometer2"></i> @anuncio.Quilometragem.ToString("N0") Km</span>
-                                            </div>
-                                            <div class="mt-auto d-flex gap-2">
-                                                <a asp-controller="Anuncio" asp-action="Details" asp-route-id="@anuncio.AnuncioId" class="btn btn-sm btn-outline-primary flex-fill">
-                                                    Ver Detalhes
-                                                </a>
-                                                <a asp-controller="Favorito" asp-action="Remover" asp-route-anuncioId="@anuncio.AnuncioId" class="btn btn-sm btn-outline-danger">
-                                                    <i class="bi bi-heartbreak"></i>
-                                                </a>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            }
-                        </div>
-                    }
-                    else
-                    {
-                        <div class="text-center py-5">
-                            <i class="bi bi-heart" style="font-size: 3rem; color: #ccc;"></i>
-                            <p class="text-muted mt-3">Ainda não tens favoritos.</p>
-                            <a asp-controller="Home" asp-action="Index" class="btn btn-primary">Explorar Anúncios</a>
-                        </div>
-                    }
-                </div>
-            </div>
-        </div>
-    </div>
-
     @* Secção de Propostas - alinhada com o layout de Propostas Recebidas do vendedor *@
     <div class="row mt-4">
         <div class="col-12">
