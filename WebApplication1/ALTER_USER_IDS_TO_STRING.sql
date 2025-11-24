@@ -6,111 +6,61 @@ USE MarketplaceVeiculos;
 GO
 
 -- ===================================================================
--- PASSO 1: Remover TODAS as Foreign Keys e Índices que referenciam User IDs
+-- PASSO 1: Remover TODAS as Foreign Keys, Constraints e Índices que referenciam User IDs
 -- ===================================================================
+
+PRINT 'PASSO 1: Removendo Foreign Keys, Constraints e Índices...';
+GO
 
 -- Remover Foreign Keys dinamicamente (encontra todas, independente do nome)
 DECLARE @sql NVARCHAR(MAX) = '';
 
--- Remover Foreign Keys que referenciam CompradorID
+-- Remover TODAS as Foreign Keys que referenciam User IDs (busca mais abrangente)
 SELECT @sql = @sql + 'ALTER TABLE ' + QUOTENAME(OBJECT_SCHEMA_NAME(fk.parent_object_id)) 
     + '.' + QUOTENAME(OBJECT_NAME(fk.parent_object_id)) 
     + ' DROP CONSTRAINT ' + QUOTENAME(fk.name) + ';' + CHAR(13)
 FROM sys.foreign_keys AS fk
 INNER JOIN sys.foreign_key_columns AS fkc ON fk.object_id = fkc.constraint_object_id
-WHERE OBJECT_NAME(fkc.referenced_object_id) = 'Comprador' 
-  AND COL_NAME(fkc.referenced_object_id, fkc.referenced_column_id) = 'CompradorID';
+WHERE (OBJECT_NAME(fkc.referenced_object_id) IN ('Comprador', 'Vendedor', 'Admin', 'AspNetUsers')
+   OR COL_NAME(fkc.referenced_object_id, fkc.referenced_column_id) IN ('CompradorID', 'VendedorID', 'AdminID', 'Id'))
+   OR (COL_NAME(fkc.parent_object_id, fkc.parent_column_id) IN ('CompradorID', 'VendedorID', 'AdminID', 'RemetenteID', 'DestinatarioID', 'AuthID')
+       AND OBJECT_NAME(fkc.parent_object_id) IN ('Conversa', 'AvaliacaoVendedor', 'Favorito', 'Proposta', 'Anuncio', 'Mensagem', 'LogAcoes', 'Comprador', 'Vendedor', 'Admin'));
 
 IF LEN(@sql) > 0
 BEGIN
-    PRINT 'Removendo Foreign Keys que referenciam CompradorID...';
+    PRINT 'Removendo Foreign Keys...';
     EXEC sp_executesql @sql;
     SET @sql = '';
 END
 GO
 
--- Remover Foreign Keys que referenciam VendedorID
+-- Remover Constraints UNIQUE (incluindo o da tabela Favorito)
 DECLARE @sql2 NVARCHAR(MAX) = '';
-SELECT @sql2 = @sql2 + 'ALTER TABLE ' + QUOTENAME(OBJECT_SCHEMA_NAME(fk.parent_object_id)) 
-    + '.' + QUOTENAME(OBJECT_NAME(fk.parent_object_id)) 
-    + ' DROP CONSTRAINT ' + QUOTENAME(fk.name) + ';' + CHAR(13)
-FROM sys.foreign_keys AS fk
-INNER JOIN sys.foreign_key_columns AS fkc ON fk.object_id = fkc.constraint_object_id
-WHERE OBJECT_NAME(fkc.referenced_object_id) = 'Vendedor' 
-  AND COL_NAME(fkc.referenced_object_id, fkc.referenced_column_id) = 'VendedorID';
+SELECT @sql2 = @sql2 + 'ALTER TABLE ' + QUOTENAME(OBJECT_SCHEMA_NAME(parent_object_id)) 
+    + '.' + QUOTENAME(OBJECT_NAME(parent_object_id)) 
+    + ' DROP CONSTRAINT ' + QUOTENAME(name) + ';' + CHAR(13)
+FROM sys.key_constraints
+WHERE type = 'UQ'
+  AND OBJECT_NAME(parent_object_id) IN ('Favorito', 'Conversa', 'AvaliacaoVendedor', 'Proposta', 'Anuncio', 'Mensagem', 'LogAcoes', 'Comprador', 'Vendedor', 'Admin')
+  AND name LIKE 'UQ__%';
 
 IF LEN(@sql2) > 0
 BEGIN
-    PRINT 'Removendo Foreign Keys que referenciam VendedorID...';
+    PRINT 'Removendo Constraints UNIQUE...';
     EXEC sp_executesql @sql2;
     SET @sql2 = '';
 END
 GO
 
--- Remover Foreign Keys que referenciam AdminID
-DECLARE @sql3 NVARCHAR(MAX) = '';
-SELECT @sql3 = @sql3 + 'ALTER TABLE ' + QUOTENAME(OBJECT_SCHEMA_NAME(fk.parent_object_id)) 
-    + '.' + QUOTENAME(OBJECT_NAME(fk.parent_object_id)) 
-    + ' DROP CONSTRAINT ' + QUOTENAME(fk.name) + ';' + CHAR(13)
-FROM sys.foreign_keys AS fk
-INNER JOIN sys.foreign_key_columns AS fkc ON fk.object_id = fkc.constraint_object_id
-WHERE OBJECT_NAME(fkc.referenced_object_id) = 'Admin' 
-  AND COL_NAME(fkc.referenced_object_id, fkc.referenced_column_id) = 'AdminID';
-
-IF LEN(@sql3) > 0
-BEGIN
-    PRINT 'Removendo Foreign Keys que referenciam AdminID...';
-    EXEC sp_executesql @sql3;
-    SET @sql3 = '';
-END
-GO
-
--- Remover Foreign Keys que referenciam AspNetUsers.Id (para Mensagem, LogAcoes, Comprador, Vendedor, Admin)
-DECLARE @sql4 NVARCHAR(MAX) = '';
-SELECT @sql4 = @sql4 + 'ALTER TABLE ' + QUOTENAME(OBJECT_SCHEMA_NAME(fk.parent_object_id)) 
-    + '.' + QUOTENAME(OBJECT_NAME(fk.parent_object_id)) 
-    + ' DROP CONSTRAINT ' + QUOTENAME(fk.name) + ';' + CHAR(13)
-FROM sys.foreign_keys AS fk
-INNER JOIN sys.foreign_key_columns AS fkc ON fk.object_id = fkc.constraint_object_id
-WHERE OBJECT_NAME(fkc.referenced_object_id) = 'AspNetUsers' 
-  AND COL_NAME(fkc.referenced_object_id, fkc.referenced_column_id) = 'Id'
-  AND (OBJECT_NAME(fkc.parent_object_id) IN ('Mensagem', 'LogAcoes', 'Comprador', 'Vendedor', 'Admin')
-       OR COL_NAME(fkc.parent_object_id, fkc.parent_column_id) IN ('RemetenteID', 'DestinatarioID', 'AuthID', 'CompradorID', 'VendedorID', 'AdminID'));
-
-IF LEN(@sql4) > 0
-BEGIN
-    PRINT 'Removendo Foreign Keys que referenciam AspNetUsers.Id...';
-    EXEC sp_executesql @sql4;
-    SET @sql4 = '';
-END
-GO
-
--- Remover Índices Únicos que dependem das colunas (ex: UQ__Favorito__347476DE36E5B68D)
-DECLARE @sql5 NVARCHAR(MAX) = '';
-SELECT @sql5 = @sql5 + 'DROP INDEX ' + QUOTENAME(i.name) + ' ON ' 
-    + QUOTENAME(OBJECT_SCHEMA_NAME(i.object_id)) + '.' + QUOTENAME(OBJECT_NAME(i.object_id)) + ';' + CHAR(13)
-FROM sys.indexes AS i
-INNER JOIN sys.index_columns AS ic ON i.object_id = ic.object_id AND i.index_id = ic.index_id
-WHERE i.is_unique = 1
-  AND OBJECT_NAME(i.object_id) IN ('Favorito', 'Conversa', 'AvaliacaoVendedor', 'Proposta', 'Anuncio', 'Mensagem', 'LogAcoes', 'Comprador', 'Vendedor', 'Admin')
-  AND COL_NAME(ic.object_id, ic.column_id) IN ('CompradorID', 'VendedorID', 'AdminID', 'RemetenteID', 'DestinatarioID', 'AuthID')
-  AND i.name LIKE 'UQ__%';
-
-IF LEN(@sql5) > 0
-BEGIN
-    PRINT 'Removendo Índices Únicos...';
-    EXEC sp_executesql @sql5;
-    SET @sql5 = '';
-END
-GO
-
 -- ===================================================================
--- PASSO 2: Alterar tipos de dados das colunas
+-- PASSO 2: Alterar tipos de dados das colunas (ORDEM IMPORTANTE!)
+-- Primeiro as colunas que NÃO são Primary Keys, depois as Primary Keys
 -- ===================================================================
 
-PRINT 'Alterando tipos de dados...';
+PRINT 'PASSO 2: Alterando tipos de dados...';
 GO
 
+-- Primeiro: Alterar colunas que NÃO são Primary Keys
 -- Conversa
 ALTER TABLE [Conversa] ALTER COLUMN [CompradorID] NVARCHAR(450) NULL;
 ALTER TABLE [Conversa] ALTER COLUMN [VendedorID] NVARCHAR(450) NULL;
@@ -142,6 +92,8 @@ GO
 ALTER TABLE [LogAcoes] ALTER COLUMN [AuthID] NVARCHAR(450) NULL;
 GO
 
+-- Depois: Alterar colunas que SÃO Primary Keys (Comprador, Vendedor, Admin)
+-- Estas precisam ser alteradas por último porque outras tabelas referenciam-nas
 -- Comprador
 ALTER TABLE [Comprador] ALTER COLUMN [CompradorID] NVARCHAR(450) NOT NULL;
 GO
@@ -158,7 +110,7 @@ GO
 -- PASSO 3: Recriar Foreign Keys (usando ON DELETE NO ACTION para evitar cascade paths)
 -- ===================================================================
 
-PRINT 'Recriando Foreign Keys...';
+PRINT 'PASSO 3: Recriando Foreign Keys...';
 GO
 
 -- Recriar Foreign Keys da tabela Conversa
@@ -234,14 +186,18 @@ IF NOT EXISTS (SELECT * FROM sys.foreign_keys WHERE name = 'FK_Admin_AspNetUsers
         FOREIGN KEY ([AdminID]) REFERENCES [AspNetUsers] ([Id]) ON DELETE CASCADE;
 GO
 
--- Recriar Índice Único na tabela Favorito (se necessário)
-IF NOT EXISTS (SELECT * FROM sys.indexes WHERE name = 'UQ_Favorito_Comprador_Anuncio' AND object_id = OBJECT_ID('Favorito'))
+-- Recriar Constraint UNIQUE na tabela Favorito
+IF NOT EXISTS (SELECT * FROM sys.key_constraints WHERE name = 'UQ_Favorito_Comprador_Anuncio' AND parent_object_id = OBJECT_ID('Favorito'))
 BEGIN
-    CREATE UNIQUE NONCLUSTERED INDEX [UQ_Favorito_Comprador_Anuncio]
-    ON [Favorito] ([CompradorID], [AnuncioID]);
-    PRINT 'Índice único recriado na tabela Favorito.';
+    ALTER TABLE [Favorito] ADD CONSTRAINT [UQ_Favorito_Comprador_Anuncio] 
+        UNIQUE ([CompradorID], [AnuncioID]);
+    PRINT 'Constraint UNIQUE recriada na tabela Favorito.';
 END
 GO
 
-PRINT 'Script executado com sucesso! Todas as colunas de User IDs foram alteradas de INT para NVARCHAR(450).';
+PRINT '';
+PRINT '========================================';
+PRINT 'Script executado com sucesso!';
+PRINT 'Todas as colunas de User IDs foram alteradas de INT para NVARCHAR(450).';
+PRINT '========================================';
 GO
