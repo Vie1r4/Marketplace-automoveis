@@ -163,34 +163,43 @@
     {
         <script>
             (function() {
-                let lastCheck = Date.now();
-                const checkInterval = 3000; // Verificar a cada 3 segundos
+                let lastEtag = '';
+                const checkInterval = 2000; // Verificar a cada 2 segundos
                 
                 function checkForUpdates() {
                     fetch('@Url.Content("~/")', {
                         method: 'HEAD',
-                        cache: 'no-cache'
+                        cache: 'no-cache',
+                        headers: {
+                            'Cache-Control': 'no-cache'
+                        }
                     })
                     .then(response => {
-                        const lastModified = response.headers.get('Last-Modified');
-                        if (lastModified) {
-                            const modifiedTime = new Date(lastModified).getTime();
-                            if (modifiedTime > lastCheck) {
-                                console.log('Alterações detectadas! A recarregar página...');
-                                location.reload();
-                            }
+                        const etag = response.headers.get('ETag') || response.headers.get('Last-Modified') || '';
+                        if (lastEtag && etag && etag !== lastEtag) {
+                            console.log('✓ Alterações detectadas! A recarregar página...');
+                            setTimeout(() => location.reload(), 500);
+                            return;
                         }
-                        lastCheck = Date.now();
+                        if (!lastEtag) {
+                            lastEtag = etag;
+                        }
                     })
                     .catch(() => {
                         // Ignorar erros silenciosamente
                     });
                 }
                 
-                // Verificar periodicamente
-                setInterval(checkForUpdates, checkInterval);
+                // Aguardar página carregar completamente
+                if (document.readyState === 'complete') {
+                    setTimeout(() => setInterval(checkForUpdates, checkInterval), 1000);
+                } else {
+                    window.addEventListener('load', () => {
+                        setTimeout(() => setInterval(checkForUpdates, checkInterval), 1000);
+                    });
+                }
                 
-                // Verificar quando a página ganha foco
+                // Verificar quando a página ganha foco (volta à aba)
                 document.addEventListener('visibilitychange', function() {
                     if (!document.hidden) {
                         checkForUpdates();
