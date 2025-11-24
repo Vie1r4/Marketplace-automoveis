@@ -192,24 +192,37 @@ app.MapControllerRoute(
 // Mapear as rotas do Identity (seguindo o tutorial)
 app.MapRazorPages();
 
-// Mostrar informações de acesso no console
-var appLogger = app.Services.GetRequiredService<ILogger<Program>>();
-var urls = app.Urls;
+// Mostrar informações de acesso no console após o servidor iniciar
 var port = 5017; // Porta padrão
 
 // Tentar obter a porta das URLs configuradas
-foreach (var url in urls)
+try
 {
-    if (url.Contains(":"))
+    var urls = app.Configuration["ASPNETCORE_URLS"] ?? "";
+    if (string.IsNullOrEmpty(urls))
     {
-        var portPart = url.Split(':').LastOrDefault()?.Split('/').FirstOrDefault();
-        if (int.TryParse(portPart, out var parsedPort))
+        urls = "http://0.0.0.0:5017";
+    }
+    
+    var urlParts = urls.Split(';');
+    foreach (var url in urlParts)
+    {
+        if (url.Contains(":"))
         {
-            port = parsedPort;
-            break;
+            var parts = url.Split(':');
+            if (parts.Length >= 3)
+            {
+                var portStr = parts[2].Split('/')[0];
+                if (int.TryParse(portStr, out var parsedPort))
+                {
+                    port = parsedPort;
+                    break;
+                }
+            }
         }
     }
 }
+catch { }
 
 // Obter IP local
 string? localIp = null;
@@ -220,10 +233,11 @@ try
     {
         if (ip.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork)
         {
-            // Ignorar IPs de loopback e 127.x.x.x
-            if (!ip.ToString().StartsWith("127.") && !ip.ToString().StartsWith("169.254."))
+            // Ignorar IPs de loopback e link-local
+            var ipStr = ip.ToString();
+            if (!ipStr.StartsWith("127.") && !ipStr.StartsWith("169.254."))
             {
-                localIp = ip.ToString();
+                localIp = ipStr;
                 break;
             }
         }
@@ -231,19 +245,25 @@ try
 }
 catch { }
 
-// Mostrar informações no console
-Console.WriteLine();
-Console.WriteLine("========================================");
-Console.WriteLine("   SERVIDOR CHASSOS INICIADO");
-Console.WriteLine("========================================");
-Console.WriteLine();
-Console.WriteLine($"   Local:    http://localhost:{port}/");
-if (!string.IsNullOrEmpty(localIp))
+// Mostrar informações no console (após app.Run() iniciar, mas vamos mostrar antes)
+// Usar Task.Run para mostrar após o servidor estar pronto
+_ = Task.Run(async () =>
 {
-    Console.WriteLine($"   Rede:     http://{localIp}:{port}/");
-}
-Console.WriteLine();
-Console.WriteLine("========================================");
-Console.WriteLine();
+    await Task.Delay(500); // Aguardar servidor iniciar
+    Console.WriteLine();
+    Console.WriteLine("========================================");
+    Console.WriteLine("   ✓ SERVIDOR CHASSOS INICIADO");
+    Console.WriteLine("========================================");
+    Console.WriteLine();
+    Console.WriteLine($"   Local:    http://localhost:{port}/");
+    Console.WriteLine($"   Local:    http://127.0.0.1:{port}/");
+    if (!string.IsNullOrEmpty(localIp))
+    {
+        Console.WriteLine($"   Rede:     http://{localIp}:{port}/");
+    }
+    Console.WriteLine();
+    Console.WriteLine("========================================");
+    Console.WriteLine();
+});
 
 app.Run();
