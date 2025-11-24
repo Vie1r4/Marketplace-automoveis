@@ -1,8 +1,8 @@
 @model WebApplication1.ViewModels.ConversaViewModel
 @{
     ViewData["Title"] = "Conversa";
-    var userId = ViewBag.UserId != null ? (int)ViewBag.UserId : 0;
-    var isComprador = User.IsInRole("Comprador") || User.HasClaim("TipoUtilizador", "Comprador");
+    var userId = ViewBag.UserId != null ? ViewBag.UserId.ToString() : "";
+    var isComprador = User.IsInRole("Comprador");
     string nomeOutroUtilizador = isComprador ? Model.Conversa.Vendedor.NomeCompleto : Model.Conversa.Comprador.NomeCompleto;
 }
 

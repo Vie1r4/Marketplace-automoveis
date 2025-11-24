@@ -11,7 +11,8 @@ public partial class Admin
 {
     [Key]
     [Column("AdminID")]
-    public int AdminId { get; set; }
+    [StringLength(450)]
+    public string AdminId { get; set; } = null!; // Agora usa ApplicationUser.Id (string)
 
     [StringLength(150)]
     [Unicode(false)]
@@ -24,6 +25,5 @@ public partial class Admin
     public string? Telefone { get; set; }
 
     [ForeignKey("AdminId")]
-    [InverseProperty("Admin")]
-    public virtual Autenticado AdminNavigation { get; set; } = null!;
+    public virtual ApplicationUser? AdminNavigation { get; set; }
 }

@@ -13,7 +13,8 @@ public partial class LogAco
     public int LogId { get; set; }
 
     [Column("AuthID")]
-    public int? AuthId { get; set; }
+    [StringLength(450)]
+    public string? AuthId { get; set; } // Agora usa ApplicationUser.Id (string)
 
     [StringLength(255)]
     [Unicode(false)]
@@ -25,6 +26,5 @@ public partial class LogAco
     public DateTime? Timestamp { get; set; }
 
     [ForeignKey("AuthId")]
-    [InverseProperty("LogAcos")]
-    public virtual Autenticado? Auth { get; set; }
+    public virtual ApplicationUser? Auth { get; set; }
 }

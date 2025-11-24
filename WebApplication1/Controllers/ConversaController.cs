@@ -35,11 +35,11 @@ namespace WebApplication1.Controllers
         [HttpGet]
         public async Task<IActionResult> Iniciar(int? anuncioId = null, int? conversaId = null, int? propostaId = null)
         {
-            var userId = await UserMappingHelper.GetUserIdForControllersAsync(User, _context);
+            var userId = UserHelper.GetUserId(User);
             ViewBag.UserId = userId; // Passar userId para a view
             var tipoUtilizador = User.IsInRole("Vendedor") ? "Vendedor" : 
                                  User.IsInRole("Comprador") ? "Comprador" : 
-                                 User.FindFirstValue("TipoUtilizador");
+                                 User.IsInRole("Admin") ? "Admin" : "";
 
             Conversa? conversa = null;
 
@@ -266,7 +266,7 @@ namespace WebApplication1.Controllers
                 return Json(new { success = false, message = "A mensagem não pode estar vazia." });
             }
 
-            var userId = await UserMappingHelper.GetUserIdForControllersAsync(User, _context);
+            var userId = UserHelper.GetUserId(User);
 
             var conversa = await _context.Conversas
                 .Include(c => c.Anuncio)
@@ -311,27 +311,27 @@ namespace WebApplication1.Controllers
             // Enviar notificação por email ao destinatário
             try
             {
-                Autenticado? destinatario = null;
+                ApplicationUser? destinatario = null;
                 string nomeRemetente = "";
                 
                 if (conversa.CompradorId == userId)
                 {
                     // Remetente é comprador, destinatário é vendedor
                     destinatario = conversa.Vendedor?.VendedorNavigation;
-                    nomeRemetente = conversa.Comprador?.NomeCompleto ?? conversa.Comprador?.CompradorNavigation?.Username ?? "Comprador";
+                    nomeRemetente = conversa.Comprador?.NomeCompleto ?? conversa.Comprador?.CompradorNavigation?.UserName ?? "Comprador";
                 }
                 else
                 {
                     // Remetente é vendedor, destinatário é comprador
                     destinatario = conversa.Comprador?.CompradorNavigation;
-                    nomeRemetente = conversa.Vendedor?.NomeCompleto ?? conversa.Vendedor?.VendedorNavigation?.Username ?? "Vendedor";
+                    nomeRemetente = conversa.Vendedor?.NomeCompleto ?? conversa.Vendedor?.VendedorNavigation?.UserName ?? "Vendedor";
                 }
 
                 if (destinatario != null && !string.IsNullOrEmpty(destinatario.Email))
                 {
                     string nomeDestinatario = conversa.CompradorId == destinatarioId 
-                        ? (conversa.Comprador?.NomeCompleto ?? destinatario.Username ?? "Utilizador")
-                        : (conversa.Vendedor?.NomeCompleto ?? destinatario.Username ?? "Utilizador");
+                        ? (conversa.Comprador?.NomeCompleto ?? destinatario.UserName ?? "Utilizador")
+                        : (conversa.Vendedor?.NomeCompleto ?? destinatario.UserName ?? "Utilizador");
 
                     await _emailService.EnviarNotificacaoNovaMensagemAsync(
                         destinatario.Email,
@@ -357,7 +357,7 @@ namespace WebApplication1.Controllers
                     id = mensagemCompleta!.MensagemId,
                     conteudo = mensagemCompleta.Conteudo,
                     dataEnvio = mensagemCompleta.DataEnvio?.ToString("dd/MM/yyyy HH:mm"),
-                    remetenteNome = mensagemCompleta.Remetente.Username ?? mensagemCompleta.Remetente.Email
+                    remetenteNome = mensagemCompleta.Remetente.UserName ?? mensagemCompleta.Remetente.Email
                 }
             });
         }
@@ -369,11 +369,11 @@ namespace WebApplication1.Controllers
         [HttpGet]
         public async Task<IActionResult> Listar()
         {
-            var userId = await UserMappingHelper.GetUserIdForControllersAsync(User, _context);
+            var userId = UserHelper.GetUserId(User);
             ViewBag.UserId = userId; // Passar userId para a view
             var tipoUtilizador = User.IsInRole("Vendedor") ? "Vendedor" : 
                                  User.IsInRole("Comprador") ? "Comprador" : 
-                                 User.FindFirstValue("TipoUtilizador");
+                                 User.IsInRole("Admin") ? "Admin" : "";
 
             List<Conversa> conversas;
 
@@ -421,7 +421,7 @@ namespace WebApplication1.Controllers
         [HttpGet]
         public async Task<IActionResult> ObterMensagens(int conversaId)
         {
-            var userId = await UserMappingHelper.GetUserIdForControllersAsync(User, _context);
+            var userId = UserHelper.GetUserId(User);
 
             var conversa = await _context.Conversas
                 .FirstOrDefaultAsync(c => c.ConversaId == conversaId);
@@ -441,7 +441,7 @@ namespace WebApplication1.Controllers
                     conteudo = m.Conteudo,
                     dataEnvio = m.DataEnvio.HasValue ? m.DataEnvio.Value.ToString("dd/MM/yyyy HH:mm") : "",
                     remetenteId = m.RemetenteId,
-                    remetenteNome = m.Remetente.Username ?? m.Remetente.Email,
+                    remetenteNome = m.Remetente.UserName ?? m.Remetente.Email,
                     isMinhaMensagem = m.RemetenteId == userId
                 })
                 .ToListAsync();

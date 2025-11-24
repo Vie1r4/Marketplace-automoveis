@@ -17,10 +17,12 @@ public partial class Mensagem
     public int ConversaId { get; set; }
 
     [Column("RemetenteID")]
-    public int RemetenteId { get; set; }
+    [StringLength(450)]
+    public string RemetenteId { get; set; } = null!; // Agora usa ApplicationUser.Id (string)
 
     [Column("DestinatarioID")]
-    public int DestinatarioId { get; set; }
+    [StringLength(450)]
+    public string DestinatarioId { get; set; } = null!; // Agora usa ApplicationUser.Id (string)
 
     [Column("PropostaID")]
     public int? PropostaId { get; set; }
@@ -37,12 +39,10 @@ public partial class Mensagem
     public virtual Conversa Conversa { get; set; } = null!;
 
     [ForeignKey("DestinatarioId")]
-    [InverseProperty("MensagemDestinatarios")]
-    public virtual Autenticado Destinatario { get; set; } = null!;
+    public virtual ApplicationUser? Destinatario { get; set; }
 
     [ForeignKey("RemetenteId")]
-    [InverseProperty("MensagemRemetentes")]
-    public virtual Autenticado Remetente { get; set; } = null!;
+    public virtual ApplicationUser? Remetente { get; set; }
 
     [ForeignKey("PropostaId")]
     [InverseProperty("Mensagems")]

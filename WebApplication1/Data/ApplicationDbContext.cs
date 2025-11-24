@@ -18,7 +18,6 @@ namespace WebApplication1.Data
         // Tabelas do Marketplace
         public virtual DbSet<Admin> Admins { get; set; }
         public virtual DbSet<Anuncio> Anuncios { get; set; }
-        public virtual DbSet<Autenticado> Autenticados { get; set; }
         public virtual DbSet<AvaliacaoVendedor> AvaliacaoVendedors { get; set; }
         public virtual DbSet<Comprador> Compradors { get; set; }
         public virtual DbSet<Conversa> Conversas { get; set; }
@@ -33,7 +32,6 @@ namespace WebApplication1.Data
         public virtual DbSet<TipoCaixa> TipoCaixas { get; set; }
         public virtual DbSet<TipoCombustivel> TipoCombustivels { get; set; }
         public virtual DbSet<Vendedor> Vendedors { get; set; }
-        public virtual DbSet<UserMapping> UserMappings { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -48,9 +46,11 @@ namespace WebApplication1.Data
             modelBuilder.Entity<Admin>(entity =>
             {
                 entity.HasKey(e => e.AdminId).HasName("PK__Admin__719FE4E8104A6A5C");
-                entity.Property(e => e.AdminId).ValueGeneratedNever();
                 entity.Property(e => e.NivelAcesso).HasDefaultValue(1);
-                entity.HasOne(d => d.AdminNavigation).WithOne(p => p.Admin).HasConstraintName("FK__Admin__AdminID__4AB81AF0");
+                entity.HasOne(d => d.AdminNavigation)
+                    .WithMany()
+                    .HasForeignKey(d => d.AdminId)
+                    .OnDelete(DeleteBehavior.Cascade);
             });
 
             modelBuilder.Entity<Anuncio>(entity =>
@@ -95,12 +95,6 @@ namespace WebApplication1.Data
                         });
             });
 
-            modelBuilder.Entity<Autenticado>(entity =>
-            {
-                entity.HasKey(e => e.AuthId).HasName("PK__Autentic__12C15D338C1811F0");
-                entity.Property(e => e.DataRegisto).HasDefaultValueSql("(getdate())");
-                entity.Property(e => e.EstadoConta).HasDefaultValue("Ativo");
-            });
 
             modelBuilder.Entity<AvaliacaoVendedor>(entity =>
             {
@@ -124,8 +118,10 @@ namespace WebApplication1.Data
                 entity.HasIndex(e => e.Nif, "UQ_Comprador_NIF_NaoNulo")
                     .IsUnique()
                     .HasFilter("([NIF] IS NOT NULL)");
-                entity.Property(e => e.CompradorId).ValueGeneratedNever();
-                entity.HasOne(d => d.CompradorNavigation).WithOne(p => p.Comprador).HasConstraintName("FK__Comprador__Compr__52593CB8");
+                entity.HasOne(d => d.CompradorNavigation)
+                    .WithMany()
+                    .HasForeignKey(d => d.CompradorId)
+                    .OnDelete(DeleteBehavior.Cascade);
             });
 
             modelBuilder.Entity<Conversa>(entity =>
@@ -170,9 +166,10 @@ namespace WebApplication1.Data
             {
                 entity.HasKey(e => e.LogId).HasName("PK__LogAcoes__5E5499A89A0A960A");
                 entity.Property(e => e.Timestamp).HasDefaultValueSql("(getdate())");
-                entity.HasOne(d => d.Auth).WithMany(p => p.LogAcos)
-                    .OnDelete(DeleteBehavior.SetNull)
-                    .HasConstraintName("FK__LogAcoes__AuthID__0D7A0286");
+                entity.HasOne(d => d.Auth)
+                    .WithMany()
+                    .HasForeignKey(d => d.AuthId)
+                    .OnDelete(DeleteBehavior.SetNull);
             });
 
             modelBuilder.Entity<Marca>(entity =>
@@ -186,12 +183,14 @@ namespace WebApplication1.Data
                 entity.Property(e => e.DataEnvio).HasDefaultValueSql("(getdate())");
                 entity.Property(e => e.Lida).HasDefaultValue(false);
                 entity.HasOne(d => d.Conversa).WithMany(p => p.Mensagems).HasConstraintName("FK__Mensagem__Conver__07C12930");
-                entity.HasOne(d => d.Destinatario).WithMany(p => p.MensagemDestinatarios)
-                    .OnDelete(DeleteBehavior.ClientSetNull)
-                    .HasConstraintName("FK__Mensagem__Destin__09A971A2");
-                entity.HasOne(d => d.Remetente).WithMany(p => p.MensagemRemetentes)
-                    .OnDelete(DeleteBehavior.ClientSetNull)
-                    .HasConstraintName("FK__Mensagem__Remete__08B54D69");
+                entity.HasOne(d => d.Destinatario)
+                    .WithMany()
+                    .HasForeignKey(d => d.DestinatarioId)
+                    .OnDelete(DeleteBehavior.ClientSetNull);
+                entity.HasOne(d => d.Remetente)
+                    .WithMany()
+                    .HasForeignKey(d => d.RemetenteId)
+                    .OnDelete(DeleteBehavior.ClientSetNull);
             });
 
             modelBuilder.Entity<Modelo>(entity =>
@@ -229,10 +228,12 @@ namespace WebApplication1.Data
                 entity.HasIndex(e => e.Nif, "UQ_Vendedor_NIF_NaoNulo")
                     .IsUnique()
                     .HasFilter("([NIF] IS NOT NULL)");
-                entity.Property(e => e.VendedorId).ValueGeneratedNever();
                 entity.Property(e => e.RatingMedio).HasDefaultValueSql("((0.00))");
                 entity.Property(e => e.TotalAvaliacoes).HasDefaultValue(0);
-                entity.HasOne(d => d.VendedorNavigation).WithOne(p => p.Vendedor).HasConstraintName("FK__Vendedor__Vended__4F7CD00D");
+                entity.HasOne(d => d.VendedorNavigation)
+                    .WithMany()
+                    .HasForeignKey(d => d.VendedorId)
+                    .OnDelete(DeleteBehavior.Cascade);
             });
         }
     }

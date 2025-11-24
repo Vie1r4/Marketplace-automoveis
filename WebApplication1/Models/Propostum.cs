@@ -16,7 +16,8 @@ public partial class Propostum
     public int AnuncioId { get; set; }
 
     [Column("CompradorID")]
-    public int CompradorId { get; set; }
+    [StringLength(450)]
+    public string CompradorId { get; set; } = null!; // Agora usa ApplicationUser.Id (string)
 
     [Column(TypeName = "decimal(10, 2)")]
     public decimal ValorProposta { get; set; }

@@ -97,7 +97,7 @@
                     }
 
                     @* Botões de Ação para Compradores *@
-                    @if (User.Identity?.IsAuthenticated == true && (User.IsInRole("Comprador") || User.HasClaim("TipoUtilizador", "Comprador")))
+                    @if (User.Identity?.IsAuthenticated == true && User.IsInRole("Comprador"))
                     {
                         <div class="mt-3">
                             @* Botão Favorito *@
@@ -128,13 +128,13 @@
                             </a>
                         </div>
                     }
-                    else if (User.Identity?.IsAuthenticated == true && (User.IsInRole("Vendedor") || User.HasClaim("TipoUtilizador", "Vendedor")))
+                    else if (User.Identity?.IsAuthenticated == true && User.IsInRole("Vendedor"))
                     {
                         @* Se for o próprio vendedor, mostrar botões de gestão *@
                         @* Usar ViewBag.VendedorId que já foi calculado no controller *@
-                        var vendedorId = ViewBag.VendedorId != null ? (int)ViewBag.VendedorId : 0;
+                        var vendedorId = ViewBag.VendedorId != null ? ViewBag.VendedorId.ToString() : "";
                         
-                        if (vendedorId > 0 && Model.VendedorId == vendedorId)
+                        if (!string.IsNullOrEmpty(vendedorId) && Model.VendedorId == vendedorId)
                         {
                             <div class="mt-3">
                                 @* Estatísticas do Anúncio *@
@@ -397,7 +397,7 @@
 @section Scripts {
     <script>
         // Função para verificar se o anúncio está nos favoritos ao carregar a página
-        @if (User.Identity?.IsAuthenticated == true && (User.IsInRole("Comprador") || User.HasClaim("TipoUtilizador", "Comprador")))
+        @if (User.Identity?.IsAuthenticated == true && User.IsInRole("Comprador"))
         {
             <text>
             $(document).ready(function() {

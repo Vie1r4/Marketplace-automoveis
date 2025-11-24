@@ -13,7 +13,7 @@ namespace WebApplication1.Services
         /// <param name="authId">ID do utilizador que executou a ação (opcional)</param>
         /// <param name="acao">Descrição da ação (ex: "Criar Anúncio", "Bloquear Utilizador")</param>
         /// <param name="detalhes">Detalhes adicionais sobre a ação</param>
-        Task LogActionAsync(int? authId, string acao, string? detalhes = null);
+        Task LogActionAsync(string? authId, string acao, string? detalhes = null);
     }
 }
 

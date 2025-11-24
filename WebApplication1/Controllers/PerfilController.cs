@@ -25,7 +25,7 @@ namespace WebApplication1.Controllers
         // --- [GET] /Perfil/Index ---
         public async Task<IActionResult> Index()
         {
-            var userId = await UserMappingHelper.GetUserIdForControllersAsync(User, _context);
+            var userId = UserHelper.GetUserId(User);
             var vendedor = await _context.Vendedors.FindAsync(userId);
 
             if (vendedor == null)
@@ -125,7 +125,7 @@ namespace WebApplication1.Controllers
         // [Bind(Prefix = "FormularioPerfil")] -> Esta é a correção que fizemos
         public async Task<IActionResult> EditarPerfil([Bind(Prefix = "FormularioPerfil")] EditarPerfilViewModel form)
         {
-            var userId = await UserMappingHelper.GetUserIdForControllersAsync(User, _context);
+            var userId = UserHelper.GetUserId(User);
 
             if (!ModelState.IsValid)
             {

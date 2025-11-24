@@ -34,7 +34,7 @@
 
                 <div class="navbar-collapse collapse d-lg-inline-flex justify-content-between">
                     <ul class="navbar-nav flex-grow-1">
-                        @if (User.Identity != null && User.Identity.IsAuthenticated && (User.IsInRole("Vendedor") || User.HasClaim("TipoUtilizador", "Vendedor")))
+                        @if (User.Identity != null && User.Identity.IsAuthenticated && User.IsInRole("Vendedor"))
                         {
                             <li class="nav-item">
                                 <a class="nav-link" asp-area="" asp-controller="Anuncio" asp-action="Create">
@@ -47,7 +47,7 @@
                                 </a>
                             </li>
                         }
-                        @if (User.Identity != null && User.Identity.IsAuthenticated && (User.IsInRole("Comprador") || User.HasClaim("TipoUtilizador", "Comprador")))
+                        @if (User.Identity != null && User.Identity.IsAuthenticated && User.IsInRole("Comprador"))
                         {
                             <li class="nav-item">
                                 <a class="nav-link" asp-controller="Favorito" asp-action="Index">
@@ -65,7 +65,7 @@
                     <ul class="navbar-nav">
                         @if (User.Identity != null && User.Identity.IsAuthenticated)
                         {
-                            @if (User.IsInRole("Admin") || User.HasClaim("TipoUtilizador", "Admin"))
+                            @if (User.IsInRole("Admin"))
                             {
                                 <li class="nav-item">
                                     <a class="nav-link" asp-controller="Admin" asp-action="Index">
@@ -80,7 +80,7 @@
                                     <span class="d-none d-md-inline">@(User.Identity.Name ?? "Utilizador")</span>
                                 </a>
                                 <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
-                                    @if (User.IsInRole("Vendedor") || User.HasClaim("TipoUtilizador", "Vendedor"))
+                                    @if (User.IsInRole("Vendedor"))
                                     {
                                         <li>
                                             <a class="dropdown-item" asp-controller="Perfil" asp-action="Index">
@@ -88,7 +88,7 @@
                                             </a>
                                         </li>
                                     }
-                                    else if (User.IsInRole("Comprador") || User.HasClaim("TipoUtilizador", "Comprador"))
+                                    else if (User.IsInRole("Comprador"))
                                     {
                                         <li>
                                             <a class="dropdown-item" asp-controller="Comprador" asp-action="Index">

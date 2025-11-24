@@ -14,7 +14,8 @@ public partial class Anuncio
     public int AnuncioId { get; set; }
 
     [Column("VendedorID")]
-    public int VendedorId { get; set; }
+    [StringLength(450)]
+    public string VendedorId { get; set; } = null!; // Agora usa ApplicationUser.Id (string)
 
     [StringLength(200)]
     [Unicode(false)]

@@ -56,7 +56,7 @@ namespace WebApplication1.Controllers
                 return View(viewModel);
             }
 
-            var vendedorId = await UserMappingHelper.GetUserIdForControllersAsync(User, _context);
+            var vendedorId = UserHelper.GetUserId(User);
 
             var marcaNome = await _context.Marcas.Where(m => m.MarcaId == viewModel.MarcaId).Select(m => m.Nome).FirstOrDefaultAsync();
             var modeloNome = await _context.Modelos.Where(m => m.ModeloId == viewModel.ModeloId).Select(m => m.Nome).FirstOrDefaultAsync();
@@ -136,7 +136,7 @@ namespace WebApplication1.Controllers
                 return NotFound();
             }
 
-            var vendedorId = await UserMappingHelper.GetUserIdForControllersAsync(User, _context);
+            var vendedorId = UserHelper.GetUserId(User);
             if (anuncio.VendedorId != vendedorId)
             {
                 return Forbid(); // Não é o dono
@@ -206,7 +206,7 @@ namespace WebApplication1.Controllers
                 return NotFound();
             }
 
-            var vendedorId = await UserMappingHelper.GetUserIdForControllersAsync(User, _context);
+            var vendedorId = UserHelper.GetUserId(User);
             if (anuncio.VendedorId != vendedorId)
             {
                 return Forbid();
@@ -296,11 +296,11 @@ namespace WebApplication1.Controllers
             }
 
             // Se for o vendedor dono do anúncio, passar estatísticas
-            if (User.Identity?.IsAuthenticated == true && (User.IsInRole("Vendedor") || User.HasClaim("TipoUtilizador", "Vendedor")))
+            if (User.Identity?.IsAuthenticated == true && User.IsInRole("Vendedor"))
             {
-                var vendedorId = await UserMappingHelper.GetUserIdForControllersAsync(User, _context);
+                var vendedorId = UserHelper.GetUserId(User);
                 ViewBag.VendedorId = vendedorId; // Passar vendedorId para a view
-                if (vendedorId > 0)
+                if (!string.IsNullOrEmpty(vendedorId))
                 {
                     if (anuncio.VendedorId == vendedorId)
                     {
@@ -314,14 +314,14 @@ namespace WebApplication1.Controllers
             }
             else
             {
-                ViewBag.VendedorId = 0; // Garantir que está definido mesmo quando não é vendedor
+                ViewBag.VendedorId = ""; // Garantir que está definido mesmo quando não é vendedor
             }
 
             // Verificar se o comprador logado já tem proposta pendente para este anúncio
-            if (User.Identity?.IsAuthenticated == true && (User.IsInRole("Comprador") || User.HasClaim("TipoUtilizador", "Comprador")))
+            if (User.Identity?.IsAuthenticated == true && User.IsInRole("Comprador"))
             {
-                var compradorId = await UserMappingHelper.GetUserIdForControllersAsync(User, _context);
-                if (compradorId > 0)
+                var compradorId = UserHelper.GetUserId(User);
+                if (!string.IsNullOrEmpty(compradorId))
                 {
                     var propostaPendente = await _context.Proposta
                         .FirstOrDefaultAsync(p => p.CompradorId == compradorId && 
@@ -351,7 +351,7 @@ namespace WebApplication1.Controllers
 
             if (anuncio == null) return NotFound();
 
-            var vendedorId = await UserMappingHelper.GetUserIdForControllersAsync(User, _context);
+            var vendedorId = UserHelper.GetUserId(User);
             if (anuncio.VendedorId != vendedorId) return Forbid();
 
             return View(anuncio);
@@ -369,7 +369,7 @@ namespace WebApplication1.Controllers
 
             if (anuncio == null) return NotFound();
 
-            var vendedorId = await UserMappingHelper.GetUserIdForControllersAsync(User, _context);
+            var vendedorId = UserHelper.GetUserId(User);
             if (anuncio.VendedorId != vendedorId) return Forbid();
 
             // 1. Apagar mensagens relacionadas às conversas deste anúncio

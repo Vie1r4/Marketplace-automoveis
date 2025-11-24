@@ -85,34 +85,10 @@ namespace WebApplication1.Controllers
                     // Adicionar ao role Admin
                     await _userManager.AddToRoleAsync(user, "Admin");
 
-                    // Criar UserMapping
-                    var userMapping = new UserMapping
-                    {
-                        IdentityUserId = user.Id,
-                        TipoUtilizador = "Admin"
-                    };
-                    _context.UserMappings.Add(userMapping);
-
-                    // Criar Autenticado para compatibilidade
-                    var autenticado = new Autenticado
-                    {
-                        Email = user.Email!,
-                        Username = user.UserName,
-                        PasswordHash = "MIGRATED_TO_IDENTITY",
-                        TipoUtilizador = "Admin",
-                        EstadoConta = "Ativo",
-                        DataRegisto = DateTime.UtcNow
-                    };
-                    _context.Autenticados.Add(autenticado);
-                    await _context.SaveChangesAsync();
-
-                    userMapping.OldAuthId = autenticado.AuthId;
-                    await _context.SaveChangesAsync();
-
-                    // Criar Admin
+                    // Criar Admin usando user.Id (string) diretamente
                     var admin = new Admin
                     {
-                        AdminId = autenticado.AuthId,
+                        AdminId = user.Id, // Usar ID do Identity (string)
                         NomeCompleto = user.NomeCompleto ?? user.UserName!,
                         NivelAcesso = 1
                     };
@@ -120,7 +96,7 @@ namespace WebApplication1.Controllers
                     await _context.SaveChangesAsync();
 
                     TempData["SuccessMessage"] = "Conta de administrador criada com sucesso! Pode fazer login agora.";
-                    return RedirectToAction("Login", "Account");
+                    return Redirect("/Identity/Account/Login");
                 }
 
                 foreach (var error in result.Errors)
@@ -211,18 +187,11 @@ namespace WebApplication1.Controllers
                 var roles = await _userManager.GetRolesAsync(user);
                 var role = roles.FirstOrDefault() ?? "N/A";
                 
-                var userMapping = await _context.UserMappings
-                    .FirstOrDefaultAsync(m => m.IdentityUserId == user.Id);
-
-                var totalAnuncios = 0;
-                var totalPropostas = 0;
-                if (userMapping?.OldAuthId.HasValue == true)
-                {
-                    totalAnuncios = await _context.Anuncios
-                        .CountAsync(a => a.VendedorId == userMapping.OldAuthId.Value);
-                    totalPropostas = await _context.Proposta
-                        .CountAsync(p => p.CompradorId == userMapping.OldAuthId.Value);
-                }
+                // Usar diretamente user.Id (string) para buscar dados
+                var totalAnuncios = await _context.Anuncios
+                    .CountAsync(a => a.VendedorId == user.Id);
+                var totalPropostas = await _context.Proposta
+                    .CountAsync(p => p.CompradorId == user.Id);
 
                 userInfos.Add(new UserInfo
                 {
@@ -234,7 +203,6 @@ namespace WebApplication1.Controllers
                     EstadoConta = user.EstadoConta,
                     DataRegisto = user.DataRegisto,
                     UltimoLogin = user.UltimoLogin,
-                    OldAuthId = userMapping?.OldAuthId,
                     TotalAnuncios = totalAnuncios,
                     TotalPropostas = totalPropostas
                 });
@@ -266,39 +234,30 @@ namespace WebApplication1.Controllers
             }
 
             var roles = await _userManager.GetRolesAsync(user);
-            var userMapping = await _context.UserMappings
-                .FirstOrDefaultAsync(m => m.IdentityUserId == user.Id);
 
-            var anuncios = new List<Anuncio>();
-            var propostas = new List<Propostum>();
-            var conversas = new List<Conversa>();
+            // Usar diretamente user.Id (string) para buscar dados
+            var anuncios = await _context.Anuncios
+                .Include(a => a.Modelo).ThenInclude(m => m.Marca)
+                .Include(a => a.Vendedor)
+                .Where(a => a.VendedorId == user.Id)
+                .ToListAsync();
 
-            if (userMapping?.OldAuthId.HasValue == true)
-            {
-                anuncios = await _context.Anuncios
-                    .Include(a => a.Modelo).ThenInclude(m => m.Marca)
-                    .Include(a => a.Vendedor)
-                    .Where(a => a.VendedorId == userMapping.OldAuthId.Value)
-                    .ToListAsync();
+            var propostas = await _context.Proposta
+                .Include(p => p.Anuncio).ThenInclude(a => a.Modelo).ThenInclude(m => m.Marca)
+                .Where(p => p.CompradorId == user.Id)
+                .ToListAsync();
 
-                propostas = await _context.Proposta
-                    .Include(p => p.Anuncio).ThenInclude(a => a.Modelo).ThenInclude(m => m.Marca)
-                    .Where(p => p.CompradorId == userMapping.OldAuthId.Value)
-                    .ToListAsync();
-
-                conversas = await _context.Conversas
-                    .Include(c => c.Anuncio)
-                    .Where(c => c.CompradorId == userMapping.OldAuthId.Value || 
-                               c.VendedorId == userMapping.OldAuthId.Value)
-                    .ToListAsync();
-            }
+            var conversas = await _context.Conversas
+                .Include(c => c.Anuncio)
+                .Where(c => c.CompradorId == user.Id || 
+                           c.VendedorId == user.Id)
+                .ToListAsync();
 
             ViewBag.User = user;
             ViewBag.Roles = roles;
             ViewBag.Anuncios = anuncios;
             ViewBag.Propostas = propostas;
             ViewBag.Conversas = conversas;
-            ViewBag.UserMapping = userMapping;
 
             return View();
         }
@@ -326,11 +285,8 @@ namespace WebApplication1.Controllers
 
             if (result.Succeeded)
             {
-                // Nota: não atualizamos mais a tabela legacy Autenticado.EstadoConta
-                // para evitar conflitos com o CHECK constraint existente na base de dados.
-                // O bloqueio efetivo é feito via Identity (LockoutEnd / EstadoConta).
                 // Registrar ação no log
-                var adminAuthId = await UserMappingHelper.GetUserIdForControllersAsync(User, _context);
+                var adminAuthId = UserHelper.GetUserId(User);
                 await _loggingService.LogActionAsync(adminAuthId, "Bloquear Utilizador", $"Utilizador bloqueado: {user.Email} (ID: {user.Id})");
 
                 return Json(new { success = true, message = "Utilizador bloqueado com sucesso." });
@@ -356,10 +312,8 @@ namespace WebApplication1.Controllers
 
             if (result.Succeeded)
             {
-                // Nota: tal como em BlockUser, não mexemos na tabela legacy Autenticado
-                // para não violar o CHECK constraint existente. O estado real é controlado em Identity.
                 // Registrar ação no log
-                var adminAuthId = await UserMappingHelper.GetUserIdForControllersAsync(User, _context);
+                var adminAuthId = UserHelper.GetUserId(User);
                 await _loggingService.LogActionAsync(adminAuthId, "Desbloquear Utilizador", $"Utilizador desbloqueado: {user.Email} (ID: {user.Id})");
 
                 return Json(new { success = true, message = "Utilizador desbloqueado com sucesso." });
@@ -392,23 +346,18 @@ namespace WebApplication1.Controllers
                 return Json(new { success = false, message = "Não pode apagar o último administrador do sistema." });
             }
 
-            // Apagar dados relacionados
-            var userMapping = await _context.UserMappings
-                .FirstOrDefaultAsync(m => m.IdentityUserId == user.Id);
+            // Apagar dados relacionados usando user.Id (string) diretamente
+            var userId = user.Id;
 
-            if (userMapping?.OldAuthId.HasValue == true)
-            {
-                var oldAuthId = userMapping.OldAuthId.Value;
-
-                // 1. Apagar anúncios do vendedor (com todas as dependências)
-                var anuncios = await _context.Anuncios
-                    .Include(a => a.ImagemAnuncios)
-                    .Include(a => a.Conversas)
-                    .Include(a => a.Favoritos)
-                    .Include(a => a.Proposta)
-                    .Include(a => a.AvaliacaoVendedors)
-                    .Where(a => a.VendedorId == oldAuthId)
-                    .ToListAsync();
+            // 1. Apagar anúncios do vendedor (com todas as dependências)
+            var anuncios = await _context.Anuncios
+                .Include(a => a.ImagemAnuncios)
+                .Include(a => a.Conversas)
+                .Include(a => a.Favoritos)
+                .Include(a => a.Proposta)
+                .Include(a => a.AvaliacaoVendedors)
+                .Where(a => a.VendedorId == userId)
+                .ToListAsync();
 
                 foreach (var anuncio in anuncios)
                 {
@@ -446,93 +395,81 @@ namespace WebApplication1.Controllers
                 _context.Anuncios.RemoveRange(anuncios);
                 await _context.SaveChangesAsync();
 
-                // 2. Apagar propostas do comprador (que não foram apagadas acima)
-                var propostas = await _context.Proposta
-                    .Include(p => p.Mensagems)
-                    .Where(p => p.CompradorId == oldAuthId)
-                    .ToListAsync();
+            // 2. Apagar propostas do comprador (que não foram apagadas acima)
+            var propostas = await _context.Proposta
+                .Include(p => p.Mensagems)
+                .Where(p => p.CompradorId == userId)
+                .ToListAsync();
                 
-                // Apagar mensagens relacionadas às propostas primeiro
-                foreach (var proposta in propostas)
+            // Apagar mensagens relacionadas às propostas primeiro
+            foreach (var proposta in propostas)
+            {
+                if (proposta.Mensagems.Any())
                 {
-                    if (proposta.Mensagems.Any())
-                    {
-                        _context.Mensagems.RemoveRange(proposta.Mensagems);
-                    }
+                    _context.Mensagems.RemoveRange(proposta.Mensagems);
                 }
-                await _context.SaveChangesAsync();
+            }
+            await _context.SaveChangesAsync();
+            
+            // Apagar propostas
+            _context.Proposta.RemoveRange(propostas);
+            await _context.SaveChangesAsync();
+
+            // 3. Apagar conversas restantes (que não foram apagadas acima)
+            var conversasRestantes = await _context.Conversas
+                .Where(c => c.CompradorId == userId || c.VendedorId == userId)
+                .ToListAsync();
                 
-                // Apagar propostas
-                _context.Proposta.RemoveRange(propostas);
-                await _context.SaveChangesAsync();
-
-                // 3. Apagar conversas restantes (que não foram apagadas acima)
-                var conversasRestantes = await _context.Conversas
-                    .Where(c => c.CompradorId == oldAuthId || c.VendedorId == oldAuthId)
+            // Apagar mensagens dessas conversas primeiro
+            var conversasRestantesIds = conversasRestantes.Select(c => c.ConversaId).ToList();
+            if (conversasRestantesIds.Any())
+            {
+                var mensagensRestantes = await _context.Mensagems
+                    .Where(m => conversasRestantesIds.Contains(m.ConversaId))
                     .ToListAsync();
-                
-                // Apagar mensagens dessas conversas primeiro
-                var conversasRestantesIds = conversasRestantes.Select(c => c.ConversaId).ToList();
-                if (conversasRestantesIds.Any())
-                {
-                    var mensagensRestantes = await _context.Mensagems
-                        .Where(m => conversasRestantesIds.Contains(m.ConversaId))
-                        .ToListAsync();
-                    _context.Mensagems.RemoveRange(mensagensRestantes);
-                    await _context.SaveChangesAsync();
-                }
-                
-                // Apagar conversas
-                _context.Conversas.RemoveRange(conversasRestantes);
-                await _context.SaveChangesAsync();
-
-                // Apagar favoritos
-                var favoritos = await _context.Favoritos
-                    .Where(f => f.CompradorId == oldAuthId)
-                    .ToListAsync();
-                _context.Favoritos.RemoveRange(favoritos);
-
-                // Apagar avaliações
-                var avaliacoes = await _context.AvaliacaoVendedors
-                    .Where(a => a.VendedorId == oldAuthId || a.CompradorId == oldAuthId)
-                    .ToListAsync();
-                _context.AvaliacaoVendedors.RemoveRange(avaliacoes);
-
-                // Apagar perfis
-                var vendedor = await _context.Vendedors
-                    .FirstOrDefaultAsync(v => v.VendedorId == oldAuthId);
-                if (vendedor != null)
-                {
-                    _context.Vendedors.Remove(vendedor);
-                }
-
-                var comprador = await _context.Compradors
-                    .FirstOrDefaultAsync(c => c.CompradorId == oldAuthId);
-                if (comprador != null)
-                {
-                    _context.Compradors.Remove(comprador);
-                }
-
-                var admin = await _context.Admins
-                    .FirstOrDefaultAsync(a => a.AdminId == oldAuthId);
-                if (admin != null)
-                {
-                    _context.Admins.Remove(admin);
-                }
-
-                // Apagar Autenticado
-                var autenticado = await _context.Autenticados
-                    .FirstOrDefaultAsync(a => a.AuthId == oldAuthId);
-                if (autenticado != null)
-                {
-                    _context.Autenticados.Remove(autenticado);
-                }
-
-                // Apagar UserMapping
-                _context.UserMappings.Remove(userMapping);
-
+                _context.Mensagems.RemoveRange(mensagensRestantes);
                 await _context.SaveChangesAsync();
             }
+            
+            // Apagar conversas
+            _context.Conversas.RemoveRange(conversasRestantes);
+            await _context.SaveChangesAsync();
+
+            // Apagar favoritos
+            var favoritos = await _context.Favoritos
+                .Where(f => f.CompradorId == userId)
+                .ToListAsync();
+            _context.Favoritos.RemoveRange(favoritos);
+
+            // Apagar avaliações
+            var avaliacoes = await _context.AvaliacaoVendedors
+                .Where(a => a.VendedorId == userId || a.CompradorId == userId)
+                .ToListAsync();
+            _context.AvaliacaoVendedors.RemoveRange(avaliacoes);
+
+            // Apagar perfis
+            var vendedor = await _context.Vendedors
+                .FirstOrDefaultAsync(v => v.VendedorId == userId);
+            if (vendedor != null)
+            {
+                _context.Vendedors.Remove(vendedor);
+            }
+
+            var comprador = await _context.Compradors
+                .FirstOrDefaultAsync(c => c.CompradorId == userId);
+            if (comprador != null)
+            {
+                _context.Compradors.Remove(comprador);
+            }
+
+            var admin = await _context.Admins
+                .FirstOrDefaultAsync(a => a.AdminId == userId);
+            if (admin != null)
+            {
+                _context.Admins.Remove(admin);
+            }
+
+            await _context.SaveChangesAsync();
 
             // Apagar utilizador do Identity
             var userEmail = user.Email; // Guardar antes de apagar
@@ -540,7 +477,7 @@ namespace WebApplication1.Controllers
             if (result.Succeeded)
             {
                 // Registrar ação no log
-                var adminAuthId = await UserMappingHelper.GetUserIdForControllersAsync(User, _context);
+                var adminAuthId = UserHelper.GetUserId(User);
                 await _loggingService.LogActionAsync(adminAuthId, "Apagar Utilizador", $"Utilizador apagado: {userEmail} (ID: {id})");
 
                 return Json(new { success = true, message = "Utilizador apagado com sucesso." });
@@ -624,7 +561,7 @@ namespace WebApplication1.Controllers
             await _context.SaveChangesAsync();
 
             // Registrar ação no log
-            var adminAuthId = await UserMappingHelper.GetUserIdForControllersAsync(User, _context);
+            var adminAuthId = UserHelper.GetUserId(User);
             await _loggingService.LogActionAsync(adminAuthId, "Rejeitar Anúncio", $"Anúncio rejeitado: {anuncio.Titulo} (ID: {id})");
 
             return Json(new { success = true, message = "Anúncio rejeitado com sucesso." });
@@ -686,7 +623,7 @@ namespace WebApplication1.Controllers
                 await _context.SaveChangesAsync();
 
                 // Registrar ação no log
-                var adminAuthId = await UserMappingHelper.GetUserIdForControllersAsync(User, _context);
+                var adminAuthId = UserHelper.GetUserId(User);
                 await _loggingService.LogActionAsync(adminAuthId, "Apagar Anúncio (Admin)", $"Anúncio apagado por admin: {tituloAnuncio} (ID: {id})");
 
                 return Json(new { success = true, message = "Anúncio apagado com sucesso." });
@@ -768,7 +705,7 @@ namespace WebApplication1.Controllers
                 query = query.Where(l =>
                     (l.Auth != null && (
                         (l.Auth.Email != null && l.Auth.Email.Contains(term)) ||
-                        (l.Auth.Username != null && l.Auth.Username.Contains(term))
+                        (l.Auth.UserName != null && l.Auth.UserName.Contains(term))
                     )) ||
                     (l.Acao != null && l.Acao.Contains(term)) ||
                     (l.Detalhes != null && l.Detalhes.Contains(term))
@@ -856,11 +793,6 @@ namespace WebApplication1.Controllers
                     return RedirectToAction("Index");
                 }
 
-                var chassosUserMapping = await _context.UserMappings
-                    .FirstOrDefaultAsync(m => m.IdentityUserId == chassosUser.Id);
-
-                var chassosOldAuthId = chassosUserMapping?.OldAuthId;
-
                 // Obter todos os utilizadores exceto chassos
                 var usersToDelete = await _userManager.Users
                     .Where(u => u.Id != chassosUser.Id)
@@ -870,22 +802,17 @@ namespace WebApplication1.Controllers
 
                 foreach (var user in usersToDelete)
                 {
-                    var userMapping = await _context.UserMappings
-                        .FirstOrDefaultAsync(m => m.IdentityUserId == user.Id);
+                    var userId = user.Id;
 
-                    if (userMapping?.OldAuthId.HasValue == true)
-                    {
-                        var oldAuthId = userMapping.OldAuthId.Value;
-
-                        // Apagar anúncios do vendedor (com todas as dependências)
-                        var anuncios = await _context.Anuncios
-                            .Include(a => a.ImagemAnuncios)
-                            .Include(a => a.Conversas)
-                            .Include(a => a.Favoritos)
-                            .Include(a => a.Proposta)
-                            .Include(a => a.AvaliacaoVendedors)
-                            .Where(a => a.VendedorId == oldAuthId)
-                            .ToListAsync();
+                    // Apagar anúncios do vendedor (com todas as dependências)
+                    var anuncios = await _context.Anuncios
+                        .Include(a => a.ImagemAnuncios)
+                        .Include(a => a.Conversas)
+                        .Include(a => a.Favoritos)
+                        .Include(a => a.Proposta)
+                        .Include(a => a.AvaliacaoVendedors)
+                        .Where(a => a.VendedorId == userId)
+                        .ToListAsync();
 
                         foreach (var anuncio in anuncios)
                         {
@@ -923,88 +850,77 @@ namespace WebApplication1.Controllers
                         _context.Anuncios.RemoveRange(anuncios);
                         await _context.SaveChangesAsync();
 
-                        // Apagar propostas do comprador
-                        var propostas = await _context.Proposta
-                            .Include(p => p.Mensagems)
-                            .Where(p => p.CompradorId == oldAuthId)
+                    // Apagar propostas do comprador
+                    var propostas = await _context.Proposta
+                        .Include(p => p.Mensagems)
+                        .Where(p => p.CompradorId == userId)
+                        .ToListAsync();
+                    
+                    foreach (var proposta in propostas)
+                    {
+                        if (proposta.Mensagems.Any())
+                        {
+                            _context.Mensagems.RemoveRange(proposta.Mensagems);
+                        }
+                    }
+                    await _context.SaveChangesAsync();
+                    
+                    _context.Proposta.RemoveRange(propostas);
+                    await _context.SaveChangesAsync();
+
+                    // Apagar conversas restantes
+                    var conversasRestantes = await _context.Conversas
+                        .Where(c => c.CompradorId == userId || c.VendedorId == userId)
+                        .ToListAsync();
+                        
+                    var conversasRestantesIds = conversasRestantes.Select(c => c.ConversaId).ToList();
+                    if (conversasRestantesIds.Any())
+                    {
+                        var mensagensRestantes = await _context.Mensagems
+                            .Where(m => conversasRestantesIds.Contains(m.ConversaId))
                             .ToListAsync();
-                        
-                        foreach (var proposta in propostas)
-                        {
-                            if (proposta.Mensagems.Any())
-                            {
-                                _context.Mensagems.RemoveRange(proposta.Mensagems);
-                            }
-                        }
-                        await _context.SaveChangesAsync();
-                        
-                        _context.Proposta.RemoveRange(propostas);
-                        await _context.SaveChangesAsync();
-
-                        // Apagar conversas restantes
-                        var conversasRestantes = await _context.Conversas
-                            .Where(c => c.CompradorId == oldAuthId || c.VendedorId == oldAuthId)
-                            .ToListAsync();
-                        
-                        var conversasRestantesIds = conversasRestantes.Select(c => c.ConversaId).ToList();
-                        if (conversasRestantesIds.Any())
-                        {
-                            var mensagensRestantes = await _context.Mensagems
-                                .Where(m => conversasRestantesIds.Contains(m.ConversaId))
-                                .ToListAsync();
-                            _context.Mensagems.RemoveRange(mensagensRestantes);
-                            await _context.SaveChangesAsync();
-                        }
-                        
-                        _context.Conversas.RemoveRange(conversasRestantes);
-                        await _context.SaveChangesAsync();
-
-                        // Apagar favoritos
-                        var favoritos = await _context.Favoritos
-                            .Where(f => f.CompradorId == oldAuthId)
-                            .ToListAsync();
-                        _context.Favoritos.RemoveRange(favoritos);
-                        
-                        // Apagar avaliações
-                        var avaliacoes = await _context.AvaliacaoVendedors
-                            .Where(a => a.VendedorId == oldAuthId || a.CompradorId == oldAuthId)
-                            .ToListAsync();
-                        _context.AvaliacaoVendedors.RemoveRange(avaliacoes);
-                        
-                        // Apagar perfis
-                        var vendedor = await _context.Vendedors
-                            .FirstOrDefaultAsync(v => v.VendedorId == oldAuthId);
-                        if (vendedor != null)
-                        {
-                            _context.Vendedors.Remove(vendedor);
-                        }
-
-                        var comprador = await _context.Compradors
-                            .FirstOrDefaultAsync(c => c.CompradorId == oldAuthId);
-                        if (comprador != null)
-                        {
-                            _context.Compradors.Remove(comprador);
-                        }
-
-                        var admin = await _context.Admins
-                            .FirstOrDefaultAsync(a => a.AdminId == oldAuthId);
-                        if (admin != null)
-                        {
-                            _context.Admins.Remove(admin);
-                        }
-
-                        // Apagar Autenticado
-                        var autenticado = await _context.Autenticados
-                            .FirstOrDefaultAsync(a => a.AuthId == oldAuthId);
-                        if (autenticado != null)
-                        {
-                            _context.Autenticados.Remove(autenticado);
-                        }
-
-                        // Apagar UserMapping
-                        _context.UserMappings.Remove(userMapping);
+                        _context.Mensagems.RemoveRange(mensagensRestantes);
                         await _context.SaveChangesAsync();
                     }
+                    
+                    _context.Conversas.RemoveRange(conversasRestantes);
+                    await _context.SaveChangesAsync();
+
+                    // Apagar favoritos
+                    var favoritos = await _context.Favoritos
+                        .Where(f => f.CompradorId == userId)
+                        .ToListAsync();
+                    _context.Favoritos.RemoveRange(favoritos);
+                    
+                    // Apagar avaliações
+                    var avaliacoes = await _context.AvaliacaoVendedors
+                        .Where(a => a.VendedorId == userId || a.CompradorId == userId)
+                        .ToListAsync();
+                    _context.AvaliacaoVendedors.RemoveRange(avaliacoes);
+                    
+                    // Apagar perfis
+                    var vendedor = await _context.Vendedors
+                        .FirstOrDefaultAsync(v => v.VendedorId == userId);
+                    if (vendedor != null)
+                    {
+                        _context.Vendedors.Remove(vendedor);
+                    }
+
+                    var comprador = await _context.Compradors
+                        .FirstOrDefaultAsync(c => c.CompradorId == userId);
+                    if (comprador != null)
+                    {
+                        _context.Compradors.Remove(comprador);
+                    }
+
+                    var admin = await _context.Admins
+                        .FirstOrDefaultAsync(a => a.AdminId == userId);
+                    if (admin != null)
+                    {
+                        _context.Admins.Remove(admin);
+                    }
+
+                    await _context.SaveChangesAsync();
 
                     // Remover roles do utilizador
                     var roles = await _userManager.GetRolesAsync(user);

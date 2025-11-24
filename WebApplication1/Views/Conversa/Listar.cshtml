@@ -1,8 +1,8 @@
 @model IEnumerable<WebApplication1.Models.Conversa>
 @{
     ViewData["Title"] = "Minhas Conversas";
-    var userId = ViewBag.UserId != null ? (int)ViewBag.UserId : 0;
-    var isComprador = User.IsInRole("Comprador") || User.HasClaim("TipoUtilizador", "Comprador");
+    var userId = ViewBag.UserId != null ? ViewBag.UserId.ToString() : "";
+    var isComprador = User.IsInRole("Comprador");
     
     // Para vendedores, agrupar conversas por comprador para identificar múltiplas conversas
     var conversasAgrupadas = isComprador 

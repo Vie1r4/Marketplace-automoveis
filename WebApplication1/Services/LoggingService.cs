@@ -19,7 +19,7 @@ namespace WebApplication1.Services
         /// <summary>
         /// Regista uma ação no sistema
         /// </summary>
-        public async Task LogActionAsync(int? authId, string acao, string? detalhes = null)
+        public async Task LogActionAsync(string? authId, string acao, string? detalhes = null)
         {
             try
             {

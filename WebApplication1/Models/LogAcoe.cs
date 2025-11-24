@@ -16,7 +16,8 @@ namespace WebApplication1.Models
         public int LogId { get; set; }
 
         [Column("AuthID")]
-        public int? AuthId { get; set; }
+        [StringLength(450)]
+        public string? AuthId { get; set; } // Agora usa ApplicationUser.Id (string)
 
         [StringLength(255)]
         [Unicode(false)]
@@ -30,7 +31,7 @@ namespace WebApplication1.Models
 
         // --- Relação ---
         [ForeignKey("AuthId")]
-        // A linha abaixo diz que o Autenticado PODE ser nulo (ON DELETE SET NULL)
-        public virtual Autenticado? Auth { get; set; }
+        // A linha abaixo diz que o ApplicationUser PODE ser nulo (ON DELETE SET NULL)
+        public virtual ApplicationUser? Auth { get; set; }
     }
 }

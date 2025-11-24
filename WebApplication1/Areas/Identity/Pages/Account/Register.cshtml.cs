@@ -141,19 +141,6 @@ namespace WebApplication1.Areas.Identity.Pages.Account
                     return Page();
                 }
 
-                // Verificar se o email já existe na tabela Autenticado (case-insensitive)
-                // Carregar todos e comparar em memória para garantir case-insensitive
-                var allAutenticados = await _context.Autenticados
-                    .Where(a => a.Email != null)
-                    .ToListAsync();
-                var existingAutenticado = allAutenticados
-                    .FirstOrDefault(a => a.Email!.ToLowerInvariant().Trim() == normalizedEmail);
-                if (existingAutenticado != null)
-                {
-                    ModelState.AddModelError(string.Empty, "Este email já está registado.");
-                    return Page();
-                }
-
                 // Normalizar username para comparação
                 var normalizedUserName = Input.UserName.Trim();
                 
@@ -161,18 +148,6 @@ namespace WebApplication1.Areas.Identity.Pages.Account
                 var existingUserByName = allIdentityUsers
                     .FirstOrDefault(u => u.UserName != null && u.UserName.ToLowerInvariant().Trim() == normalizedUserName.ToLowerInvariant());
                 if (existingUserByName != null)
-                {
-                    ModelState.AddModelError(string.Empty, "Este nome de utilizador já está registado.");
-                    return Page();
-                }
-
-                // Verificar se o username já existe na tabela Autenticado (case-insensitive)
-                var allAutenticadosWithUsername = await _context.Autenticados
-                    .Where(a => a.Username != null)
-                    .ToListAsync();
-                var existingAutenticadoByUsername = allAutenticadosWithUsername
-                    .FirstOrDefault(a => a.Username!.ToLowerInvariant().Trim() == normalizedUserName.ToLowerInvariant());
-                if (existingAutenticadoByUsername != null)
                 {
                     ModelState.AddModelError(string.Empty, "Este nome de utilizador já está registado.");
                     return Page();
@@ -196,40 +171,14 @@ namespace WebApplication1.Areas.Identity.Pages.Account
 
                     // Atribuir role ao utilizador
                     await _userManager.AddToRoleAsync(user, Input.Role);
-
-                    // Criar mapeamento de utilizador
-                    var userMapping = new UserMapping
-                    {
-                        IdentityUserId = user.Id,
-                        TipoUtilizador = Input.Role
-                    };
-                    _context.UserMappings.Add(userMapping);
                     
                     // Criar perfil no marketplace (Vendedor ou Comprador)
-                    // Nota: Como Vendedor/Comprador usam int ID e Identity usa string,
-                    // vamos criar um ID temporário e mapear depois
-                    // Por agora, vamos criar uma entrada na tabela Autenticado também para compatibilidade
-                    var autenticado = new Autenticado
-                    {
-                        Email = user.Email!,
-                        Username = user.UserName,
-                        PasswordHash = "MIGRATED_TO_IDENTITY", // Marcador
-                        TipoUtilizador = Input.Role,
-                        EstadoConta = "Ativo",
-                        DataRegisto = DateTime.UtcNow
-                    };
-                    _context.Autenticados.Add(autenticado);
-                    await _context.SaveChangesAsync();
-                    
-                    // Atualizar mapeamento com o ID antigo
-                    userMapping.OldAuthId = autenticado.AuthId;
-                    
-                    // Criar perfil no marketplace
+                    // Agora usamos diretamente user.Id (string) como chave primária
                     if (Input.Role == "Vendedor")
                     {
                         var vendedor = new Vendedor
                         {
-                            VendedorId = autenticado.AuthId, // Usar ID da tabela Autenticado
+                            VendedorId = user.Id, // Usar ID do Identity (string)
                             NomeCompleto = Input.NomeCompleto,
                             Telefone = Input.Telefone,
                             Nif = Input.NIF,
@@ -245,7 +194,7 @@ namespace WebApplication1.Areas.Identity.Pages.Account
                     {
                         var comprador = new Comprador
                         {
-                            CompradorId = autenticado.AuthId, // Usar ID da tabela Autenticado
+                            CompradorId = user.Id, // Usar ID do Identity (string)
                             NomeCompleto = Input.NomeCompleto,
                             Telefone = Input.Telefone,
                             Nif = Input.NIF,

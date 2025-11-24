@@ -85,14 +85,6 @@ namespace WebApplication1.Areas.Identity.Pages.Account
                         user.UltimoLogin = DateTime.UtcNow;
                         await _signInManager.UserManager.UpdateAsync(user);
                         
-                        // Adicionar claims customizados para compatibilidade com sistema antigo
-                        var claims = new List<System.Security.Claims.Claim>
-                        {
-                            new System.Security.Claims.Claim("TipoUtilizador", user.TipoUtilizador ?? ""),
-                            new System.Security.Claims.Claim("EstadoConta", user.EstadoConta ?? "Ativo")
-                        };
-                        
-                        await _signInManager.UserManager.AddClaimsAsync(user, claims);
                         
                         // Fazer sign in novamente para incluir os novos claims
                         await _signInManager.SignInAsync(user, Input.RememberMe);

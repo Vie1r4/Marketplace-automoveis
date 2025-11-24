@@ -47,7 +47,7 @@ namespace WebApplication1.Controllers
                 return NotFound("Anúncio não encontrado.");
             }
 
-            var compradorId = await UserMappingHelper.GetUserIdForControllersAsync(User, _context);
+            var compradorId = UserHelper.GetUserId(User);
 
             // Verificar se o comprador já tem uma proposta PENDENTE para este anúncio
             var propostaExistente = await _context.Proposta
@@ -97,7 +97,7 @@ namespace WebApplication1.Controllers
                 return View(viewModel);
             }
 
-            var compradorId = await UserMappingHelper.GetUserIdForControllersAsync(User, _context);
+            var compradorId = UserHelper.GetUserId(User);
 
             // Verificar se o anúncio ainda existe
             var anuncioVerificar = await _context.Anuncios.FindAsync(viewModel.AnuncioId);
@@ -239,7 +239,7 @@ namespace WebApplication1.Controllers
         [IgnoreAntiforgeryToken]
         public async Task<IActionResult> Cancelar(int propostaId)
         {
-            var compradorId = await UserMappingHelper.GetUserIdForControllersAsync(User, _context);
+            var compradorId = UserHelper.GetUserId(User);
 
             var proposta = await _context.Proposta
                 .FirstOrDefaultAsync(p => p.PropostaId == propostaId && p.CompradorId == compradorId);
@@ -287,7 +287,7 @@ namespace WebApplication1.Controllers
         [HttpGet]
         public async Task<IActionResult> Detalhes(int id)
         {
-            var compradorId = await UserMappingHelper.GetUserIdForControllersAsync(User, _context);
+            var compradorId = UserHelper.GetUserId(User);
 
             var proposta = await _context.Proposta
                 .Include(p => p.Anuncio)
@@ -335,7 +335,7 @@ namespace WebApplication1.Controllers
         [IgnoreAntiforgeryToken]
         public async Task<IActionResult> Aceitar(int propostaId)
         {
-            var vendedorId = await UserMappingHelper.GetUserIdForControllersAsync(User, _context);
+            var vendedorId = UserHelper.GetUserId(User);
 
             var proposta = await _context.Proposta
                 .Include(p => p.Anuncio)
@@ -423,7 +423,7 @@ namespace WebApplication1.Controllers
         {
             try
             {
-                var vendedorId = await UserMappingHelper.GetUserIdForControllersAsync(User, _context);
+                var vendedorId = UserHelper.GetUserId(User);
 
                 var proposta = await _context.Proposta
                     .Include(p => p.Anuncio)

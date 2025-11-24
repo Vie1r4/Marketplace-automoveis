@@ -11,7 +11,8 @@ public partial class Comprador
 {
     [Key]
     [Column("CompradorID")]
-    public int CompradorId { get; set; }
+    [StringLength(450)]
+    public string CompradorId { get; set; } = null!; // Agora usa ApplicationUser.Id (string)
 
     [StringLength(150)]
     [Unicode(false)]
@@ -47,8 +48,7 @@ public partial class Comprador
     public virtual ICollection<AvaliacaoVendedor> AvaliacaoVendedors { get; set; } = new List<AvaliacaoVendedor>();
 
     [ForeignKey("CompradorId")]
-    [InverseProperty("Comprador")]
-    public virtual Autenticado CompradorNavigation { get; set; } = null!;
+    public virtual ApplicationUser? CompradorNavigation { get; set; }
 
     [InverseProperty("Comprador")]
     public virtual ICollection<Conversa> Conversas { get; set; } = new List<Conversa>();

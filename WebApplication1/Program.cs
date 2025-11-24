@@ -115,16 +115,6 @@ builder.Services.AddAuthorization(options =>
     
     options.AddPolicy("ApenasAdmin", policy =>
         policy.RequireRole("Admin"));
-    
-    // Mantemos compatibilidade com Claims para transicao
-    options.AddPolicy("ApenasVendedoresClaim", policy =>
-        policy.RequireClaim("TipoUtilizador", "Vendedor"));
-    
-    options.AddPolicy("ApenasCompradoresClaim", policy =>
-        policy.RequireClaim("TipoUtilizador", "Comprador"));
-    
-    options.AddPolicy("ApenasAdminClaim", policy =>
-        policy.RequireClaim("TipoUtilizador", "Admin"));
 });
 
 
@@ -150,11 +140,6 @@ using (var scope = app.Services.CreateScope())
         // 3. Seed dos Roles do Identity
         var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
         await SeedRoles.SeedAsync(roleManager);
-        
-        // 4. Migrar utilizadores antigos para Identity (opcional - comentado por padrão)
-        // Descomente a linha abaixo para migrar utilizadores da tabela Autenticado para Identity
-        // var userManager = services.GetRequiredService<UserManager<ApplicationUser>>();
-        // await MigrateUsersToIdentity.MigrateAsync(context, userManager, roleManager);
     }
     catch (Exception ex)
     {

@@ -23,7 +23,6 @@ namespace WebApplication1.ViewModels
         public string EstadoConta { get; set; } = string.Empty;
         public DateTime? DataRegisto { get; set; }
         public DateTime? UltimoLogin { get; set; }
-        public int? OldAuthId { get; set; }
         public int TotalAnuncios { get; set; }
         public int TotalPropostas { get; set; }
     }

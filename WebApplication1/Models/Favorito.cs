@@ -15,7 +15,8 @@ public partial class Favorito
     public int FavoritoId { get; set; }
 
     [Column("CompradorID")]
-    public int CompradorId { get; set; }
+    [StringLength(450)]
+    public string CompradorId { get; set; } = null!; // Agora usa ApplicationUser.Id (string)
 
     [Column("AnuncioID")]
     public int AnuncioId { get; set; }

@@ -32,7 +32,7 @@ namespace WebApplication1.Controllers
         [HttpGet]
         public async Task<IActionResult> Index()
         {
-            var compradorId = await UserMappingHelper.GetUserIdForControllersAsync(User, _context);
+            var compradorId = UserHelper.GetUserId(User);
             var comprador = await _context.Compradors
                 .Include(c => c.Favoritos)
                     .ThenInclude(f => f.Anuncio)
@@ -113,7 +113,7 @@ namespace WebApplication1.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> EditarPerfil([Bind(Prefix = "FormularioPerfil")] EditarPerfilCompradorViewModel form)
         {
-            var compradorId = await UserMappingHelper.GetUserIdForControllersAsync(User, _context);
+            var compradorId = UserHelper.GetUserId(User);
 
             if (!ModelState.IsValid)
             {

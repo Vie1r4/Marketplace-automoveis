@@ -17,10 +17,12 @@ public partial class Conversa
     public int AnuncioId { get; set; }
 
     [Column("CompradorID")]
-    public int CompradorId { get; set; }
+    [StringLength(450)]
+    public string CompradorId { get; set; } = null!; // Agora usa ApplicationUser.Id (string)
 
     [Column("VendedorID")]
-    public int VendedorId { get; set; }
+    [StringLength(450)]
+    public string VendedorId { get; set; } = null!; // Agora usa ApplicationUser.Id (string)
 
     public DateTime? DataInicio { get; set; }
 
