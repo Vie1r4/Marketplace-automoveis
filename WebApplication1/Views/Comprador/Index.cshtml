@@ -23,7 +23,7 @@
         @* Coluna Esquerda: Formulário de Edição *@
         <div class="col-lg-6 mb-4">
             <div class="card">
-                <div class="card-header bg-primary text-white">
+                <div class="card-header bg-dark text-white">
                     <h5 class="mb-0"><i class="bi bi-person-circle"></i> Informações do Perfil</h5>
                 </div>
                 <div class="card-body">
@@ -80,7 +80,7 @@
                         </div>
 
                         <div class="d-grid">
-                            <button type="submit" class="btn btn-primary">
+                            <button type="submit" class="btn btn-dark text-white">
                                 <i class="bi bi-save"></i> Guardar Alterações
                             </button>
                         </div>
@@ -92,7 +92,7 @@
         @* Coluna Direita: Estatísticas e Ações Rápidas *@
         <div class="col-lg-6 mb-4">
             <div class="card shadow-sm mb-3">
-                <div class="card-header bg-info text-white">
+                <div class="card-header bg-dark text-white">
                     <h5 class="mb-0"><i class="bi bi-bar-chart"></i> Estatísticas</h5>
                 </div>
                 <div class="card-body">
@@ -122,7 +122,7 @@
                 <h4 class="mb-0">
                     <i class="bi bi-file-earmark-text me-2"></i> Minhas Propostas
                 </h4>
-                <a asp-controller="Conversa" asp-action="Listar" class="btn btn-outline-primary">
+                <a asp-controller="Conversa" asp-action="Listar" class="btn btn-outline-dark">
                     <i class="bi bi-chat-dots me-2"></i> Mensagens
                 </a>
             </div>
@@ -192,15 +192,15 @@
                                                     <td>
                                                         <div class="d-flex flex-column gap-2">
                                                             <div class="btn-group btn-group-sm">
-                                                                <a asp-controller="Anuncio" asp-action="Details" asp-route-id="@proposta.AnuncioId" class="btn btn-outline-primary">
+                                                                <a asp-controller="Anuncio" asp-action="Details" asp-route-id="@proposta.AnuncioId" class="btn btn-outline-dark">
                                                                     <i class="bi bi-eye me-1"></i> Ver Anúncio
                                                                 </a>
-                                                                <a asp-controller="Conversa" asp-action="Iniciar" asp-route-anuncioId="@proposta.AnuncioId" asp-route-propostaId="@proposta.PropostaId" class="btn btn-outline-info">
+                                                                <a asp-controller="Conversa" asp-action="Iniciar" asp-route-anuncioId="@proposta.AnuncioId" asp-route-propostaId="@proposta.PropostaId" class="btn btn-outline-dark">
                                                                     <i class="bi bi-chat-dots me-1"></i> Mensagem
                                                                 </a>
                                                             </div>
                                                             <div class="btn-group btn-group-sm">
-                                                                <button class="btn btn-outline-danger" onclick="cancelarProposta(@proposta.PropostaId)">
+                                                                <button class="btn btn-outline-dark" onclick="cancelarProposta(@proposta.PropostaId)">
                                                                     <i class="bi bi-x-circle me-1"></i> Cancelar
                                                                 </button>
                                                             </div>
@@ -279,10 +279,10 @@
                                                     </td>
                                                     <td>
                                                         <div class="btn-group btn-group-sm">
-                                                            <a asp-controller="Anuncio" asp-action="Details" asp-route-id="@proposta.AnuncioId" class="btn btn-outline-primary">
+                                                            <a asp-controller="Anuncio" asp-action="Details" asp-route-id="@proposta.AnuncioId" class="btn btn-outline-dark">
                                                                 <i class="bi bi-eye me-1"></i> Ver Anúncio
                                                             </a>
-                                                            <a asp-controller="Conversa" asp-action="Iniciar" asp-route-anuncioId="@proposta.AnuncioId" asp-route-propostaId="@proposta.PropostaId" class="btn btn-outline-info">
+                                                            <a asp-controller="Conversa" asp-action="Iniciar" asp-route-anuncioId="@proposta.AnuncioId" asp-route-propostaId="@proposta.PropostaId" class="btn btn-outline-dark">
                                                                 <i class="bi bi-chat-dots me-1"></i> Mensagem
                                                             </a>
                                                         </div>
