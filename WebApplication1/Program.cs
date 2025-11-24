@@ -133,12 +133,21 @@ using (var scope = app.Services.CreateScope())
         var env = services.GetRequiredService<IWebHostEnvironment>();
         var logger = services.GetRequiredService<ILogger<Program>>();
 
-        // Aplicar migrações automaticamente (cria a base de dados se não existir)
-        logger.LogInformation("A aplicar migrações da base de dados...");
+        // Verificar e aplicar migrações pendentes (cria a base de dados se não existir)
         try
         {
-            await context.Database.MigrateAsync();
-            logger.LogInformation("Migrações aplicadas com sucesso.");
+            // Verificar se há migrações pendentes antes de aplicar
+            var pendingMigrations = await context.Database.GetPendingMigrationsAsync();
+            if (pendingMigrations.Any())
+            {
+                logger.LogInformation($"A aplicar {pendingMigrations.Count()} migração(ões) pendente(s)...");
+                await context.Database.MigrateAsync();
+                logger.LogInformation("Migrações aplicadas com sucesso.");
+            }
+            else
+            {
+                logger.LogInformation("Base de dados está atualizada. Nenhuma migração pendente.");
+            }
         }
         catch (Microsoft.Data.SqlClient.SqlException sqlEx) when (sqlEx.Number == 2714 || sqlEx.Number == 1913)
         {
@@ -149,7 +158,7 @@ using (var scope = app.Services.CreateScope())
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Erro ao aplicar migrações");
+            logger.LogError(ex, "Erro ao verificar/aplicar migrações");
             logger.LogInformation("A tentar continuar mesmo assim...");
         }
 

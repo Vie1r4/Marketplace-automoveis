@@ -269,14 +269,25 @@ namespace WebApplication1.Controllers
         /// <returns>JSON com resultado</returns>
         [HttpPost]
         [IgnoreAntiforgeryToken]
-        public async Task<IActionResult> EnviarMensagem(int conversaId, string mensagem)
+        public async Task<IActionResult> EnviarMensagem(int? conversaId, string? mensagem)
         {
+            // Validar parâmetros
+            if (!conversaId.HasValue || conversaId.Value <= 0)
+            {
+                return Json(new { success = false, message = "ID da conversa inválido ou não fornecido." });
+            }
+
             if (string.IsNullOrWhiteSpace(mensagem))
             {
                 return Json(new { success = false, message = "A mensagem não pode estar vazia." });
             }
 
             var userId = UserHelper.GetUserId(User);
+            
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Json(new { success = false, message = "Utilizador não autenticado. Por favor, faça login novamente." });
+            }
 
             var conversa = await _context.Conversas
                 .Include(c => c.Anuncio)
@@ -284,7 +295,7 @@ namespace WebApplication1.Controllers
                     .ThenInclude(comp => comp.CompradorNavigation)
                 .Include(c => c.Vendedor)
                     .ThenInclude(vend => vend.VendedorNavigation)
-                .FirstOrDefaultAsync(c => c.ConversaId == conversaId);
+                .FirstOrDefaultAsync(c => c.ConversaId == conversaId.Value);
 
             if (conversa == null)
             {
@@ -302,7 +313,7 @@ namespace WebApplication1.Controllers
 
             var novaMensagem = new Mensagem
             {
-                ConversaId = conversaId,
+                ConversaId = conversaId.Value,
                 RemetenteId = userId,
                 DestinatarioId = destinatarioId,
                 Conteudo = mensagem.Trim(),

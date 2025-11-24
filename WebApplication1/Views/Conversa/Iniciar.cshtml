@@ -1,13 +1,27 @@
 @model WebApplication1.ViewModels.ConversaViewModel
 @{
     ViewData["Title"] = "Conversa";
+    
+    // Validar se o Model e a Conversa existem
+    if (Model == null || Model.Conversa == null)
+    {
+        <div class="container mt-5">
+            <div class="alert alert-danger">
+                <h4>Erro</h4>
+                <p>Conversa não encontrada. Por favor, volte à lista de conversas.</p>
+                <a asp-action="Listar" class="btn btn-primary">Voltar às Conversas</a>
+            </div>
+        </div>
+        return;
+    }
+    
     var userId = ViewBag.UserId != null ? ViewBag.UserId.ToString() : "";
     var isComprador = User.IsInRole("Comprador");
     var compradorExiste = ViewBag.CompradorExiste != null ? (bool)ViewBag.CompradorExiste : true;
     var vendedorExiste = ViewBag.VendedorExiste != null ? (bool)ViewBag.VendedorExiste : true;
     string nomeOutroUtilizador = isComprador ? 
-        (vendedorExiste ? Model.Conversa.Vendedor.NomeCompleto : "Utilizador já não existe") : 
-        (compradorExiste ? Model.Conversa.Comprador.NomeCompleto : "Utilizador já não existe");
+        (vendedorExiste ? Model.Conversa.Vendedor?.NomeCompleto ?? "Utilizador já não existe" : "Utilizador já não existe") : 
+        (compradorExiste ? Model.Conversa.Comprador?.NomeCompleto ?? "Utilizador já não existe" : "Utilizador já não existe");
 }
 
 <div class="container">
@@ -230,14 +244,39 @@
 
 @section Scripts {
     <script>
+        @if (Model?.Conversa != null && Model.Conversa.ConversaId > 0)
+        {
+            <text>
         var conversaId = @Model.Conversa.ConversaId;
-        var userId = @userId;
+        var userId = '@Html.Raw(userId)';
         var isComprador = @(isComprador ? "true" : "false");
 
         // Scroll para o final ao carregar
         $(document).ready(function() {
             scrollToBottom();
+            
+            // Validar que conversaId existe
+            if (!conversaId || conversaId <= 0) {
+                console.error('Erro: conversaId inválido');
+                alert('Erro: ID da conversa inválido. Por favor, recarrega a página.');
+                return;
+            }
         });
+            </text>
+        }
+        else
+        {
+            <text>
+        var conversaId = 0;
+        var userId = '';
+        var isComprador = false;
+        
+        $(document).ready(function() {
+            alert('Erro: Conversa não encontrada. Será redirecionado para a lista de conversas.');
+            window.location.href = '@Url.Action("Listar", "Conversa")';
+        });
+            </text>
+        }
 
         function scrollToBottom() {
             var chatMessages = document.getElementById('chatMessages');
@@ -248,6 +287,13 @@
 
         function enviarMensagem(event) {
             event.preventDefault();
+            
+            // Validar conversaId antes de enviar
+            if (!conversaId || conversaId <= 0) {
+                alert('Erro: ID da conversa inválido. Por favor, recarrega a página.');
+                return;
+            }
+            
             var mensagem = $('#inputMensagem').val().trim();
             
             if (!mensagem) {
