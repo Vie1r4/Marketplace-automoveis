@@ -22,10 +22,20 @@ cd PL1_G07
 
 ### 2. Configurar a Base de Dados
 
-#### Opção A: Usar SQL Server Express (Recomendado)
+#### ⚠️ IMPORTANTE: Se a base de dados já existir com dados antigos
+
+Se a base de dados `MarketplaceVeiculos` já existir com o sistema antigo (IDs de utilizadores como `int`), precisa de executar o script SQL para alterar os tipos de dados:
+
+1. Abra o **SQL Server Management Studio (SSMS)**
+2. Conecte-se ao servidor `VIEIRA\SQLEXPRESS01` (ou o seu servidor)
+3. Execute o script `WebApplication1/ALTER_USER_IDS_TO_STRING.sql`
+   - Este script altera todas as colunas de User IDs de `int` para `nvarchar(450)`
+   - **ATENÇÃO**: Se houver dados antigos, eles não serão compatíveis e precisarão ser removidos
+
+#### Opção A: Criar nova base de dados (Recomendado para novos projetos)
 
 1. Abra o **SQL Server Management Studio (SSMS)** ou **Azure Data Studio**
-2. Conecte-se ao seu servidor SQL Server (geralmente `localhost\SQLEXPRESS` ou `localhost`)
+2. Conecte-se ao seu servidor SQL Server (geralmente `localhost\SQLEXPRESS` ou `VIEIRA\SQLEXPRESS01`)
 3. Crie uma nova base de dados chamada `MarketplaceVeiculos`:
 
 ```sql
