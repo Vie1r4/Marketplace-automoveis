@@ -757,7 +757,7 @@ namespace WebApplication1.Controllers
         [HttpGet]
         public async Task<IActionResult> Logs(string? searchTerm, string? acaoFilter, string? origemFilter, int page = 1)
         {
-            const int pageSize = 50;
+            const int pageSize = 20;
 
             var query = _marketplaceContext.LogAcoes
                 .Include(l => l.Auth)

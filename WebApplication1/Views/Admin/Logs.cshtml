@@ -15,19 +15,82 @@
         </div>
     </div>
 
-    <!-- Filtros (igual estilo à gestão de utilizadores) -->
+    <!-- Barra de Pesquisa Principal -->
     <div class="admin-card mb-4">
         <div class="card-body">
             <form method="get" asp-action="Logs">
+                <div class="input-group input-group-lg">
+                    <span class="input-group-text bg-primary text-white">
+                        <i class="bi bi-search"></i>
+                    </span>
+                    <input type="text"
+                           class="form-control"
+                           name="searchTerm"
+                           value="@(ViewBag.SearchTerm as string ?? string.Empty)"
+                           placeholder="Pesquisar por email, utilizador, ação ou detalhes..."
+                           autofocus>
+                    <input type="hidden" name="acaoFilter" value="@(ViewBag.AcaoFilter as string ?? string.Empty)">
+                    <input type="hidden" name="origemFilter" value="@(ViewBag.OrigemFilter as string ?? string.Empty)">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-search me-1"></i>Pesquisar
+                    </button>
+                    @if (!string.IsNullOrWhiteSpace(ViewBag.SearchTerm as string))
+                    {
+                        <a asp-action="Logs" 
+                           asp-route-acaoFilter="@(ViewBag.AcaoFilter as string ?? string.Empty)"
+                           asp-route-origemFilter="@(ViewBag.OrigemFilter as string ?? string.Empty)"
+                           class="btn btn-outline-secondary">
+                            <i class="bi bi-x-lg"></i>Limpar
+                        </a>
+                    }
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Filtros Avançados -->
+    <div class="admin-card mb-4">
+        <div class="card-body">
+            <form method="get" asp-action="Logs">
+                <input type="hidden" name="searchTerm" value="@(ViewBag.SearchTerm as string ?? string.Empty)">
                 <div class="row g-3">
-                    <div class="col-md-4">
-                        <label class="form-label">Pesquisar</label>
-                        <input type="text"
-                               class="form-control"
-                               name="searchTerm"
-                               value="@(ViewBag.SearchTerm as string ?? string.Empty)"
-                               placeholder="Email, utilizador, ação ou detalhes">
+                    <div class="col-md-6">
+                        <label class="form-label">Tipo de Ação</label>
+                        <select class="form-select" name="acaoFilter">
+                            <option value="">Todas as ações</option>
+                            @if (ViewBag.Acoes != null)
+                            {
+                                foreach (string acao in (IEnumerable<string>)ViewBag.Acoes)
+                                {
+                                    if ((ViewBag.AcaoFilter as string) == acao)
+                                    {
+                                        <option value="@acao" selected="selected">@acao</option>
+                                    }
+                                    else
+                                    {
+                                        <option value="@acao">@acao</option>
+                                    }
+                                }
+                            }
+                        </select>
                     </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Origem</label>
+                        <select class="form-select" name="origemFilter">
+                            <option value="">Todas</option>
+                            <option value="Utilizador" selected="@(ViewBag.OrigemFilter as string == "Utilizador")">Utilizador</option>
+                            <option value="Sistema" selected="@(ViewBag.OrigemFilter as string == "Sistema")">Sistema</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2 d-flex align-items-end">
+                        <button type="submit" class="btn btn-outline-primary w-100">
+                            <i class="bi bi-funnel me-1"></i>Filtrar
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
                     <div class="col-md-3">
                         <label class="form-label">Tipo de Ação</label>
                         <select class="form-select" name="acaoFilter">
