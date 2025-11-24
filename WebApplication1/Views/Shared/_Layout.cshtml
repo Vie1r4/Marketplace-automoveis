@@ -158,6 +158,48 @@
     <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
 
+    @* Auto-refresh em desenvolvimento quando há mudanças *@
+    @if (Context.RequestServices.GetRequiredService<IWebHostEnvironment>().IsDevelopment())
+    {
+        <script>
+            (function() {
+                let lastCheck = Date.now();
+                const checkInterval = 3000; // Verificar a cada 3 segundos
+                
+                function checkForUpdates() {
+                    fetch('@Url.Content("~/")', {
+                        method: 'HEAD',
+                        cache: 'no-cache'
+                    })
+                    .then(response => {
+                        const lastModified = response.headers.get('Last-Modified');
+                        if (lastModified) {
+                            const modifiedTime = new Date(lastModified).getTime();
+                            if (modifiedTime > lastCheck) {
+                                console.log('Alterações detectadas! A recarregar página...');
+                                location.reload();
+                            }
+                        }
+                        lastCheck = Date.now();
+                    })
+                    .catch(() => {
+                        // Ignorar erros silenciosamente
+                    });
+                }
+                
+                // Verificar periodicamente
+                setInterval(checkForUpdates, checkInterval);
+                
+                // Verificar quando a página ganha foco
+                document.addEventListener('visibilitychange', function() {
+                    if (!document.hidden) {
+                        checkForUpdates();
+                    }
+                });
+            })();
+        </script>
+    }
+
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

@@ -34,5 +34,8 @@ echo Pressione qualquer tecla para iniciar o servidor...
 pause >nul
 
 cd WebApplication1
-dotnet run --urls "http://0.0.0.0:5017"
+echo.
+echo Hot Reload ativado - o servidor vai atualizar automaticamente quando fizeres alteracoes!
+echo.
+dotnet watch run --urls "http://0.0.0.0:5017"
 pause
