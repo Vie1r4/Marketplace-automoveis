@@ -65,6 +65,14 @@
                     <ul class="navbar-nav">
                         @if (User.Identity != null && User.Identity.IsAuthenticated)
                         {
+                            @if (User.IsInRole("Admin") || User.HasClaim("TipoUtilizador", "Admin"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Admin" asp-action="Index">
+                                        <i class="bi bi-speedometer2"></i> Painel de Admin
+                                    </a>
+                                </li>
+                            }
                             <li class="nav-item dropdown">
                                 <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" 
                                    data-bs-toggle="dropdown" aria-expanded="false">
@@ -72,20 +80,6 @@
                                     <span class="d-none d-md-inline">@(User.Identity.Name ?? "Utilizador")</span>
                                 </a>
                                 <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
-                                    @if (User.IsInRole("Admin") || User.HasClaim("TipoUtilizador", "Admin"))
-                                    {
-                                        <li>
-                                            <a class="dropdown-item" asp-controller="Admin" asp-action="Index">
-                                                <i class="bi bi-speedometer2"></i> Painel de Admin
-                                            </a>
-                                        </li>
-                                        <li>
-                                            <a class="dropdown-item text-warning" asp-controller="Admin" asp-action="ResetDatabase">
-                                                <i class="bi bi-database-x"></i> Reset Base de Dados
-                                            </a>
-                                        </li>
-                                        <li><hr class="dropdown-divider"></li>
-                                    }
                                     @if (User.IsInRole("Vendedor") || User.HasClaim("TipoUtilizador", "Vendedor"))
                                     {
                                         <li>
