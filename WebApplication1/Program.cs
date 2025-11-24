@@ -43,10 +43,16 @@ builder.Services.AddScoped<ILoggingService, LoggingService>();
 // Persiste as chaves de criptografia num diretorio local para evitar erros entre execucoes
 var dataProtectionKeysPath = Path.Combine(builder.Environment.ContentRootPath, "DataProtection-Keys");
 Directory.CreateDirectory(dataProtectionKeysPath);
-builder.Services.AddDataProtection()
+var dataProtectionBuilder = builder.Services.AddDataProtection()
     .PersistKeysToFileSystem(new DirectoryInfo(dataProtectionKeysPath))
     .SetApplicationName("Chassos")
     .SetDefaultKeyLifetime(TimeSpan.FromDays(90)); // Chaves válidas por 90 dias
+
+// Encriptar as chaves usando DPAPI (Windows) - apenas em Windows
+if (OperatingSystem.IsWindows())
+{
+    dataProtectionBuilder.ProtectKeysWithDpapi();
+}
 
 // ===================================================================
 // AUTENTICACAO E AUTORIZACAO - ASP.NET Core Security
