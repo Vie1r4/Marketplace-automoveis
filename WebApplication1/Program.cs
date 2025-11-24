@@ -5,6 +5,8 @@ using WebApplication1.Models;
 using WebApplication1.Data; // Importar o Seeder
 using WebApplication1.Services;
 using Microsoft.AspNetCore.DataProtection;
+using System.Net;
+using System.Net.Sockets;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -189,5 +191,59 @@ app.MapControllerRoute(
 
 // Mapear as rotas do Identity (seguindo o tutorial)
 app.MapRazorPages();
+
+// Mostrar informações de acesso no console
+var appLogger = app.Services.GetRequiredService<ILogger<Program>>();
+var urls = app.Urls;
+var port = 5017; // Porta padrão
+
+// Tentar obter a porta das URLs configuradas
+foreach (var url in urls)
+{
+    if (url.Contains(":"))
+    {
+        var portPart = url.Split(':').LastOrDefault()?.Split('/').FirstOrDefault();
+        if (int.TryParse(portPart, out var parsedPort))
+        {
+            port = parsedPort;
+            break;
+        }
+    }
+}
+
+// Obter IP local
+string? localIp = null;
+try
+{
+    var host = System.Net.Dns.GetHostEntry(System.Net.Dns.GetHostName());
+    foreach (var ip in host.AddressList)
+    {
+        if (ip.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork)
+        {
+            // Ignorar IPs de loopback e 127.x.x.x
+            if (!ip.ToString().StartsWith("127.") && !ip.ToString().StartsWith("169.254."))
+            {
+                localIp = ip.ToString();
+                break;
+            }
+        }
+    }
+}
+catch { }
+
+// Mostrar informações no console
+Console.WriteLine();
+Console.WriteLine("========================================");
+Console.WriteLine("   SERVIDOR CHASSOS INICIADO");
+Console.WriteLine("========================================");
+Console.WriteLine();
+Console.WriteLine($"   Local:    http://localhost:{port}/");
+if (!string.IsNullOrEmpty(localIp))
+{
+    Console.WriteLine($"   Rede:     http://{localIp}:{port}/");
+}
+Console.WriteLine();
+Console.WriteLine("========================================");
+Console.WriteLine();
 
 app.Run();
