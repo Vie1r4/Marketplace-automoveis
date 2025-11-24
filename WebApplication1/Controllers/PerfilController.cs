@@ -28,9 +28,40 @@ namespace WebApplication1.Controllers
             var userId = UserHelper.GetUserId(User);
             var vendedor = await _context.Vendedors.FindAsync(userId);
 
+            // Se o perfil não existir, criar automaticamente usando dados do ApplicationUser
             if (vendedor == null)
             {
-                return NotFound("Perfil de vendedor não encontrado.");
+                var user = await _userManager.FindByIdAsync(userId);
+                if (user == null)
+                {
+                    return NotFound("Utilizador não encontrado.");
+                }
+
+                // Verificar se o utilizador é realmente vendedor
+                if (!User.IsInRole("Vendedor"))
+                {
+                    return Forbid("Apenas vendedores podem aceder a esta página.");
+                }
+
+                // Criar perfil de vendedor automaticamente
+                vendedor = new Vendedor
+                {
+                    VendedorId = user.Id,
+                    NomeCompleto = user.NomeCompleto ?? user.UserName ?? user.Email ?? "Vendedor",
+                    Telefone = null,
+                    Nif = null,
+                    Morada = null,
+                    Localidade = null,
+                    CodigoPostal = null,
+                    FotoPerfilUrl = null,
+                    RatingMedio = 0,
+                    TotalAvaliacoes = 0
+                };
+                _context.Vendedors.Add(vendedor);
+                await _context.SaveChangesAsync();
+
+                // Recarregar
+                vendedor = await _context.Vendedors.FindAsync(userId);
             }
 
             var meusAnuncios = await _context.Anuncios

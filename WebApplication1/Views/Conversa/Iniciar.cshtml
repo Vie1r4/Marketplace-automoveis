@@ -3,7 +3,11 @@
     ViewData["Title"] = "Conversa";
     var userId = ViewBag.UserId != null ? ViewBag.UserId.ToString() : "";
     var isComprador = User.IsInRole("Comprador");
-    string nomeOutroUtilizador = isComprador ? Model.Conversa.Vendedor.NomeCompleto : Model.Conversa.Comprador.NomeCompleto;
+    var compradorExiste = ViewBag.CompradorExiste != null ? (bool)ViewBag.CompradorExiste : true;
+    var vendedorExiste = ViewBag.VendedorExiste != null ? (bool)ViewBag.VendedorExiste : true;
+    string nomeOutroUtilizador = isComprador ? 
+        (vendedorExiste ? Model.Conversa.Vendedor.NomeCompleto : "Utilizador já não existe") : 
+        (compradorExiste ? Model.Conversa.Comprador.NomeCompleto : "Utilizador já não existe");
 }
 
 <div class="container">
@@ -116,14 +120,33 @@
                 </div>
                 <div class="card-body p-0" style="height: 500px; overflow-y: auto; background-color: #0A0A0A;" id="chatMessages">
                     <div class="p-3">
+                        @* Mensagem de aviso se o utilizador não existir *@
+                        @if ((isComprador && !vendedorExiste) || (!isComprador && !compradorExiste))
+                        {
+                            <div class="alert alert-warning mb-3" role="alert">
+                                <i class="bi bi-exclamation-triangle me-2"></i>
+                                <strong>Atenção:</strong> O utilizador com quem estava a conversar já não existe. Esta conversa é apenas para consulta.
+                            </div>
+                        }
+                        
                         @if (Model.Mensagens.Any())
                         {
                             @foreach (var mensagem in Model.Mensagens)
                             {
                                 var isMinhaMensagem = mensagem.RemetenteId == userId;
                                 var isProposta = mensagem.PropostaId.HasValue;
-                                var nomeRemetente = isMinhaMensagem ? "Tu" : (isComprador ? Model.Conversa.Vendedor.NomeCompleto : Model.Conversa.Comprador.NomeCompleto);
-                                var inicialRemetente = !string.IsNullOrEmpty(nomeRemetente) ? nomeRemetente.Substring(0, 1).ToUpper() : "?";
+                                
+                                // Verificar se o remetente ainda existe
+                                var remetenteExiste = mensagem.RemetenteId == userId || 
+                                    (isComprador && vendedorExiste && mensagem.RemetenteId == Model.Conversa.VendedorId) ||
+                                    (!isComprador && compradorExiste && mensagem.RemetenteId == Model.Conversa.CompradorId);
+                                
+                                var nomeRemetente = isMinhaMensagem ? "Tu" : 
+                                    (isComprador ? 
+                                        (vendedorExiste ? Model.Conversa.Vendedor.NomeCompleto : "Utilizador já não existe") : 
+                                        (compradorExiste ? Model.Conversa.Comprador.NomeCompleto : "Utilizador já não existe"));
+                                var inicialRemetente = !string.IsNullOrEmpty(nomeRemetente) && remetenteExiste ? 
+                                    nomeRemetente.Substring(0, 1).ToUpper() : "?";
                                 
                                 <div class="d-flex mb-4 @(isMinhaMensagem ? "justify-content-end" : "justify-content-start")">
                                     @if (!isMinhaMensagem)
@@ -181,14 +204,24 @@
                     </div>
                 </div>
                 <div class="card-footer bg-dark border-top border-secondary p-3" style="background-color: #212121 !important;">
-                    <form id="formMensagem" onsubmit="enviarMensagem(event)">
-                        <div class="input-group">
-                            <input type="text" class="form-control form-control-lg border-0 rounded-start-pill" id="inputMensagem" placeholder="Escreve uma mensagem..." required autocomplete="off" style="background-color: #2d2d2d; color: #ffffff; border: none !important;">
-                            <button type="submit" class="btn btn-primary rounded-end-pill px-4" style="border-radius: 0 50px 50px 0 !important;">
-                                <i class="bi bi-send-fill me-1"></i> Enviar
-                            </button>
+                    @if ((isComprador && !vendedorExiste) || (!isComprador && !compradorExiste))
+                    {
+                        <div class="alert alert-warning mb-0" role="alert">
+                            <i class="bi bi-exclamation-triangle me-2"></i>
+                            Não é possível enviar mensagens porque o utilizador já não existe.
                         </div>
-                    </form>
+                    }
+                    else
+                    {
+                        <form id="formMensagem" onsubmit="enviarMensagem(event)">
+                            <div class="input-group">
+                                <input type="text" class="form-control form-control-lg border-0 rounded-start-pill" id="inputMensagem" placeholder="Escreve uma mensagem..." required autocomplete="off" style="background-color: #2d2d2d; color: #ffffff; border: none !important;">
+                                <button type="submit" class="btn btn-primary rounded-end-pill px-4" style="border-radius: 0 50px 50px 0 !important;">
+                                    <i class="bi bi-send-fill me-1"></i> Enviar
+                                </button>
+                            </div>
+                        </form>
+                    }
                 </div>
             </div>
         </div>

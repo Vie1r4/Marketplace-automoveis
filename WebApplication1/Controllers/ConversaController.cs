@@ -7,6 +7,7 @@ using WebApplication1.ViewModels;
 using WebApplication1.Services;
 using WebApplication1.Helpers;
 using WebApplication1.Data;
+using Microsoft.AspNetCore.Identity;
 
 namespace WebApplication1.Controllers
 {
@@ -18,11 +19,13 @@ namespace WebApplication1.Controllers
     {
         private readonly ApplicationDbContext _context;
         private readonly IEmailService _emailService;
+        private readonly UserManager<ApplicationUser> _userManager;
 
-        public ConversaController(ApplicationDbContext context, IEmailService emailService)
+        public ConversaController(ApplicationDbContext context, IEmailService emailService, UserManager<ApplicationUser> userManager)
         {
             _context = context;
             _emailService = emailService;
+            _userManager = userManager;
         }
 
         /// <summary>
@@ -66,6 +69,13 @@ namespace WebApplication1.Controllers
                 {
                     return Forbid("Não tem permissão para ver esta conversa.");
                 }
+
+                // Verificar se os utilizadores ainda existem
+                var compradorExiste = await _userManager.FindByIdAsync(conversa.CompradorId) != null;
+                var vendedorExiste = await _userManager.FindByIdAsync(conversa.VendedorId) != null;
+                
+                ViewBag.CompradorExiste = compradorExiste;
+                ViewBag.VendedorExiste = vendedorExiste;
 
                 // Carregar mensagens
                 var mensagensConversa = await _context.Mensagems
@@ -409,6 +419,23 @@ namespace WebApplication1.Controllers
             {
                 return Forbid();
             }
+
+            // Verificar quais utilizadores ainda existem
+            var utilizadoresExistem = new Dictionary<string, bool>();
+            foreach (var conversa in conversas)
+            {
+                if (!utilizadoresExistem.ContainsKey(conversa.CompradorId))
+                {
+                    var compradorExiste = await _userManager.FindByIdAsync(conversa.CompradorId) != null;
+                    utilizadoresExistem[conversa.CompradorId] = compradorExiste;
+                }
+                if (!utilizadoresExistem.ContainsKey(conversa.VendedorId))
+                {
+                    var vendedorExiste = await _userManager.FindByIdAsync(conversa.VendedorId) != null;
+                    utilizadoresExistem[conversa.VendedorId] = vendedorExiste;
+                }
+            }
+            ViewBag.UtilizadoresExistem = utilizadoresExistem;
 
             return View(conversas);
         }

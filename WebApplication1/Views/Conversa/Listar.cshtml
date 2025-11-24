@@ -24,7 +24,12 @@
                     @foreach (var item in conversasAgrupadas)
                     {
                         var conversa = item.Conversa;
-                        string nomeOutroUtilizador = isComprador ? conversa.Vendedor.NomeCompleto : conversa.Comprador.NomeCompleto;
+                        var utilizadoresExistem = ViewBag.UtilizadoresExistem as Dictionary<string, bool> ?? new Dictionary<string, bool>();
+                        var compradorExiste = utilizadoresExistem.ContainsKey(conversa.CompradorId) ? utilizadoresExistem[conversa.CompradorId] : true;
+                        var vendedorExiste = utilizadoresExistem.ContainsKey(conversa.VendedorId) ? utilizadoresExistem[conversa.VendedorId] : true;
+                        string nomeOutroUtilizador = isComprador ? 
+                            (vendedorExiste ? conversa.Vendedor.NomeCompleto : "Utilizador já não existe") : 
+                            (compradorExiste ? conversa.Comprador.NomeCompleto : "Utilizador já não existe");
                         var ultimaMensagem = conversa.Mensagems.OrderByDescending(m => m.DataEnvio).FirstOrDefault();
                         var mensagensNaoLidas = conversa.Mensagems.Count(m => m.DestinatarioId == userId && m.Lida == false);
                         
@@ -48,7 +53,11 @@
                                                         <p class="mb-1 text-muted small">
                                                             <i class="bi bi-person me-1"></i>
                                                             <strong>@(isComprador ? "Vendedor" : "Comprador"):</strong> 
-                                                            <span class="text-primary">@nomeOutroUtilizador</span>
+                                                            <span class="@((isComprador && !vendedorExiste) || (!isComprador && !compradorExiste) ? "text-danger" : "text-primary")">@nomeOutroUtilizador</span>
+                                                            @if ((isComprador && !vendedorExiste) || (!isComprador && !compradorExiste))
+                                                            {
+                                                                <span class="badge bg-warning text-dark ms-2">Utilizador já não existe</span>
+                                                            }
                                                         </p>
                                                     </div>
                                                     <div class="text-end">

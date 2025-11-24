@@ -47,9 +47,44 @@ namespace WebApplication1.Controllers
                             .ThenInclude(m => m.Marca)
                 .FirstOrDefaultAsync(c => c.CompradorId == compradorId);
 
+            // Se o perfil não existir, criar automaticamente usando dados do ApplicationUser
             if (comprador == null)
             {
-                return NotFound("Perfil de comprador não encontrado.");
+                var user = await _userManager.FindByIdAsync(compradorId);
+                if (user == null)
+                {
+                    return NotFound("Utilizador não encontrado.");
+                }
+
+                // Criar perfil de comprador automaticamente
+                comprador = new Comprador
+                {
+                    CompradorId = user.Id,
+                    NomeCompleto = user.NomeCompleto ?? user.UserName ?? user.Email ?? "Comprador",
+                    Telefone = null,
+                    Nif = null,
+                    Morada = null,
+                    Localidade = null,
+                    CodigoPostal = null,
+                    FotoPerfilUrl = null
+                };
+                _context.Compradors.Add(comprador);
+                await _context.SaveChangesAsync();
+
+                // Recarregar com includes
+                comprador = await _context.Compradors
+                    .Include(c => c.Favoritos)
+                        .ThenInclude(f => f.Anuncio)
+                            .ThenInclude(a => a.Modelo)
+                                .ThenInclude(m => m.Marca)
+                    .Include(c => c.Favoritos)
+                        .ThenInclude(f => f.Anuncio)
+                            .ThenInclude(a => a.ImagemAnuncios)
+                    .Include(c => c.Proposta)
+                        .ThenInclude(p => p.Anuncio)
+                            .ThenInclude(a => a.Modelo)
+                                .ThenInclude(m => m.Marca)
+                    .FirstOrDefaultAsync(c => c.CompradorId == compradorId);
             }
 
             var favoritos = comprador.Favoritos.OrderByDescending(f => f.DataAdicionado).ToList();

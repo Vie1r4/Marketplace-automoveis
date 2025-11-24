@@ -7,6 +7,7 @@ using WebApplication1.Models;
 using WebApplication1.ViewModels;
 using WebApplication1.Services;
 using WebApplication1.Helpers;
+using Microsoft.Extensions.Logging;
 
 namespace WebApplication1.Controllers
 {
@@ -16,17 +17,20 @@ namespace WebApplication1.Controllers
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly RoleManager<IdentityRole> _roleManager;
         private readonly ILoggingService _loggingService;
+        private readonly ILogger<AdminController>? _logger;
 
         public AdminController(
             ApplicationDbContext context,
             UserManager<ApplicationUser> userManager,
             RoleManager<IdentityRole> roleManager,
-            ILoggingService loggingService)
+            ILoggingService loggingService,
+            ILogger<AdminController>? logger = null)
         {
             _context = context;
             _userManager = userManager;
             _roleManager = roleManager;
             _loggingService = loggingService;
+            _logger = logger;
         }
 
         // Método público para criar o primeiro Admin (apenas se não existir nenhum)
@@ -383,7 +387,34 @@ namespace WebApplication1.Controllers
                     // Apagar avaliações relacionadas
                     _context.AvaliacaoVendedors.RemoveRange(anuncio.AvaliacaoVendedors);
                     
-                    // Apagar imagens
+                    // Apagar imagens físicas e registos
+                    foreach (var imagem in anuncio.ImagemAnuncios)
+                    {
+                        try
+                        {
+                            // Tentar múltiplos caminhos possíveis
+                            var caminhosPossiveis = new[]
+                            {
+                                Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", imagem.ImagemUrl.TrimStart('/')),
+                                Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "wwwroot", imagem.ImagemUrl.TrimStart('/')),
+                                Path.Combine(Environment.CurrentDirectory, "wwwroot", imagem.ImagemUrl.TrimStart('/'))
+                            };
+
+                            foreach (var filePath in caminhosPossiveis)
+                            {
+                                if (System.IO.File.Exists(filePath))
+                                {
+                                    System.IO.File.Delete(filePath);
+                                    break; // Se apagou com sucesso, não precisa tentar outros caminhos
+                                }
+                            }
+                        }
+                        catch (Exception ex)
+                        {
+                            // Log do erro mas continua a apagar
+                            _logger?.LogWarning($"Erro ao apagar imagem {imagem.ImagemUrl}: {ex.Message}");
+                        }
+                    }
                     _context.ImagemAnuncios.RemoveRange(anuncio.ImagemAnuncios);
                     
                     // Apagar relações Anuncio_Extra
