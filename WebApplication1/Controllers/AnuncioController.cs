@@ -316,6 +316,24 @@ namespace WebApplication1.Controllers
                 ViewBag.VendedorId = 0; // Garantir que está definido mesmo quando não é vendedor
             }
 
+            // Verificar se o comprador logado já tem proposta pendente para este anúncio
+            if (User.Identity?.IsAuthenticated == true && (User.IsInRole("Comprador") || User.HasClaim("TipoUtilizador", "Comprador")))
+            {
+                var compradorId = await UserMappingHelper.GetUserIdForControllersAsync(User, _context);
+                if (compradorId > 0)
+                {
+                    var propostaPendente = await _context.Proposta
+                        .FirstOrDefaultAsync(p => p.CompradorId == compradorId && 
+                                                 p.AnuncioId == id && 
+                                                 p.EstadoProposta == "Pendente");
+                    ViewBag.TemPropostaPendente = propostaPendente != null;
+                }
+            }
+            else
+            {
+                ViewBag.TemPropostaPendente = false;
+            }
+
             return View(anuncio);
         }
 

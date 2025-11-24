@@ -106,9 +106,21 @@
                             </button>
 
                             @* Botão Fazer Proposta *@
-                            <a asp-controller="Proposta" asp-action="Criar" asp-route-anuncioId="@Model.AnuncioId" class="btn btn-success btn-lg w-100 mb-2">
-                                <i class="bi bi-file-earmark-text"></i> Fazer Proposta
-                            </a>
+                            @if (ViewBag.TemPropostaPendente == true)
+                            {
+                                <button type="button" class="btn btn-success btn-lg w-100 mb-2" onclick="mostrarMensagemPropostaPendente(event)">
+                                    <i class="bi bi-file-earmark-text"></i> Fazer Proposta
+                                </button>
+                                <div id="mensagemPropostaPendente" class="alert alert-warning mt-2" style="display: none;">
+                                    <i class="bi bi-exclamation-triangle me-2"></i><strong>Proposta Pendente:</strong> Já tem uma proposta pendente para este anúncio.
+                                </div>
+                            }
+                            else
+                            {
+                                <a asp-controller="Proposta" asp-action="Criar" asp-route-anuncioId="@Model.AnuncioId" class="btn btn-success btn-lg w-100 mb-2">
+                                    <i class="bi bi-file-earmark-text"></i> Fazer Proposta
+                                </a>
+                            }
 
                             @* Botão Contactar Vendedor (abrir conversa) *@
                             <a asp-controller="Conversa" asp-action="Iniciar" asp-route-anuncioId="@Model.AnuncioId" class="btn btn-outline-primary w-100">
@@ -554,6 +566,21 @@
                 }
             }
             </text>
+        }
+
+        // Função para mostrar mensagem de proposta pendente
+        function mostrarMensagemPropostaPendente(event) {
+            event.preventDefault(); // Prevenir qualquer ação padrão
+            var mensagem = document.getElementById('mensagemPropostaPendente');
+            if (mensagem) {
+                mensagem.style.display = 'block';
+                // Scroll suave até à mensagem
+                mensagem.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                // Esconder após 5 segundos
+                setTimeout(function() {
+                    mensagem.style.display = 'none';
+                }, 5000);
+            }
         }
     </script>
     
