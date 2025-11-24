@@ -49,54 +49,37 @@ BEGIN
 END
 GO
 
--- Remover Primary Keys explicitamente (se ainda existirem)
-IF EXISTS (SELECT * FROM sys.key_constraints WHERE parent_object_id = OBJECT_ID('Comprador') AND type = 'PK')
+-- Remover índices únicos que não são constraints (usando DROP INDEX)
+DECLARE @sqlIndex NVARCHAR(MAX) = '';
+SELECT @sqlIndex = @sqlIndex + 'DROP INDEX ' + QUOTENAME(i.name) + ' ON ' 
+    + QUOTENAME(OBJECT_SCHEMA_NAME(i.object_id)) + '.' + QUOTENAME(OBJECT_NAME(i.object_id)) + ';' + CHAR(13)
+FROM sys.indexes AS i
+WHERE i.object_id = OBJECT_ID('Favorito')
+  AND i.is_unique = 1
+  AND i.name LIKE 'UQ_%';
+
+IF LEN(@sqlIndex) > 0
 BEGIN
-    DECLARE @pkComprador NVARCHAR(128);
-    SELECT @pkComprador = name FROM sys.key_constraints WHERE parent_object_id = OBJECT_ID('Comprador') AND type = 'PK';
-    EXEC('ALTER TABLE [Comprador] DROP CONSTRAINT ' + QUOTENAME(@pkComprador));
-    PRINT 'Primary Key removida da tabela Comprador.';
+    PRINT 'Removendo índices únicos da tabela Favorito...';
+    EXEC sp_executesql @sqlIndex;
+    SET @sqlIndex = '';
 END
 GO
 
-IF EXISTS (SELECT * FROM sys.key_constraints WHERE parent_object_id = OBJECT_ID('Vendedor') AND type = 'PK')
-BEGIN
-    DECLARE @pkVendedor NVARCHAR(128);
-    SELECT @pkVendedor = name FROM sys.key_constraints WHERE parent_object_id = OBJECT_ID('Vendedor') AND type = 'PK';
-    EXEC('ALTER TABLE [Vendedor] DROP CONSTRAINT ' + QUOTENAME(@pkVendedor));
-    PRINT 'Primary Key removida da tabela Vendedor.';
-END
-GO
-
-IF EXISTS (SELECT * FROM sys.key_constraints WHERE parent_object_id = OBJECT_ID('Admin') AND type = 'PK')
-BEGIN
-    DECLARE @pkAdmin NVARCHAR(128);
-    SELECT @pkAdmin = name FROM sys.key_constraints WHERE parent_object_id = OBJECT_ID('Admin') AND type = 'PK';
-    EXEC('ALTER TABLE [Admin] DROP CONSTRAINT ' + QUOTENAME(@pkAdmin));
-    PRINT 'Primary Key removida da tabela Admin.';
-END
-GO
-
--- Remover TODOS os índices únicos da tabela Favorito (qualquer nome)
-DECLARE @sql3 NVARCHAR(MAX) = '';
-SELECT @sql3 = @sql3 + 'ALTER TABLE [Favorito] DROP CONSTRAINT ' + QUOTENAME(name) + ';' + CHAR(13)
+-- Remover Primary Keys explicitamente (usando queries dinâmicas corretas)
+DECLARE @sqlPK NVARCHAR(MAX) = '';
+SELECT @sqlPK = @sqlPK + 'ALTER TABLE ' + QUOTENAME(OBJECT_SCHEMA_NAME(parent_object_id)) 
+    + '.' + QUOTENAME(OBJECT_NAME(parent_object_id)) 
+    + ' DROP CONSTRAINT ' + QUOTENAME(name) + ';' + CHAR(13)
 FROM sys.key_constraints
-WHERE parent_object_id = OBJECT_ID('Favorito')
-  AND type = 'UQ';
+WHERE type = 'PK'
+  AND OBJECT_NAME(parent_object_id) IN ('Comprador', 'Vendedor', 'Admin');
 
-IF LEN(@sql3) > 0
+IF LEN(@sqlPK) > 0
 BEGIN
-    PRINT 'Removendo índice único da tabela Favorito...';
-    EXEC sp_executesql @sql3;
-    SET @sql3 = '';
-END
-GO
-
--- Verificar e remover índice único específico se ainda existir
-IF EXISTS (SELECT * FROM sys.indexes WHERE name = 'UQ_Favorito_Comprador_Anuncio' AND object_id = OBJECT_ID('Favorito'))
-BEGIN
-    ALTER TABLE [Favorito] DROP CONSTRAINT [UQ_Favorito_Comprador_Anuncio];
-    PRINT 'Índice único UQ_Favorito_Comprador_Anuncio removido.';
+    PRINT 'Removendo Primary Keys...';
+    EXEC sp_executesql @sqlPK;
+    SET @sqlPK = '';
 END
 GO
 
@@ -309,7 +292,7 @@ GO
 PRINT 'PASSO 5: Recriando Constraint UNIQUE...';
 GO
 
--- Verificar se já existe e remover se necessário
+-- Verificar se já existe (como constraint ou índice) e remover
 IF EXISTS (SELECT * FROM sys.key_constraints WHERE parent_object_id = OBJECT_ID('Favorito') AND type = 'UQ')
 BEGIN
     DECLARE @uqName NVARCHAR(128);
@@ -320,8 +303,17 @@ BEGIN
 END
 GO
 
+-- Verificar se existe como índice e remover
+IF EXISTS (SELECT * FROM sys.indexes WHERE name = 'UQ_Favorito_Comprador_Anuncio' AND object_id = OBJECT_ID('Favorito'))
+BEGIN
+    DROP INDEX [UQ_Favorito_Comprador_Anuncio] ON [Favorito];
+    PRINT 'Índice único UQ_Favorito_Comprador_Anuncio removido.';
+END
+GO
+
 -- Recriar Constraint UNIQUE na tabela Favorito
 IF NOT EXISTS (SELECT * FROM sys.key_constraints WHERE name = 'UQ_Favorito_Comprador_Anuncio' AND parent_object_id = OBJECT_ID('Favorito'))
+   AND NOT EXISTS (SELECT * FROM sys.indexes WHERE name = 'UQ_Favorito_Comprador_Anuncio' AND object_id = OBJECT_ID('Favorito'))
 BEGIN
     ALTER TABLE [Favorito] ADD CONSTRAINT [UQ_Favorito_Comprador_Anuncio] 
         UNIQUE ([CompradorID], [AnuncioID]);
