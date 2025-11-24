@@ -38,6 +38,15 @@ Se estiver a usar LocalDB, a base de dados será criada automaticamente na prime
 
 ### 3. Configurar a Connection String
 
+**Opção A: Usar appsettings.Development.json (Recomendado para desenvolvimento)**
+
+O ficheiro `appsettings.Development.json` já tem uma connection string pré-configurada. Se o seu servidor SQL Server for diferente, edite este ficheiro:
+
+1. Abra `WebApplication1/appsettings.Development.json`
+2. Altere a connection string se necessário (padrão: `Server=.\\SQLEXPRESS`)
+
+**Opção B: Configurar appsettings.json**
+
 1. Se não existir, copie `WebApplication1/appsettings.example.json` para `WebApplication1/appsettings.json`:
    ```bash
    cd WebApplication1
