@@ -193,9 +193,9 @@ app.MapControllerRoute(
 app.MapRazorPages();
 
 // Mostrar informações de acesso no console após o servidor iniciar
-var port = 5017; // Porta padrão
+var httpPort = 5017; // Porta HTTP padrão
 
-// Tentar obter a porta das URLs configuradas
+// Tentar obter a porta HTTP das URLs configuradas
 try
 {
     var urls = app.Configuration["ASPNETCORE_URLS"] ?? "";
@@ -207,7 +207,7 @@ try
     var urlParts = urls.Split(';');
     foreach (var url in urlParts)
     {
-        if (url.Contains(":"))
+        if (url.Contains("http://") && !url.Contains("https://") && url.Contains(":"))
         {
             var parts = url.Split(':');
             if (parts.Length >= 3)
@@ -215,7 +215,7 @@ try
                 var portStr = parts[2].Split('/')[0];
                 if (int.TryParse(portStr, out var parsedPort))
                 {
-                    port = parsedPort;
+                    httpPort = parsedPort;
                     break;
                 }
             }
@@ -224,42 +224,50 @@ try
 }
 catch { }
 
-// Obter IP local
+// Obter IP local (método melhorado - ignora IPs virtuais)
 string? localIp = null;
 try
 {
     var host = System.Net.Dns.GetHostEntry(System.Net.Dns.GetHostName());
+    var ipList = new List<string>();
+    
     foreach (var ip in host.AddressList)
     {
         if (ip.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork)
         {
-            // Ignorar IPs de loopback e link-local
             var ipStr = ip.ToString();
-            if (!ipStr.StartsWith("127.") && !ipStr.StartsWith("169.254."))
+            // Ignorar IPs de loopback, link-local e redes virtuais comuns
+            if (!ipStr.StartsWith("127.") && 
+                !ipStr.StartsWith("169.254.") &&
+                !ipStr.StartsWith("172.24.") &&  // VMware
+                !ipStr.StartsWith("172.17.") &&  // Docker
+                !ipStr.StartsWith("192.168.56.")) // VirtualBox
             {
-                localIp = ipStr;
-                break;
+                ipList.Add(ipStr);
             }
         }
     }
+    
+    // Preferir IPs que começam com 192.168 (rede local comum)
+    localIp = ipList.FirstOrDefault(ip => ip.StartsWith("192.168.")) 
+              ?? ipList.FirstOrDefault();
 }
 catch { }
 
-// Mostrar informações no console (após app.Run() iniciar, mas vamos mostrar antes)
-// Usar Task.Run para mostrar após o servidor estar pronto
+// Mostrar informações no console (após app.Run() iniciar)
 _ = Task.Run(async () =>
 {
-    await Task.Delay(500); // Aguardar servidor iniciar
+    await Task.Delay(1000); // Aguardar servidor iniciar completamente
     Console.WriteLine();
     Console.WriteLine("========================================");
     Console.WriteLine("   ✓ SERVIDOR CHASSOS INICIADO");
     Console.WriteLine("========================================");
     Console.WriteLine();
-    Console.WriteLine($"   Local:    http://localhost:{port}/");
-    Console.WriteLine($"   Local:    http://127.0.0.1:{port}/");
+    Console.WriteLine($"   Local:    http://localhost:{httpPort}/");
+    Console.WriteLine($"   Local:    http://127.0.0.1:{httpPort}/");
     if (!string.IsNullOrEmpty(localIp))
     {
-        Console.WriteLine($"   Rede:     http://{localIp}:{port}/");
+        Console.WriteLine($"   Rede:     http://{localIp}:{httpPort}/");
     }
     Console.WriteLine();
     Console.WriteLine("========================================");
