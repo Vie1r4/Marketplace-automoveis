@@ -99,26 +99,105 @@
                     </table>
                 </div>
 
-                <!-- Paginação -->
+                <!-- Paginação Inteligente -->
                 @if (totalPages > 1)
                 {
-                    <nav>
+                    <nav aria-label="Paginação de logs">
                         <ul class="pagination justify-content-center">
-                            @for (int i = 1; i <= totalPages; i++)
-                            {
-                                <li class="page-item @(i == currentPage ? "active" : "")">
+                            @{
+                                // Calcular páginas a mostrar
+                                int startPage = Math.Max(1, currentPage - 2);
+                                int endPage = Math.Min(totalPages, currentPage + 2);
+                                
+                                // Botão Anterior
+                                <li class="page-item @(currentPage == 1 ? "disabled" : "")">
                                     <a class="page-link"
                                        asp-action="Logs"
-                                       asp-route-page="@i"
+                                       asp-route-page="@(currentPage - 1)"
                                        asp-route-searchTerm="@(ViewBag.SearchTerm as string ?? string.Empty)"
                                        asp-route-acaoFilter="@(ViewBag.AcaoFilter as string ?? string.Empty)"
-                                       asp-route-origemFilter="@(ViewBag.OrigemFilter as string ?? string.Empty)">
-                                        @i
+                                       asp-route-origemFilter="@(ViewBag.OrigemFilter as string ?? string.Empty)"
+                                       aria-label="Anterior">
+                                        <span aria-hidden="true">&laquo;</span>
+                                    </a>
+                                </li>
+                                
+                                // Mostrar primeira página se não estiver no range
+                                if (startPage > 1)
+                                {
+                                    <li class="page-item">
+                                        <a class="page-link"
+                                           asp-action="Logs"
+                                           asp-route-page="1"
+                                           asp-route-searchTerm="@(ViewBag.SearchTerm as string ?? string.Empty)"
+                                           asp-route-acaoFilter="@(ViewBag.AcaoFilter as string ?? string.Empty)"
+                                           asp-route-origemFilter="@(ViewBag.OrigemFilter as string ?? string.Empty)">
+                                            1
+                                        </a>
+                                    </li>
+                                    if (startPage > 2)
+                                    {
+                                        <li class="page-item disabled">
+                                            <span class="page-link">...</span>
+                                        </li>
+                                    }
+                                }
+                                
+                                // Mostrar páginas no range
+                                for (int i = startPage; i <= endPage; i++)
+                                {
+                                    <li class="page-item @(i == currentPage ? "active" : "")">
+                                        <a class="page-link"
+                                           asp-action="Logs"
+                                           asp-route-page="@i"
+                                           asp-route-searchTerm="@(ViewBag.SearchTerm as string ?? string.Empty)"
+                                           asp-route-acaoFilter="@(ViewBag.AcaoFilter as string ?? string.Empty)"
+                                           asp-route-origemFilter="@(ViewBag.OrigemFilter as string ?? string.Empty)">
+                                            @i
+                                        </a>
+                                    </li>
+                                }
+                                
+                                // Mostrar última página se não estiver no range
+                                if (endPage < totalPages)
+                                {
+                                    if (endPage < totalPages - 1)
+                                    {
+                                        <li class="page-item disabled">
+                                            <span class="page-link">...</span>
+                                        </li>
+                                    }
+                                    <li class="page-item">
+                                        <a class="page-link"
+                                           asp-action="Logs"
+                                           asp-route-page="@totalPages"
+                                           asp-route-searchTerm="@(ViewBag.SearchTerm as string ?? string.Empty)"
+                                           asp-route-acaoFilter="@(ViewBag.AcaoFilter as string ?? string.Empty)"
+                                           asp-route-origemFilter="@(ViewBag.OrigemFilter as string ?? string.Empty)">
+                                            @totalPages
+                                        </a>
+                                    </li>
+                                }
+                                
+                                // Botão Próximo
+                                <li class="page-item @(currentPage == totalPages ? "disabled" : "")">
+                                    <a class="page-link"
+                                       asp-action="Logs"
+                                       asp-route-page="@(currentPage + 1)"
+                                       asp-route-searchTerm="@(ViewBag.SearchTerm as string ?? string.Empty)"
+                                       asp-route-acaoFilter="@(ViewBag.AcaoFilter as string ?? string.Empty)"
+                                       asp-route-origemFilter="@(ViewBag.OrigemFilter as string ?? string.Empty)"
+                                       aria-label="Próximo">
+                                        <span aria-hidden="true">&raquo;</span>
                                     </a>
                                 </li>
                             }
                         </ul>
                     </nav>
+                    
+                    <div class="text-center mt-2 text-muted small">
+                        Mostrando página @currentPage de @totalPages (@totalLogs logs no total)
+                    </div>
                 }
             }
             else
