@@ -135,6 +135,22 @@ GO
 ALTER TABLE [Admin] ALTER COLUMN [AdminID] NVARCHAR(450) NOT NULL;
 GO
 
+-- Verificar e alterar AspNetUsers.Id se necessário (deve ser NVARCHAR(450) por padrão do Identity)
+-- Se a base de dados foi criada com o sistema antigo, pode ser necessário alterar
+IF EXISTS (SELECT * FROM sys.columns WHERE object_id = OBJECT_ID('AspNetUsers') AND name = 'Id' AND system_type_id != 231)
+BEGIN
+    PRINT 'Alterando AspNetUsers.Id para NVARCHAR(450)...';
+    -- Nota: Esta alteração pode falhar se houver foreign keys dependentes
+    -- Por isso fazemos antes de recriar as foreign keys
+    ALTER TABLE [AspNetUsers] ALTER COLUMN [Id] NVARCHAR(450) NOT NULL;
+    PRINT 'AspNetUsers.Id alterado para NVARCHAR(450).';
+END
+ELSE
+BEGIN
+    PRINT 'AspNetUsers.Id já está como NVARCHAR(450) ou não existe.';
+END
+GO
+
 -- ===================================================================
 -- PASSO 3: Recriar Primary Keys
 -- ===================================================================
@@ -235,53 +251,91 @@ END
 GO
 
 -- Recriar Foreign Keys da tabela Mensagem
+-- NOTA: Estas foreign keys podem falhar se houver dados antigos (INT) que não correspondem a IDs válidos em AspNetUsers
+-- Se falhar, é necessário limpar os dados antigos primeiro
 IF NOT EXISTS (SELECT * FROM sys.foreign_keys WHERE name = 'FK_Mensagem_AspNetUsers_RemetenteID')
 BEGIN
-    ALTER TABLE [Mensagem] ADD CONSTRAINT [FK_Mensagem_AspNetUsers_RemetenteID] 
-        FOREIGN KEY ([RemetenteID]) REFERENCES [AspNetUsers] ([Id]) ON DELETE NO ACTION;
-    PRINT 'Foreign Key FK_Mensagem_AspNetUsers_RemetenteID recriada.';
+    BEGIN TRY
+        ALTER TABLE [Mensagem] ADD CONSTRAINT [FK_Mensagem_AspNetUsers_RemetenteID] 
+            FOREIGN KEY ([RemetenteID]) REFERENCES [AspNetUsers] ([Id]) ON DELETE NO ACTION;
+        PRINT 'Foreign Key FK_Mensagem_AspNetUsers_RemetenteID recriada.';
+    END TRY
+    BEGIN CATCH
+        PRINT 'AVISO: Não foi possível recriar FK_Mensagem_AspNetUsers_RemetenteID. Pode haver dados antigos incompatíveis.';
+        PRINT 'Erro: ' + ERROR_MESSAGE();
+    END CATCH
 END
 GO
 
 IF NOT EXISTS (SELECT * FROM sys.foreign_keys WHERE name = 'FK_Mensagem_AspNetUsers_DestinatarioID')
 BEGIN
-    ALTER TABLE [Mensagem] ADD CONSTRAINT [FK_Mensagem_AspNetUsers_DestinatarioID] 
-        FOREIGN KEY ([DestinatarioID]) REFERENCES [AspNetUsers] ([Id]) ON DELETE NO ACTION;
-    PRINT 'Foreign Key FK_Mensagem_AspNetUsers_DestinatarioID recriada.';
+    BEGIN TRY
+        ALTER TABLE [Mensagem] ADD CONSTRAINT [FK_Mensagem_AspNetUsers_DestinatarioID] 
+            FOREIGN KEY ([DestinatarioID]) REFERENCES [AspNetUsers] ([Id]) ON DELETE NO ACTION;
+        PRINT 'Foreign Key FK_Mensagem_AspNetUsers_DestinatarioID recriada.';
+    END TRY
+    BEGIN CATCH
+        PRINT 'AVISO: Não foi possível recriar FK_Mensagem_AspNetUsers_DestinatarioID. Pode haver dados antigos incompatíveis.';
+        PRINT 'Erro: ' + ERROR_MESSAGE();
+    END CATCH
 END
 GO
 
 -- Recriar Foreign Keys da tabela LogAcoes
 IF NOT EXISTS (SELECT * FROM sys.foreign_keys WHERE name = 'FK_LogAcoes_AspNetUsers_AuthID')
 BEGIN
-    ALTER TABLE [LogAcoes] ADD CONSTRAINT [FK_LogAcoes_AspNetUsers_AuthID] 
-        FOREIGN KEY ([AuthID]) REFERENCES [AspNetUsers] ([Id]) ON DELETE SET NULL;
-    PRINT 'Foreign Key FK_LogAcoes_AspNetUsers_AuthID recriada.';
+    BEGIN TRY
+        ALTER TABLE [LogAcoes] ADD CONSTRAINT [FK_LogAcoes_AspNetUsers_AuthID] 
+            FOREIGN KEY ([AuthID]) REFERENCES [AspNetUsers] ([Id]) ON DELETE SET NULL;
+        PRINT 'Foreign Key FK_LogAcoes_AspNetUsers_AuthID recriada.';
+    END TRY
+    BEGIN CATCH
+        PRINT 'AVISO: Não foi possível recriar FK_LogAcoes_AspNetUsers_AuthID. Pode haver dados antigos incompatíveis.';
+        PRINT 'Erro: ' + ERROR_MESSAGE();
+    END CATCH
 END
 GO
 
 -- Recriar Foreign Keys das tabelas Comprador, Vendedor, Admin
 IF NOT EXISTS (SELECT * FROM sys.foreign_keys WHERE name = 'FK_Comprador_AspNetUsers_CompradorID')
 BEGIN
-    ALTER TABLE [Comprador] ADD CONSTRAINT [FK_Comprador_AspNetUsers_CompradorID] 
-        FOREIGN KEY ([CompradorID]) REFERENCES [AspNetUsers] ([Id]) ON DELETE CASCADE;
-    PRINT 'Foreign Key FK_Comprador_AspNetUsers_CompradorID recriada.';
+    BEGIN TRY
+        ALTER TABLE [Comprador] ADD CONSTRAINT [FK_Comprador_AspNetUsers_CompradorID] 
+            FOREIGN KEY ([CompradorID]) REFERENCES [AspNetUsers] ([Id]) ON DELETE CASCADE;
+        PRINT 'Foreign Key FK_Comprador_AspNetUsers_CompradorID recriada.';
+    END TRY
+    BEGIN CATCH
+        PRINT 'AVISO: Não foi possível recriar FK_Comprador_AspNetUsers_CompradorID. Pode haver dados antigos incompatíveis.';
+        PRINT 'Erro: ' + ERROR_MESSAGE();
+    END CATCH
 END
 GO
 
 IF NOT EXISTS (SELECT * FROM sys.foreign_keys WHERE name = 'FK_Vendedor_AspNetUsers_VendedorID')
 BEGIN
-    ALTER TABLE [Vendedor] ADD CONSTRAINT [FK_Vendedor_AspNetUsers_VendedorID] 
-        FOREIGN KEY ([VendedorID]) REFERENCES [AspNetUsers] ([Id]) ON DELETE CASCADE;
-    PRINT 'Foreign Key FK_Vendedor_AspNetUsers_VendedorID recriada.';
+    BEGIN TRY
+        ALTER TABLE [Vendedor] ADD CONSTRAINT [FK_Vendedor_AspNetUsers_VendedorID] 
+            FOREIGN KEY ([VendedorID]) REFERENCES [AspNetUsers] ([Id]) ON DELETE CASCADE;
+        PRINT 'Foreign Key FK_Vendedor_AspNetUsers_VendedorID recriada.';
+    END TRY
+    BEGIN CATCH
+        PRINT 'AVISO: Não foi possível recriar FK_Vendedor_AspNetUsers_VendedorID. Pode haver dados antigos incompatíveis.';
+        PRINT 'Erro: ' + ERROR_MESSAGE();
+    END CATCH
 END
 GO
 
 IF NOT EXISTS (SELECT * FROM sys.foreign_keys WHERE name = 'FK_Admin_AspNetUsers_AdminID')
 BEGIN
-    ALTER TABLE [Admin] ADD CONSTRAINT [FK_Admin_AspNetUsers_AdminID] 
-        FOREIGN KEY ([AdminID]) REFERENCES [AspNetUsers] ([Id]) ON DELETE CASCADE;
-    PRINT 'Foreign Key FK_Admin_AspNetUsers_AdminID recriada.';
+    BEGIN TRY
+        ALTER TABLE [Admin] ADD CONSTRAINT [FK_Admin_AspNetUsers_AdminID] 
+            FOREIGN KEY ([AdminID]) REFERENCES [AspNetUsers] ([Id]) ON DELETE CASCADE;
+        PRINT 'Foreign Key FK_Admin_AspNetUsers_AdminID recriada.';
+    END TRY
+    BEGIN CATCH
+        PRINT 'AVISO: Não foi possível recriar FK_Admin_AspNetUsers_AdminID. Pode haver dados antigos incompatíveis.';
+        PRINT 'Erro: ' + ERROR_MESSAGE();
+    END CATCH
 END
 GO
 
