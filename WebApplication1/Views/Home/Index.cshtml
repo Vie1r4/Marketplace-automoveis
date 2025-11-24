@@ -129,6 +129,11 @@
                         <div class="card h-100 anuncio-card">
                             @{
                                 var primeiraImagem = anuncio.ImagemAnuncios?.FirstOrDefault()?.ImagemUrl ?? "/images/placeholder.png";
+                                // Garantir que o caminho é absoluto
+                                if (!string.IsNullOrEmpty(primeiraImagem) && !primeiraImagem.StartsWith("http"))
+                                {
+                                    primeiraImagem = Url.Content(primeiraImagem);
+                                }
                             }
                             <div class="position-relative overflow-hidden">
                                 <img src="@primeiraImagem" class="card-img-top" alt="@anuncio.Titulo" style="height: 220px; object-fit: cover;">

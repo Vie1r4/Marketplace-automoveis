@@ -24,7 +24,7 @@
                         {
                             <div class="carousel-item @(imagem.Ordem == 1 ? "active" : "")">
                                 <div class="carousel-image-container">
-                                    <img src="@imagem.ImagemUrl" class="d-block w-100 carousel-image" alt="@Model.Titulo">
+                                    <img src="@Url.Content(imagem.ImagemUrl)" class="d-block w-100 carousel-image" alt="@Model.Titulo">
                                 </div>
                             </div>
                         }
