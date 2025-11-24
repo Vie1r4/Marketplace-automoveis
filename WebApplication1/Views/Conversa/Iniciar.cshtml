@@ -244,38 +244,40 @@
 
 @section Scripts {
     <script>
+        @{
+            var conversaIdValue = Model?.Conversa != null && Model.Conversa.ConversaId > 0 ? Model.Conversa.ConversaId : 0;
+            var userIdValue = userId ?? "";
+            var isCompradorValue = isComprador;
+        }
+        
         @if (Model?.Conversa != null && Model.Conversa.ConversaId > 0)
         {
-            <text>
-        var conversaId = @Model.Conversa.ConversaId;
-        var userId = '@Html.Raw(userId)';
-        var isComprador = @(isComprador ? "true" : "false");
-
-        // Scroll para o final ao carregar
-        $(document).ready(function() {
-            scrollToBottom();
-            
-            // Validar que conversaId existe
-            if (!conversaId || conversaId <= 0) {
-                console.error('Erro: conversaId inválido');
-                alert('Erro: ID da conversa inválido. Por favor, recarrega a página.');
-                return;
-            }
-        });
-            </text>
+            @:var conversaId = @conversaIdValue;
+            @:var userId = '@Html.Raw(userIdValue)';
+            @:var isComprador = @(isCompradorValue ? "true" : "false");
+            @:
+            @:// Scroll para o final ao carregar
+            @:$(document).ready(function() {
+            @:    scrollToBottom();
+            @:    
+            @:    // Validar que conversaId existe
+            @:    if (!conversaId || conversaId <= 0) {
+            @:        console.error('Erro: conversaId inválido');
+            @:        alert('Erro: ID da conversa inválido. Por favor, recarrega a página.');
+            @:        return;
+            @:    }
+            @:});
         }
         else
         {
-            <text>
-        var conversaId = 0;
-        var userId = '';
-        var isComprador = false;
-        
-        $(document).ready(function() {
-            alert('Erro: Conversa não encontrada. Será redirecionado para a lista de conversas.');
-            window.location.href = '@Url.Action("Listar", "Conversa")';
-        });
-            </text>
+            @:var conversaId = 0;
+            @:var userId = '';
+            @:var isComprador = false;
+            @:
+            @:$(document).ready(function() {
+            @:    alert('Erro: Conversa não encontrada. Será redirecionado para a lista de conversas.');
+            @:    window.location.href = '@Url.Action("Listar", "Conversa")';
+            @:});
         }
 
         function scrollToBottom() {
