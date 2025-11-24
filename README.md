@@ -38,8 +38,15 @@ Se estiver a usar LocalDB, a base de dados será criada automaticamente na prime
 
 ### 3. Configurar a Connection String
 
-1. Abra o ficheiro `WebApplication1/appsettings.json`
-2. Altere a connection string para corresponder ao seu servidor SQL Server:
+1. Se não existir, copie `WebApplication1/appsettings.example.json` para `WebApplication1/appsettings.json`:
+   ```bash
+   cd WebApplication1
+   copy appsettings.example.json appsettings.json
+   ```
+   (O script `SETUP.bat` faz isto automaticamente)
+
+2. Abra o ficheiro `WebApplication1/appsettings.json`
+3. Altere a connection string para corresponder ao seu servidor SQL Server:
 
 ```json
 {
