@@ -206,8 +206,19 @@ Altere a porta no `launchSettings.json` ou pare o processo que está a usar a po
 
 - **Produção:** Use variáveis de ambiente ou User Secrets para credenciais sensíveis
 
+## 🌐 Servir o Site para Outros Computadores
+
+Quer permitir que outras pessoas acedam ao site a partir do seu computador?
+
+Consulte o guia completo: **[DEPLOYMENT.md](DEPLOYMENT.md)**
+
+**Resumo rápido:**
+- **Rede local:** Execute `.\servir-rede.ps1` e partilhe o IP
+- **Internet:** Use ngrok ou configure port forwarding
+
 ## 📚 Documentação Adicional
 
+- `DEPLOYMENT.md` - Guia completo para servir o site localmente ou na internet
 - `WebApplication1/INSTRUCOES_FINAIS.md` - Instruções sobre migração para Identity
 - `WebApplication1/MIGRATION_GUIDE.md` - Guia detalhado de migração
 - `WebApplication1/SECURITY.md` - Informações sobre segurança
