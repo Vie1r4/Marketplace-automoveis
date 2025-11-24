@@ -291,10 +291,14 @@ body {
     color: var(--text-white);
 }
 
+/* TODOS os botões em preto e branco */
 .btn-success,
 .btn-danger,
 .btn-warning,
-.btn-info {
+.btn-info,
+.btn-secondary,
+.btn-dark,
+.btn-light {
     background-color: #000000;
     border: 2px solid #000000;
     color: #ffffff;
@@ -303,9 +307,37 @@ body {
 .btn-success:hover,
 .btn-danger:hover,
 .btn-warning:hover,
-.btn-info:hover {
+.btn-info:hover,
+.btn-secondary:hover,
+.btn-dark:hover,
+.btn-light:hover {
     background-color: #333333;
     border-color: #333333;
+    color: #ffffff;
+}
+
+/* Botões outline também em preto e branco */
+.btn-outline-success,
+.btn-outline-danger,
+.btn-outline-warning,
+.btn-outline-info,
+.btn-outline-secondary,
+.btn-outline-dark,
+.btn-outline-light {
+    color: #000000;
+    border: 2px solid #000000;
+    background: transparent;
+}
+
+.btn-outline-success:hover,
+.btn-outline-danger:hover,
+.btn-outline-warning:hover,
+.btn-outline-info:hover,
+.btn-outline-secondary:hover,
+.btn-outline-dark:hover,
+.btn-outline-light:hover {
+    background: #000000;
+    border-color: #000000;
     color: #ffffff;
 }
 
@@ -318,14 +350,92 @@ body {
 .btn-warning span,
 .btn-warning i,
 .btn-info span,
-.btn-info i {
+.btn-info i,
+.btn-secondary span,
+.btn-secondary i,
+.btn-dark span,
+.btn-dark i,
+.btn-light span,
+.btn-light i {
     color: #ffffff !important;
+}
+
+/* Botões outline - texto preto quando não hover, branco quando hover */
+.btn-outline-success span,
+.btn-outline-success i,
+.btn-outline-danger span,
+.btn-outline-danger i,
+.btn-outline-warning span,
+.btn-outline-warning i,
+.btn-outline-info span,
+.btn-outline-info i,
+.btn-outline-secondary span,
+.btn-outline-secondary i,
+.btn-outline-dark span,
+.btn-outline-dark i,
+.btn-outline-light span,
+.btn-outline-light i {
+    color: inherit !important;
 }
 
 .btn-lg {
     padding: var(--spacing-md) var(--spacing-xl);
     font-size: 1.125rem;
     border-radius: var(--radius-lg);
+}
+
+.btn-sm,
+.btn-xs {
+    background-color: #000000;
+    border: 2px solid #000000;
+    color: #ffffff;
+}
+
+.btn-sm:hover,
+.btn-xs:hover {
+    background-color: #333333;
+    border-color: #333333;
+    color: #ffffff;
+}
+
+/* Garantir que todos os botões ficam em preto e branco, mesmo os que não foram especificados */
+button.btn,
+a.btn,
+input[type="submit"].btn,
+input[type="button"].btn {
+    background-color: #000000 !important;
+    border-color: #000000 !important;
+    color: #ffffff !important;
+}
+
+button.btn:hover,
+a.btn:hover,
+input[type="submit"].btn:hover,
+input[type="button"].btn:hover {
+    background-color: #333333 !important;
+    border-color: #333333 !important;
+    color: #ffffff !important;
+}
+
+/* Botões outline */
+button.btn-outline,
+a.btn-outline,
+input[type="submit"].btn-outline,
+input[type="button"].btn-outline,
+.btn-outline {
+    background-color: transparent !important;
+    border-color: #000000 !important;
+    color: #000000 !important;
+}
+
+button.btn-outline:hover,
+a.btn-outline:hover,
+input[type="submit"].btn-outline:hover,
+input[type="button"].btn-outline:hover,
+.btn-outline:hover {
+    background-color: #000000 !important;
+    border-color: #000000 !important;
+    color: #ffffff !important;
 }
 
 /* --- CARDS MODERNOS COM MELHOR CONTRASTE PROFISSIONAL --- */
@@ -515,24 +625,14 @@ body {
     color: var(--text-white) !important;
 }
 
-.bg-success {
-    background: linear-gradient(135deg, var(--success) 0%, #059669 100%) !important;
-    color: var(--text-white) !important;
-}
-
-.bg-danger {
-    background: linear-gradient(135deg, var(--danger) 0%, #dc2626 100%) !important;
-    color: var(--text-white) !important;
-}
-
-.bg-warning {
-    background: linear-gradient(135deg, var(--warning) 0%, #d97706 100%) !important;
-    color: var(--text-white) !important;
-}
-
-.bg-info {
-    background: linear-gradient(135deg, var(--info) 0%, #2563eb 100%) !important;
-    color: var(--text-white) !important;
+/* Badges também em preto e branco */
+.bg-success,
+.bg-danger,
+.bg-warning,
+.bg-info,
+.bg-secondary {
+    background: #000000 !important;
+    color: #ffffff !important;
 }
 
 /* --- ALERTAS MODERNOS --- */
