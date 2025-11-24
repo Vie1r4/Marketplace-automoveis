@@ -23,7 +23,7 @@ namespace WebApplication1.Data
     public class DataSeeder
     {
         // --- MÉTODO 1 (O que já tínhamos, para Marcas/Modelos) ---
-        public static async Task SeedMarcasEModelosAsync(MarketplaceVeiculosContext context, IWebHostEnvironment env)
+        public static async Task SeedMarcasEModelosAsync(ApplicationDbContext context, IWebHostEnvironment env)
         {
             var jsonFilePath = Path.Combine(env.WebRootPath, "cars.json");
             if (!File.Exists(jsonFilePath))
@@ -111,7 +111,7 @@ namespace WebApplication1.Data
         }
 
         // --- MÉTODO 2 (NOVO! Para Combustíveis e Caixas) ---
-        public static async Task SeedTiposComunsAsync(MarketplaceVeiculosContext context)
+        public static async Task SeedTiposComunsAsync(ApplicationDbContext context)
         {
             // 1. Semear Tipos de Caixa
             if (!await context.TipoCaixas.AnyAsync())

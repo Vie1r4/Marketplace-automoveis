@@ -23,16 +23,12 @@ var builder = WebApplication.CreateBuilder(args);
 // --- Configuracao da Base de Dados ---
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 
-// Contexto para dados do marketplace (mantido para compatibilidade)
+// Contexto único - inclui Identity e todas as tabelas do marketplace
 // Usamos QuerySplittingBehavior.SplitQuery para evitar queries gigantes
 // quando existem vários Includes de coleções (melhor performance e elimina warnings 20504).
-builder.Services.AddDbContext<MarketplaceVeiculosContext>(options =>
+builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(connectionString, sqlOptions =>
         sqlOptions.UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery)));
-
-// Contexto para ASP.NET Identity (seguindo o tutorial)
-builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseSqlServer(connectionString));
 
 // --- Configuracao do Servico de Email ---
 builder.Services.Configure<EmailSettings>(
@@ -124,18 +120,16 @@ using (var scope = app.Services.CreateScope())
     var services = scope.ServiceProvider;
     try
     {
-        var context = services.GetRequiredService<MarketplaceVeiculosContext>();
+        var context = services.GetRequiredService<ApplicationDbContext>();
         var env = services.GetRequiredService<IWebHostEnvironment>();
 
-        // --- ALTERACAO AQUI ---
         // 1. Chama o Seeder de Tipos Comuns
         await DataSeeder.SeedTiposComunsAsync(context);
 
         // 2. Chama o Seeder de Marcas/Modelos (que usa o JSON)
         await DataSeeder.SeedMarcasEModelosAsync(context, env);
-        // --- FIM DA ALTERACAO ---
         
-        // 3. Seed dos Roles do Identity (seguindo o tutorial)
+        // 3. Seed dos Roles do Identity
         var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
         await SeedRoles.SeedAsync(roleManager);
         

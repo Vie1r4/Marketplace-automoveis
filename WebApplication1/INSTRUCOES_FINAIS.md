@@ -23,9 +23,9 @@ cd WebApplication1
 # Aplicar migração do Identity
 dotnet ef database update --context ApplicationDbContext
 
-# Aplicar migração do UserMapping (se necessário)
-dotnet ef migrations add AddUserMapping --context MarketplaceVeiculosContext
-dotnet ef database update --context MarketplaceVeiculosContext
+# Aplicar migrações (todas usam ApplicationDbContext agora)
+dotnet ef migrations add NomeDaMigration --context ApplicationDbContext
+dotnet ef database update --context ApplicationDbContext
 ```
 
 **OU** execute diretamente no SQL Server Management Studio as migrações:

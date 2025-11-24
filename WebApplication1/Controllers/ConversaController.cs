@@ -6,6 +6,7 @@ using WebApplication1.Models;
 using WebApplication1.ViewModels;
 using WebApplication1.Services;
 using WebApplication1.Helpers;
+using WebApplication1.Data;
 
 namespace WebApplication1.Controllers
 {
@@ -15,10 +16,10 @@ namespace WebApplication1.Controllers
     [Authorize]
     public class ConversaController : Controller
     {
-        private readonly MarketplaceVeiculosContext _context;
+        private readonly ApplicationDbContext _context;
         private readonly IEmailService _emailService;
 
-        public ConversaController(MarketplaceVeiculosContext context, IEmailService emailService)
+        public ConversaController(ApplicationDbContext context, IEmailService emailService)
         {
             _context = context;
             _emailService = emailService;

@@ -12,11 +12,11 @@ namespace WebApplication1.Data
     public static class MigrateUsersToIdentity
     {
         public static async Task MigrateAsync(
-            MarketplaceVeiculosContext marketplaceContext,
+            ApplicationDbContext context,
             UserManager<ApplicationUser> userManager,
             RoleManager<IdentityRole> roleManager)
         {
-            var existingUsers = await marketplaceContext.Autenticados.ToListAsync();
+            var existingUsers = await context.Autenticados.ToListAsync();
             
             foreach (var oldUser in existingUsers)
             {

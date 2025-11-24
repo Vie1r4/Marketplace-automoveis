@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
 using WebApplication1.Models;
 using WebApplication1.Helpers;
+using WebApplication1.Data;
 
 namespace WebApplication1.Controllers
 {
@@ -13,9 +14,9 @@ namespace WebApplication1.Controllers
     [Authorize(Policy = "ApenasCompradores")]
     public class FavoritoController : Controller
     {
-        private readonly MarketplaceVeiculosContext _context;
+        private readonly ApplicationDbContext _context;
 
-        public FavoritoController(MarketplaceVeiculosContext context)
+        public FavoritoController(ApplicationDbContext context)
         {
             _context = context;
         }

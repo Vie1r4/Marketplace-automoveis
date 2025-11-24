@@ -12,21 +12,18 @@ namespace WebApplication1.Controllers
 {
     public class AdminController : Controller
     {
-        private readonly MarketplaceVeiculosContext _marketplaceContext;
-        private readonly ApplicationDbContext _identityContext;
+        private readonly ApplicationDbContext _context;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly RoleManager<IdentityRole> _roleManager;
         private readonly ILoggingService _loggingService;
 
         public AdminController(
-            MarketplaceVeiculosContext marketplaceContext,
-            ApplicationDbContext identityContext,
+            ApplicationDbContext context,
             UserManager<ApplicationUser> userManager,
             RoleManager<IdentityRole> roleManager,
             ILoggingService loggingService)
         {
-            _marketplaceContext = marketplaceContext;
-            _identityContext = identityContext;
+            _context = context;
             _userManager = userManager;
             _roleManager = roleManager;
             _loggingService = loggingService;
@@ -94,7 +91,7 @@ namespace WebApplication1.Controllers
                         IdentityUserId = user.Id,
                         TipoUtilizador = "Admin"
                     };
-                    _marketplaceContext.UserMappings.Add(userMapping);
+                    _context.UserMappings.Add(userMapping);
 
                     // Criar Autenticado para compatibilidade
                     var autenticado = new Autenticado
@@ -106,11 +103,11 @@ namespace WebApplication1.Controllers
                         EstadoConta = "Ativo",
                         DataRegisto = DateTime.UtcNow
                     };
-                    _marketplaceContext.Autenticados.Add(autenticado);
-                    await _marketplaceContext.SaveChangesAsync();
+                    _context.Autenticados.Add(autenticado);
+                    await _context.SaveChangesAsync();
 
                     userMapping.OldAuthId = autenticado.AuthId;
-                    await _marketplaceContext.SaveChangesAsync();
+                    await _context.SaveChangesAsync();
 
                     // Criar Admin
                     var admin = new Admin
@@ -119,8 +116,8 @@ namespace WebApplication1.Controllers
                         NomeCompleto = user.NomeCompleto ?? user.UserName!,
                         NivelAcesso = 1
                     };
-                    _marketplaceContext.Admins.Add(admin);
-                    await _marketplaceContext.SaveChangesAsync();
+                    _context.Admins.Add(admin);
+                    await _context.SaveChangesAsync();
 
                     TempData["SuccessMessage"] = "Conta de administrador criada com sucesso! Pode fazer login agora.";
                     return RedirectToAction("Login", "Account");
@@ -148,18 +145,18 @@ namespace WebApplication1.Controllers
                 TotalVendedores = (await _userManager.GetUsersInRoleAsync("Vendedor")).Count,
                 TotalCompradores = (await _userManager.GetUsersInRoleAsync("Comprador")).Count,
                 TotalAdmins = (await _userManager.GetUsersInRoleAsync("Admin")).Count,
-                TotalAnuncios = await _marketplaceContext.Anuncios.CountAsync(),
-                AnunciosPendentes = await _marketplaceContext.Anuncios.CountAsync(a => a.EstadoAnuncio == "Pendente"),
-                AnunciosAtivos = await _marketplaceContext.Anuncios.CountAsync(a => a.EstadoAnuncio == "Ativo"),
-                TotalPropostas = await _marketplaceContext.Proposta.CountAsync(),
-                PropostasPendentes = await _marketplaceContext.Proposta.CountAsync(p => p.EstadoProposta == "Pendente"),
-                TotalConversas = await _marketplaceContext.Conversas.CountAsync(),
+                TotalAnuncios = await _context.Anuncios.CountAsync(),
+                AnunciosPendentes = await _context.Anuncios.CountAsync(a => a.EstadoAnuncio == "Pendente"),
+                AnunciosAtivos = await _context.Anuncios.CountAsync(a => a.EstadoAnuncio == "Ativo"),
+                TotalPropostas = await _context.Proposta.CountAsync(),
+                PropostasPendentes = await _context.Proposta.CountAsync(p => p.EstadoProposta == "Pendente"),
+                TotalConversas = await _context.Conversas.CountAsync(),
                 UtilizadoresBloqueados = await _userManager.Users.CountAsync(u => u.EstadoConta == "Bloqueado"),
                 UtilizadoresAtivos = await _userManager.Users.CountAsync(u => u.EstadoConta == "Ativo")
             };
 
             // Últimos logs para contexto rápido no dashboard
-            var ultimosLogs = await _marketplaceContext.LogAcoes
+            var ultimosLogs = await _context.LogAcoes
                 .Include(l => l.Auth)
                 .OrderByDescending(l => l.Timestamp)
                 .Take(5)
@@ -214,16 +211,16 @@ namespace WebApplication1.Controllers
                 var roles = await _userManager.GetRolesAsync(user);
                 var role = roles.FirstOrDefault() ?? "N/A";
                 
-                var userMapping = await _marketplaceContext.UserMappings
+                var userMapping = await _context.UserMappings
                     .FirstOrDefaultAsync(m => m.IdentityUserId == user.Id);
 
                 var totalAnuncios = 0;
                 var totalPropostas = 0;
                 if (userMapping?.OldAuthId.HasValue == true)
                 {
-                    totalAnuncios = await _marketplaceContext.Anuncios
+                    totalAnuncios = await _context.Anuncios
                         .CountAsync(a => a.VendedorId == userMapping.OldAuthId.Value);
-                    totalPropostas = await _marketplaceContext.Proposta
+                    totalPropostas = await _context.Proposta
                         .CountAsync(p => p.CompradorId == userMapping.OldAuthId.Value);
                 }
 
@@ -269,7 +266,7 @@ namespace WebApplication1.Controllers
             }
 
             var roles = await _userManager.GetRolesAsync(user);
-            var userMapping = await _marketplaceContext.UserMappings
+            var userMapping = await _context.UserMappings
                 .FirstOrDefaultAsync(m => m.IdentityUserId == user.Id);
 
             var anuncios = new List<Anuncio>();
@@ -278,18 +275,18 @@ namespace WebApplication1.Controllers
 
             if (userMapping?.OldAuthId.HasValue == true)
             {
-                anuncios = await _marketplaceContext.Anuncios
+                anuncios = await _context.Anuncios
                     .Include(a => a.Modelo).ThenInclude(m => m.Marca)
                     .Include(a => a.Vendedor)
                     .Where(a => a.VendedorId == userMapping.OldAuthId.Value)
                     .ToListAsync();
 
-                propostas = await _marketplaceContext.Proposta
+                propostas = await _context.Proposta
                     .Include(p => p.Anuncio).ThenInclude(a => a.Modelo).ThenInclude(m => m.Marca)
                     .Where(p => p.CompradorId == userMapping.OldAuthId.Value)
                     .ToListAsync();
 
-                conversas = await _marketplaceContext.Conversas
+                conversas = await _context.Conversas
                     .Include(c => c.Anuncio)
                     .Where(c => c.CompradorId == userMapping.OldAuthId.Value || 
                                c.VendedorId == userMapping.OldAuthId.Value)
@@ -333,7 +330,7 @@ namespace WebApplication1.Controllers
                 // para evitar conflitos com o CHECK constraint existente na base de dados.
                 // O bloqueio efetivo é feito via Identity (LockoutEnd / EstadoConta).
                 // Registrar ação no log
-                var adminAuthId = await UserMappingHelper.GetUserIdForControllersAsync(User, _marketplaceContext);
+                var adminAuthId = await UserMappingHelper.GetUserIdForControllersAsync(User, _context);
                 await _loggingService.LogActionAsync(adminAuthId, "Bloquear Utilizador", $"Utilizador bloqueado: {user.Email} (ID: {user.Id})");
 
                 return Json(new { success = true, message = "Utilizador bloqueado com sucesso." });
@@ -362,7 +359,7 @@ namespace WebApplication1.Controllers
                 // Nota: tal como em BlockUser, não mexemos na tabela legacy Autenticado
                 // para não violar o CHECK constraint existente. O estado real é controlado em Identity.
                 // Registrar ação no log
-                var adminAuthId = await UserMappingHelper.GetUserIdForControllersAsync(User, _marketplaceContext);
+                var adminAuthId = await UserMappingHelper.GetUserIdForControllersAsync(User, _context);
                 await _loggingService.LogActionAsync(adminAuthId, "Desbloquear Utilizador", $"Utilizador desbloqueado: {user.Email} (ID: {user.Id})");
 
                 return Json(new { success = true, message = "Utilizador desbloqueado com sucesso." });
@@ -396,7 +393,7 @@ namespace WebApplication1.Controllers
             }
 
             // Apagar dados relacionados
-            var userMapping = await _marketplaceContext.UserMappings
+            var userMapping = await _context.UserMappings
                 .FirstOrDefaultAsync(m => m.IdentityUserId == user.Id);
 
             if (userMapping?.OldAuthId.HasValue == true)
@@ -404,7 +401,7 @@ namespace WebApplication1.Controllers
                 var oldAuthId = userMapping.OldAuthId.Value;
 
                 // 1. Apagar anúncios do vendedor (com todas as dependências)
-                var anuncios = await _marketplaceContext.Anuncios
+                var anuncios = await _context.Anuncios
                     .Include(a => a.ImagemAnuncios)
                     .Include(a => a.Conversas)
                     .Include(a => a.Favoritos)
@@ -419,38 +416,38 @@ namespace WebApplication1.Controllers
                     var conversasIds = anuncio.Conversas.Select(c => c.ConversaId).ToList();
                     if (conversasIds.Any())
                     {
-                        var mensagens = await _marketplaceContext.Mensagems
+                        var mensagens = await _context.Mensagems
                             .Where(m => conversasIds.Contains(m.ConversaId))
                             .ToListAsync();
-                        _marketplaceContext.Mensagems.RemoveRange(mensagens);
+                        _context.Mensagems.RemoveRange(mensagens);
                     }
 
                     // Apagar conversas relacionadas
-                    _marketplaceContext.Conversas.RemoveRange(anuncio.Conversas);
+                    _context.Conversas.RemoveRange(anuncio.Conversas);
                     
                     // Apagar favoritos relacionados
-                    _marketplaceContext.Favoritos.RemoveRange(anuncio.Favoritos);
+                    _context.Favoritos.RemoveRange(anuncio.Favoritos);
                     
                     // Apagar propostas relacionadas
-                    _marketplaceContext.Proposta.RemoveRange(anuncio.Proposta);
+                    _context.Proposta.RemoveRange(anuncio.Proposta);
                     
                     // Apagar avaliações relacionadas
-                    _marketplaceContext.AvaliacaoVendedors.RemoveRange(anuncio.AvaliacaoVendedors);
+                    _context.AvaliacaoVendedors.RemoveRange(anuncio.AvaliacaoVendedors);
                     
                     // Apagar imagens
-                    _marketplaceContext.ImagemAnuncios.RemoveRange(anuncio.ImagemAnuncios);
+                    _context.ImagemAnuncios.RemoveRange(anuncio.ImagemAnuncios);
                     
                     // Apagar relações Anuncio_Extra
-                    await _marketplaceContext.Database.ExecuteSqlRawAsync(
+                    await _context.Database.ExecuteSqlRawAsync(
                         "DELETE FROM Anuncio_Extra WHERE AnuncioID = {0}", anuncio.AnuncioId);
                 }
 
                 // Apagar anúncios
-                _marketplaceContext.Anuncios.RemoveRange(anuncios);
-                await _marketplaceContext.SaveChangesAsync();
+                _context.Anuncios.RemoveRange(anuncios);
+                await _context.SaveChangesAsync();
 
                 // 2. Apagar propostas do comprador (que não foram apagadas acima)
-                var propostas = await _marketplaceContext.Proposta
+                var propostas = await _context.Proposta
                     .Include(p => p.Mensagems)
                     .Where(p => p.CompradorId == oldAuthId)
                     .ToListAsync();
@@ -460,17 +457,17 @@ namespace WebApplication1.Controllers
                 {
                     if (proposta.Mensagems.Any())
                     {
-                        _marketplaceContext.Mensagems.RemoveRange(proposta.Mensagems);
+                        _context.Mensagems.RemoveRange(proposta.Mensagems);
                     }
                 }
-                await _marketplaceContext.SaveChangesAsync();
+                await _context.SaveChangesAsync();
                 
                 // Apagar propostas
-                _marketplaceContext.Proposta.RemoveRange(propostas);
-                await _marketplaceContext.SaveChangesAsync();
+                _context.Proposta.RemoveRange(propostas);
+                await _context.SaveChangesAsync();
 
                 // 3. Apagar conversas restantes (que não foram apagadas acima)
-                var conversasRestantes = await _marketplaceContext.Conversas
+                var conversasRestantes = await _context.Conversas
                     .Where(c => c.CompradorId == oldAuthId || c.VendedorId == oldAuthId)
                     .ToListAsync();
                 
@@ -478,63 +475,63 @@ namespace WebApplication1.Controllers
                 var conversasRestantesIds = conversasRestantes.Select(c => c.ConversaId).ToList();
                 if (conversasRestantesIds.Any())
                 {
-                    var mensagensRestantes = await _marketplaceContext.Mensagems
+                    var mensagensRestantes = await _context.Mensagems
                         .Where(m => conversasRestantesIds.Contains(m.ConversaId))
                         .ToListAsync();
-                    _marketplaceContext.Mensagems.RemoveRange(mensagensRestantes);
-                    await _marketplaceContext.SaveChangesAsync();
+                    _context.Mensagems.RemoveRange(mensagensRestantes);
+                    await _context.SaveChangesAsync();
                 }
                 
                 // Apagar conversas
-                _marketplaceContext.Conversas.RemoveRange(conversasRestantes);
-                await _marketplaceContext.SaveChangesAsync();
+                _context.Conversas.RemoveRange(conversasRestantes);
+                await _context.SaveChangesAsync();
 
                 // Apagar favoritos
-                var favoritos = await _marketplaceContext.Favoritos
+                var favoritos = await _context.Favoritos
                     .Where(f => f.CompradorId == oldAuthId)
                     .ToListAsync();
-                _marketplaceContext.Favoritos.RemoveRange(favoritos);
+                _context.Favoritos.RemoveRange(favoritos);
 
                 // Apagar avaliações
-                var avaliacoes = await _marketplaceContext.AvaliacaoVendedors
+                var avaliacoes = await _context.AvaliacaoVendedors
                     .Where(a => a.VendedorId == oldAuthId || a.CompradorId == oldAuthId)
                     .ToListAsync();
-                _marketplaceContext.AvaliacaoVendedors.RemoveRange(avaliacoes);
+                _context.AvaliacaoVendedors.RemoveRange(avaliacoes);
 
                 // Apagar perfis
-                var vendedor = await _marketplaceContext.Vendedors
+                var vendedor = await _context.Vendedors
                     .FirstOrDefaultAsync(v => v.VendedorId == oldAuthId);
                 if (vendedor != null)
                 {
-                    _marketplaceContext.Vendedors.Remove(vendedor);
+                    _context.Vendedors.Remove(vendedor);
                 }
 
-                var comprador = await _marketplaceContext.Compradors
+                var comprador = await _context.Compradors
                     .FirstOrDefaultAsync(c => c.CompradorId == oldAuthId);
                 if (comprador != null)
                 {
-                    _marketplaceContext.Compradors.Remove(comprador);
+                    _context.Compradors.Remove(comprador);
                 }
 
-                var admin = await _marketplaceContext.Admins
+                var admin = await _context.Admins
                     .FirstOrDefaultAsync(a => a.AdminId == oldAuthId);
                 if (admin != null)
                 {
-                    _marketplaceContext.Admins.Remove(admin);
+                    _context.Admins.Remove(admin);
                 }
 
                 // Apagar Autenticado
-                var autenticado = await _marketplaceContext.Autenticados
+                var autenticado = await _context.Autenticados
                     .FirstOrDefaultAsync(a => a.AuthId == oldAuthId);
                 if (autenticado != null)
                 {
-                    _marketplaceContext.Autenticados.Remove(autenticado);
+                    _context.Autenticados.Remove(autenticado);
                 }
 
                 // Apagar UserMapping
-                _marketplaceContext.UserMappings.Remove(userMapping);
+                _context.UserMappings.Remove(userMapping);
 
-                await _marketplaceContext.SaveChangesAsync();
+                await _context.SaveChangesAsync();
             }
 
             // Apagar utilizador do Identity
@@ -543,7 +540,7 @@ namespace WebApplication1.Controllers
             if (result.Succeeded)
             {
                 // Registrar ação no log
-                var adminAuthId = await UserMappingHelper.GetUserIdForControllersAsync(User, _marketplaceContext);
+                var adminAuthId = await UserMappingHelper.GetUserIdForControllersAsync(User, _context);
                 await _loggingService.LogActionAsync(adminAuthId, "Apagar Utilizador", $"Utilizador apagado: {userEmail} (ID: {id})");
 
                 return Json(new { success = true, message = "Utilizador apagado com sucesso." });
@@ -560,7 +557,7 @@ namespace WebApplication1.Controllers
         public async Task<IActionResult> Anuncios(string? searchTerm, string? filterStatus, int page = 1)
         {
             const int pageSize = 20;
-            var query = _marketplaceContext.Anuncios
+            var query = _context.Anuncios
                 .Include(a => a.Modelo).ThenInclude(m => m.Marca)
                 .Include(a => a.Vendedor)
                 .AsQueryable();
@@ -600,14 +597,14 @@ namespace WebApplication1.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> ApproveAnuncio(int id)
         {
-            var anuncio = await _marketplaceContext.Anuncios.FindAsync(id);
+            var anuncio = await _context.Anuncios.FindAsync(id);
             if (anuncio == null)
             {
                 return Json(new { success = false, message = "Anúncio não encontrado." });
             }
 
             anuncio.EstadoAnuncio = "Ativo";
-            await _marketplaceContext.SaveChangesAsync();
+            await _context.SaveChangesAsync();
 
             return Json(new { success = true, message = "Anúncio aprovado com sucesso." });
         }
@@ -617,17 +614,17 @@ namespace WebApplication1.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> RejectAnuncio(int id)
         {
-            var anuncio = await _marketplaceContext.Anuncios.FindAsync(id);
+            var anuncio = await _context.Anuncios.FindAsync(id);
             if (anuncio == null)
             {
                 return Json(new { success = false, message = "Anúncio não encontrado." });
             }
 
             anuncio.EstadoAnuncio = "Rejeitado";
-            await _marketplaceContext.SaveChangesAsync();
+            await _context.SaveChangesAsync();
 
             // Registrar ação no log
-            var adminAuthId = await UserMappingHelper.GetUserIdForControllersAsync(User, _marketplaceContext);
+            var adminAuthId = await UserMappingHelper.GetUserIdForControllersAsync(User, _context);
             await _loggingService.LogActionAsync(adminAuthId, "Rejeitar Anúncio", $"Anúncio rejeitado: {anuncio.Titulo} (ID: {id})");
 
             return Json(new { success = true, message = "Anúncio rejeitado com sucesso." });
@@ -640,7 +637,7 @@ namespace WebApplication1.Controllers
         {
             try
             {
-                var anuncio = await _marketplaceContext.Anuncios
+                var anuncio = await _context.Anuncios
                     .Include(a => a.ImagemAnuncios)
                     .Include(a => a.Conversas)
                     .Include(a => a.Favoritos)
@@ -657,39 +654,39 @@ namespace WebApplication1.Controllers
                 var conversasIds = anuncio.Conversas.Select(c => c.ConversaId).ToList();
                 if (conversasIds.Any())
                 {
-                    var mensagens = await _marketplaceContext.Mensagems
+                    var mensagens = await _context.Mensagems
                         .Where(m => conversasIds.Contains(m.ConversaId))
                         .ToListAsync();
-                    _marketplaceContext.Mensagems.RemoveRange(mensagens);
-                    await _marketplaceContext.SaveChangesAsync();
+                    _context.Mensagems.RemoveRange(mensagens);
+                    await _context.SaveChangesAsync();
                 }
 
                 // 2. Apagar conversas relacionadas ao anúncio
-                _marketplaceContext.Conversas.RemoveRange(anuncio.Conversas);
+                _context.Conversas.RemoveRange(anuncio.Conversas);
                 
                 // 3. Apagar favoritos relacionados ao anúncio
-                _marketplaceContext.Favoritos.RemoveRange(anuncio.Favoritos);
+                _context.Favoritos.RemoveRange(anuncio.Favoritos);
                 
                 // 4. Apagar propostas relacionadas ao anúncio
-                _marketplaceContext.Proposta.RemoveRange(anuncio.Proposta);
+                _context.Proposta.RemoveRange(anuncio.Proposta);
                 
                 // 5. Apagar avaliações relacionadas ao anúncio
-                _marketplaceContext.AvaliacaoVendedors.RemoveRange(anuncio.AvaliacaoVendedors);
+                _context.AvaliacaoVendedors.RemoveRange(anuncio.AvaliacaoVendedors);
                 
                 // 6. Apagar imagens
-                _marketplaceContext.ImagemAnuncios.RemoveRange(anuncio.ImagemAnuncios);
+                _context.ImagemAnuncios.RemoveRange(anuncio.ImagemAnuncios);
                 
                 // 7. Apagar relações Anuncio_Extra
-                await _marketplaceContext.Database.ExecuteSqlRawAsync(
+                await _context.Database.ExecuteSqlRawAsync(
                     "DELETE FROM Anuncio_Extra WHERE AnuncioID = {0}", id);
 
                 // 8. Apagar anúncio
                 var tituloAnuncio = anuncio.Titulo; // Guardar antes de apagar
-                _marketplaceContext.Anuncios.Remove(anuncio);
-                await _marketplaceContext.SaveChangesAsync();
+                _context.Anuncios.Remove(anuncio);
+                await _context.SaveChangesAsync();
 
                 // Registrar ação no log
-                var adminAuthId = await UserMappingHelper.GetUserIdForControllersAsync(User, _marketplaceContext);
+                var adminAuthId = await UserMappingHelper.GetUserIdForControllersAsync(User, _context);
                 await _loggingService.LogActionAsync(adminAuthId, "Apagar Anúncio (Admin)", $"Anúncio apagado por admin: {tituloAnuncio} (ID: {id})");
 
                 return Json(new { success = true, message = "Anúncio apagado com sucesso." });
@@ -708,7 +705,7 @@ namespace WebApplication1.Controllers
         public async Task<IActionResult> Propostas(string? filterStatus, int page = 1)
         {
             const int pageSize = 20;
-            var query = _marketplaceContext.Proposta
+            var query = _context.Proposta
                 .Include(p => p.Anuncio).ThenInclude(a => a.Modelo).ThenInclude(m => m.Marca)
                 .Include(p => p.Comprador)
                 .AsQueryable();
@@ -737,7 +734,7 @@ namespace WebApplication1.Controllers
         [HttpGet]
         public async Task<IActionResult> PropostaDetails(int id)
         {
-            var proposta = await _marketplaceContext.Proposta
+            var proposta = await _context.Proposta
                 .Include(p => p.Anuncio).ThenInclude(a => a.Modelo).ThenInclude(m => m.Marca)
                 .Include(p => p.Comprador).ThenInclude(c => c.CompradorNavigation)
                 .FirstOrDefaultAsync(p => p.PropostaId == id);
@@ -759,7 +756,7 @@ namespace WebApplication1.Controllers
         {
             const int pageSize = 20;
 
-            var query = _marketplaceContext.LogAcoes
+            var query = _context.LogAcoes
                 .Include(l => l.Auth)
                 .AsQueryable();
 
@@ -806,7 +803,7 @@ namespace WebApplication1.Controllers
                 .ToListAsync();
 
             // Lista de ações distintas para o dropdown de filtro
-            var acoes = await _marketplaceContext.LogAcoes
+            var acoes = await _context.LogAcoes
                 .Select(l => l.Acao)
                 .Distinct()
                 .OrderBy(a => a)
@@ -859,7 +856,7 @@ namespace WebApplication1.Controllers
                     return RedirectToAction("Index");
                 }
 
-                var chassosUserMapping = await _marketplaceContext.UserMappings
+                var chassosUserMapping = await _context.UserMappings
                     .FirstOrDefaultAsync(m => m.IdentityUserId == chassosUser.Id);
 
                 var chassosOldAuthId = chassosUserMapping?.OldAuthId;
@@ -873,7 +870,7 @@ namespace WebApplication1.Controllers
 
                 foreach (var user in usersToDelete)
                 {
-                    var userMapping = await _marketplaceContext.UserMappings
+                    var userMapping = await _context.UserMappings
                         .FirstOrDefaultAsync(m => m.IdentityUserId == user.Id);
 
                     if (userMapping?.OldAuthId.HasValue == true)
@@ -881,7 +878,7 @@ namespace WebApplication1.Controllers
                         var oldAuthId = userMapping.OldAuthId.Value;
 
                         // Apagar anúncios do vendedor (com todas as dependências)
-                        var anuncios = await _marketplaceContext.Anuncios
+                        var anuncios = await _context.Anuncios
                             .Include(a => a.ImagemAnuncios)
                             .Include(a => a.Conversas)
                             .Include(a => a.Favoritos)
@@ -896,38 +893,38 @@ namespace WebApplication1.Controllers
                             var conversasIds = anuncio.Conversas.Select(c => c.ConversaId).ToList();
                             if (conversasIds.Any())
                             {
-                                var mensagens = await _marketplaceContext.Mensagems
+                                var mensagens = await _context.Mensagems
                                     .Where(m => conversasIds.Contains(m.ConversaId))
                                     .ToListAsync();
-                                _marketplaceContext.Mensagems.RemoveRange(mensagens);
+                                _context.Mensagems.RemoveRange(mensagens);
                             }
 
                             // Apagar conversas relacionadas
-                            _marketplaceContext.Conversas.RemoveRange(anuncio.Conversas);
+                            _context.Conversas.RemoveRange(anuncio.Conversas);
                             
                             // Apagar favoritos relacionados
-                            _marketplaceContext.Favoritos.RemoveRange(anuncio.Favoritos);
+                            _context.Favoritos.RemoveRange(anuncio.Favoritos);
                             
                             // Apagar propostas relacionadas
-                            _marketplaceContext.Proposta.RemoveRange(anuncio.Proposta);
+                            _context.Proposta.RemoveRange(anuncio.Proposta);
                             
                             // Apagar avaliações relacionadas
-                            _marketplaceContext.AvaliacaoVendedors.RemoveRange(anuncio.AvaliacaoVendedors);
+                            _context.AvaliacaoVendedors.RemoveRange(anuncio.AvaliacaoVendedors);
                             
                             // Apagar imagens
-                            _marketplaceContext.ImagemAnuncios.RemoveRange(anuncio.ImagemAnuncios);
+                            _context.ImagemAnuncios.RemoveRange(anuncio.ImagemAnuncios);
                             
                             // Apagar relações Anuncio_Extra
-                            await _marketplaceContext.Database.ExecuteSqlRawAsync(
+                            await _context.Database.ExecuteSqlRawAsync(
                                 "DELETE FROM Anuncio_Extra WHERE AnuncioID = {0}", anuncio.AnuncioId);
                         }
 
                         // Apagar anúncios
-                        _marketplaceContext.Anuncios.RemoveRange(anuncios);
-                        await _marketplaceContext.SaveChangesAsync();
+                        _context.Anuncios.RemoveRange(anuncios);
+                        await _context.SaveChangesAsync();
 
                         // Apagar propostas do comprador
-                        var propostas = await _marketplaceContext.Proposta
+                        var propostas = await _context.Proposta
                             .Include(p => p.Mensagems)
                             .Where(p => p.CompradorId == oldAuthId)
                             .ToListAsync();
@@ -936,77 +933,77 @@ namespace WebApplication1.Controllers
                         {
                             if (proposta.Mensagems.Any())
                             {
-                                _marketplaceContext.Mensagems.RemoveRange(proposta.Mensagems);
+                                _context.Mensagems.RemoveRange(proposta.Mensagems);
                             }
                         }
-                        await _marketplaceContext.SaveChangesAsync();
+                        await _context.SaveChangesAsync();
                         
-                        _marketplaceContext.Proposta.RemoveRange(propostas);
-                        await _marketplaceContext.SaveChangesAsync();
+                        _context.Proposta.RemoveRange(propostas);
+                        await _context.SaveChangesAsync();
 
                         // Apagar conversas restantes
-                        var conversasRestantes = await _marketplaceContext.Conversas
+                        var conversasRestantes = await _context.Conversas
                             .Where(c => c.CompradorId == oldAuthId || c.VendedorId == oldAuthId)
                             .ToListAsync();
                         
                         var conversasRestantesIds = conversasRestantes.Select(c => c.ConversaId).ToList();
                         if (conversasRestantesIds.Any())
                         {
-                            var mensagensRestantes = await _marketplaceContext.Mensagems
+                            var mensagensRestantes = await _context.Mensagems
                                 .Where(m => conversasRestantesIds.Contains(m.ConversaId))
                                 .ToListAsync();
-                            _marketplaceContext.Mensagems.RemoveRange(mensagensRestantes);
-                            await _marketplaceContext.SaveChangesAsync();
+                            _context.Mensagems.RemoveRange(mensagensRestantes);
+                            await _context.SaveChangesAsync();
                         }
                         
-                        _marketplaceContext.Conversas.RemoveRange(conversasRestantes);
-                        await _marketplaceContext.SaveChangesAsync();
+                        _context.Conversas.RemoveRange(conversasRestantes);
+                        await _context.SaveChangesAsync();
 
                         // Apagar favoritos
-                        var favoritos = await _marketplaceContext.Favoritos
+                        var favoritos = await _context.Favoritos
                             .Where(f => f.CompradorId == oldAuthId)
                             .ToListAsync();
-                        _marketplaceContext.Favoritos.RemoveRange(favoritos);
+                        _context.Favoritos.RemoveRange(favoritos);
                         
                         // Apagar avaliações
-                        var avaliacoes = await _marketplaceContext.AvaliacaoVendedors
+                        var avaliacoes = await _context.AvaliacaoVendedors
                             .Where(a => a.VendedorId == oldAuthId || a.CompradorId == oldAuthId)
                             .ToListAsync();
-                        _marketplaceContext.AvaliacaoVendedors.RemoveRange(avaliacoes);
+                        _context.AvaliacaoVendedors.RemoveRange(avaliacoes);
                         
                         // Apagar perfis
-                        var vendedor = await _marketplaceContext.Vendedors
+                        var vendedor = await _context.Vendedors
                             .FirstOrDefaultAsync(v => v.VendedorId == oldAuthId);
                         if (vendedor != null)
                         {
-                            _marketplaceContext.Vendedors.Remove(vendedor);
+                            _context.Vendedors.Remove(vendedor);
                         }
 
-                        var comprador = await _marketplaceContext.Compradors
+                        var comprador = await _context.Compradors
                             .FirstOrDefaultAsync(c => c.CompradorId == oldAuthId);
                         if (comprador != null)
                         {
-                            _marketplaceContext.Compradors.Remove(comprador);
+                            _context.Compradors.Remove(comprador);
                         }
 
-                        var admin = await _marketplaceContext.Admins
+                        var admin = await _context.Admins
                             .FirstOrDefaultAsync(a => a.AdminId == oldAuthId);
                         if (admin != null)
                         {
-                            _marketplaceContext.Admins.Remove(admin);
+                            _context.Admins.Remove(admin);
                         }
 
                         // Apagar Autenticado
-                        var autenticado = await _marketplaceContext.Autenticados
+                        var autenticado = await _context.Autenticados
                             .FirstOrDefaultAsync(a => a.AuthId == oldAuthId);
                         if (autenticado != null)
                         {
-                            _marketplaceContext.Autenticados.Remove(autenticado);
+                            _context.Autenticados.Remove(autenticado);
                         }
 
                         // Apagar UserMapping
-                        _marketplaceContext.UserMappings.Remove(userMapping);
-                        await _marketplaceContext.SaveChangesAsync();
+                        _context.UserMappings.Remove(userMapping);
+                        await _context.SaveChangesAsync();
                     }
 
                     // Remover roles do utilizador

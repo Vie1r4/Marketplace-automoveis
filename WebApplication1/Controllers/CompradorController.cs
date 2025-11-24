@@ -6,6 +6,7 @@ using WebApplication1.Models;
 using WebApplication1.ViewModels.Comprador;
 using WebApplication1.Helpers;
 using Microsoft.AspNetCore.Identity;
+using WebApplication1.Data;
 
 namespace WebApplication1.Controllers
 {
@@ -15,10 +16,10 @@ namespace WebApplication1.Controllers
     [Authorize(Policy = "ApenasCompradores")]
     public class CompradorController : Controller
     {
-        private readonly MarketplaceVeiculosContext _context;
+        private readonly ApplicationDbContext _context;
         private readonly UserManager<ApplicationUser> _userManager;
 
-        public CompradorController(MarketplaceVeiculosContext context, UserManager<ApplicationUser> userManager)
+        public CompradorController(ApplicationDbContext context, UserManager<ApplicationUser> userManager)
         {
             _context = context;
             _userManager = userManager;

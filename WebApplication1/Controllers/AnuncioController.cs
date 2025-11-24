@@ -8,18 +8,19 @@ using System.Security.Claims; // Para encontrar o ID do utilizador logado
 using System.Linq;
 using WebApplication1.Services;
 using WebApplication1.Helpers;
+using WebApplication1.Data;
 
 namespace WebApplication1.Controllers
 {
     [Authorize] // Exige login para todas as ações neste controlador
     public class AnuncioController : Controller
     {
-        private readonly MarketplaceVeiculosContext _context;
+        private readonly ApplicationDbContext _context;
         private readonly IWebHostEnvironment _webHostEnvironment;
         private readonly IEmailService _emailService;
         private readonly ILoggingService _loggingService;
 
-        public AnuncioController(MarketplaceVeiculosContext context, IWebHostEnvironment webHostEnvironment, IEmailService emailService, ILoggingService loggingService)
+        public AnuncioController(ApplicationDbContext context, IWebHostEnvironment webHostEnvironment, IEmailService emailService, ILoggingService loggingService)
         {
             _context = context;
             _webHostEnvironment = webHostEnvironment;

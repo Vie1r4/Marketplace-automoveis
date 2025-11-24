@@ -18,7 +18,7 @@ namespace WebApplication1.Areas.Identity.Pages.Account
         private readonly IUserEmailStore<ApplicationUser> _emailStore;
         private readonly ILogger<RegisterModel> _logger;
         private readonly RoleManager<IdentityRole> _roleManager;
-        private readonly MarketplaceVeiculosContext _marketplaceContext;
+        private readonly ApplicationDbContext _context;
 
         public RegisterModel(
             UserManager<ApplicationUser> userManager,
@@ -26,7 +26,7 @@ namespace WebApplication1.Areas.Identity.Pages.Account
             SignInManager<ApplicationUser> signInManager,
             ILogger<RegisterModel> logger,
             RoleManager<IdentityRole> roleManager,
-            MarketplaceVeiculosContext marketplaceContext)
+            ApplicationDbContext context)
         {
             _userManager = userManager;
             _userStore = userStore;
@@ -34,7 +34,7 @@ namespace WebApplication1.Areas.Identity.Pages.Account
             _signInManager = signInManager;
             _logger = logger;
             _roleManager = roleManager;
-            _marketplaceContext = marketplaceContext;
+            _context = context;
         }
 
         [BindProperty]
@@ -143,7 +143,7 @@ namespace WebApplication1.Areas.Identity.Pages.Account
 
                 // Verificar se o email já existe na tabela Autenticado (case-insensitive)
                 // Carregar todos e comparar em memória para garantir case-insensitive
-                var allAutenticados = await _marketplaceContext.Autenticados
+                var allAutenticados = await _context.Autenticados
                     .Where(a => a.Email != null)
                     .ToListAsync();
                 var existingAutenticado = allAutenticados
@@ -167,7 +167,7 @@ namespace WebApplication1.Areas.Identity.Pages.Account
                 }
 
                 // Verificar se o username já existe na tabela Autenticado (case-insensitive)
-                var allAutenticadosWithUsername = await _marketplaceContext.Autenticados
+                var allAutenticadosWithUsername = await _context.Autenticados
                     .Where(a => a.Username != null)
                     .ToListAsync();
                 var existingAutenticadoByUsername = allAutenticadosWithUsername
@@ -203,7 +203,7 @@ namespace WebApplication1.Areas.Identity.Pages.Account
                         IdentityUserId = user.Id,
                         TipoUtilizador = Input.Role
                     };
-                    _marketplaceContext.UserMappings.Add(userMapping);
+                    _context.UserMappings.Add(userMapping);
                     
                     // Criar perfil no marketplace (Vendedor ou Comprador)
                     // Nota: Como Vendedor/Comprador usam int ID e Identity usa string,
@@ -218,8 +218,8 @@ namespace WebApplication1.Areas.Identity.Pages.Account
                         EstadoConta = "Ativo",
                         DataRegisto = DateTime.UtcNow
                     };
-                    _marketplaceContext.Autenticados.Add(autenticado);
-                    await _marketplaceContext.SaveChangesAsync();
+                    _context.Autenticados.Add(autenticado);
+                    await _context.SaveChangesAsync();
                     
                     // Atualizar mapeamento com o ID antigo
                     userMapping.OldAuthId = autenticado.AuthId;
@@ -239,7 +239,7 @@ namespace WebApplication1.Areas.Identity.Pages.Account
                             RatingMedio = 0,
                             TotalAvaliacoes = 0
                         };
-                        _marketplaceContext.Vendedors.Add(vendedor);
+                        _context.Vendedors.Add(vendedor);
                     }
                     else if (Input.Role == "Comprador")
                     {
@@ -253,10 +253,10 @@ namespace WebApplication1.Areas.Identity.Pages.Account
                             Localidade = Input.Localidade,
                             CodigoPostal = Input.CodigoPostal
                         };
-                        _marketplaceContext.Compradors.Add(comprador);
+                        _context.Compradors.Add(comprador);
                     }
                     
-                    await _marketplaceContext.SaveChangesAsync();
+                    await _context.SaveChangesAsync();
 
                     await _signInManager.SignInAsync(user, isPersistent: false);
                     return LocalRedirect(returnUrl);

@@ -9,14 +9,15 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using BCrypt.Net;
 using System;
 using System.Threading.Tasks;
+using WebApplication1.Data;
 
 namespace WebApplication1.Controllers
 {
     public class AccountController : Controller
     {
-        private readonly MarketplaceVeiculosContext _context;
+        private readonly ApplicationDbContext _context;
 
-        public AccountController(MarketplaceVeiculosContext context)
+        public AccountController(ApplicationDbContext context)
         {
             _context = context;
         }

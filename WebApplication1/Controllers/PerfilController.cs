@@ -6,16 +6,17 @@ using Microsoft.AspNetCore.Authorization;
 using System.Security.Claims;
 using WebApplication1.Helpers;
 using Microsoft.AspNetCore.Identity;
+using WebApplication1.Data;
 
 namespace WebApplication1.Controllers
 {
     [Authorize] // Exige que o utilizador esteja logado
     public class PerfilController : Controller
     {
-        private readonly MarketplaceVeiculosContext _context;
+        private readonly ApplicationDbContext _context;
         private readonly UserManager<ApplicationUser> _userManager;
 
-        public PerfilController(MarketplaceVeiculosContext context, UserManager<ApplicationUser> userManager)
+        public PerfilController(ApplicationDbContext context, UserManager<ApplicationUser> userManager)
         {
             _context = context;
             _userManager = userManager;

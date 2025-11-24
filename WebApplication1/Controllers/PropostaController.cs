@@ -8,6 +8,7 @@ using WebApplication1.ViewModels;
 using System.Globalization;
 using WebApplication1.Services;
 using WebApplication1.Helpers;
+using WebApplication1.Data;
 
 namespace WebApplication1.Controllers
 {
@@ -17,11 +18,11 @@ namespace WebApplication1.Controllers
     [Authorize(Policy = "ApenasCompradores")]
     public class PropostaController : Controller
     {
-        private readonly MarketplaceVeiculosContext _context;
+        private readonly ApplicationDbContext _context;
         private readonly IEmailService _emailService;
         private readonly ILoggingService _loggingService;
 
-        public PropostaController(MarketplaceVeiculosContext context, IEmailService emailService, ILoggingService loggingService)
+        public PropostaController(ApplicationDbContext context, IEmailService emailService, ILoggingService loggingService)
         {
             _context = context;
             _emailService = emailService;
@@ -311,12 +312,12 @@ namespace WebApplication1.Controllers
     [Authorize(Policy = "ApenasVendedores")]
     public class PropostaVendedorController : Controller
     {
-        private readonly MarketplaceVeiculosContext _context;
+        private readonly ApplicationDbContext _context;
         private readonly IEmailService _emailService;
         private readonly ILoggingService _loggingService;
 
         public PropostaVendedorController(
-            MarketplaceVeiculosContext context,
+            ApplicationDbContext context,
             IEmailService emailService,
             ILoggingService loggingService)
         {

@@ -13,7 +13,7 @@ namespace WebApplication1.Helpers
         /// <summary>
         /// Obtém o ID antigo (int) a partir do Identity User ID (string)
         /// </summary>
-        public static async Task<int?> GetOldUserIdAsync(string identityUserId, MarketplaceVeiculosContext context)
+        public static async Task<int?> GetOldUserIdAsync(string identityUserId, ApplicationDbContext context)
         {
             var mapping = await context.UserMappings
                 .FirstOrDefaultAsync(m => m.IdentityUserId == identityUserId);
@@ -24,7 +24,7 @@ namespace WebApplication1.Helpers
         /// <summary>
         /// Obtém o ID antigo (int) a partir do utilizador atual
         /// </summary>
-        public static async Task<int?> GetOldUserIdFromUserAsync(ClaimsPrincipal user, MarketplaceVeiculosContext context)
+        public static async Task<int?> GetOldUserIdFromUserAsync(ClaimsPrincipal user, ApplicationDbContext context)
         {
             var identityUserId = user.FindFirstValue(ClaimTypes.NameIdentifier);
             if (string.IsNullOrEmpty(identityUserId))
@@ -44,7 +44,7 @@ namespace WebApplication1.Helpers
         /// <summary>
         /// Obtém o ID do utilizador para uso nos controllers (compatível com ambos sistemas)
         /// </summary>
-        public static async Task<int> GetUserIdForControllersAsync(ClaimsPrincipal user, MarketplaceVeiculosContext context)
+        public static async Task<int> GetUserIdForControllersAsync(ClaimsPrincipal user, ApplicationDbContext context)
         {
             // Se for sistema antigo (int ID)
             var oldIdClaim = user.FindFirstValue("AuthId");

@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using WebApplication1.Models;
+using WebApplication1.Data;
 
 namespace WebApplication1.Services
 {
@@ -8,9 +9,9 @@ namespace WebApplication1.Services
     /// </summary>
     public class LoggingService : ILoggingService
     {
-        private readonly MarketplaceVeiculosContext _context;
+        private readonly ApplicationDbContext _context;
 
-        public LoggingService(MarketplaceVeiculosContext context)
+        public LoggingService(ApplicationDbContext context)
         {
             _context = context;
         }
