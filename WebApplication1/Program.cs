@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Identity;
 using WebApplication1.Models;
 using WebApplication1.Data; // Importar o Seeder
 using WebApplication1.Services;
+using Microsoft.AspNetCore.DataProtection;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -37,6 +38,15 @@ builder.Services.AddScoped<IEmailService, EmailService>();
 
 // --- Configuracao do Servico de Logging ---
 builder.Services.AddScoped<ILoggingService, LoggingService>();
+
+// --- Configuracao do Data Protection (para cookies e sessao) ---
+// Persiste as chaves de criptografia num diretorio local para evitar erros entre execucoes
+var dataProtectionKeysPath = Path.Combine(builder.Environment.ContentRootPath, "DataProtection-Keys");
+Directory.CreateDirectory(dataProtectionKeysPath);
+builder.Services.AddDataProtection()
+    .PersistKeysToFileSystem(new DirectoryInfo(dataProtectionKeysPath))
+    .SetApplicationName("Chassos")
+    .SetDefaultKeyLifetime(TimeSpan.FromDays(90)); // Chaves válidas por 90 dias
 
 // ===================================================================
 // AUTENTICACAO E AUTORIZACAO - ASP.NET Core Security
@@ -154,7 +164,11 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
 }
 
-app.UseHttpsRedirection();
+// Apenas redirecionar HTTPS se estiver configurado
+if (app.Configuration.GetValue<bool>("UseHttpsRedirection", false))
+{
+    app.UseHttpsRedirection();
+}
 app.UseStaticFiles();
 
 app.UseRouting();
