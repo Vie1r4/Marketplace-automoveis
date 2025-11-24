@@ -7,6 +7,7 @@ using WebApplication1.Services;
 using Microsoft.AspNetCore.DataProtection;
 using System.Net;
 using System.Net.Sockets;
+using Microsoft.Data.SqlClient;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -134,8 +135,23 @@ using (var scope = app.Services.CreateScope())
 
         // Aplicar migrações automaticamente (cria a base de dados se não existir)
         logger.LogInformation("A aplicar migrações da base de dados...");
-        await context.Database.MigrateAsync();
-        logger.LogInformation("Migrações aplicadas com sucesso.");
+        try
+        {
+            await context.Database.MigrateAsync();
+            logger.LogInformation("Migrações aplicadas com sucesso.");
+        }
+        catch (Microsoft.Data.SqlClient.SqlException sqlEx) when (sqlEx.Number == 2714 || sqlEx.Number == 1913)
+        {
+            // Erro 2714 = "There is already an object named 'X' in the database"
+            // Erro 1913 = "The operation failed because an index or statistics already exists"
+            logger.LogWarning($"Algumas tabelas já existem na base de dados. A base de dados pode já estar atualizada.");
+            logger.LogInformation("Continuando com a inicialização...");
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Erro ao aplicar migrações");
+            logger.LogInformation("A tentar continuar mesmo assim...");
+        }
 
         // 1. Chama o Seeder de Tipos Comuns
         await DataSeeder.SeedTiposComunsAsync(context);
