@@ -122,7 +122,7 @@ builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
 
-// --- EXECUTAR O SEEDER ---
+// --- APLICAR MIGRAÇÕES E EXECUTAR O SEEDER ---
 using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
@@ -130,6 +130,12 @@ using (var scope = app.Services.CreateScope())
     {
         var context = services.GetRequiredService<ApplicationDbContext>();
         var env = services.GetRequiredService<IWebHostEnvironment>();
+        var logger = services.GetRequiredService<ILogger<Program>>();
+
+        // Aplicar migrações automaticamente (cria a base de dados se não existir)
+        logger.LogInformation("A aplicar migrações da base de dados...");
+        await context.Database.MigrateAsync();
+        logger.LogInformation("Migrações aplicadas com sucesso.");
 
         // 1. Chama o Seeder de Tipos Comuns
         await DataSeeder.SeedTiposComunsAsync(context);
@@ -140,11 +146,23 @@ using (var scope = app.Services.CreateScope())
         // 3. Seed dos Roles do Identity
         var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
         await SeedRoles.SeedAsync(roleManager);
+        
+        logger.LogInformation("Base de dados inicializada com sucesso.");
     }
     catch (Exception ex)
     {
         var logger = services.GetRequiredService<ILogger<Program>>();
-        logger.LogError(ex, "Ocorreu um erro ao 'semear' (seed) a Base de Dados.");
+        logger.LogError(ex, "Ocorreu um erro ao inicializar a Base de Dados.");
+        
+        // Se for erro de conexão, dar instruções mais claras
+        if (ex.Message.Contains("Cannot open database") || ex.Message.Contains("Login failed"))
+        {
+            logger.LogError("ERRO DE CONEXÃO: Verifique se:");
+            logger.LogError("  1. O SQL Server está a correr");
+            logger.LogError("  2. A connection string está correta em appsettings.Development.json");
+            logger.LogError("  3. O utilizador tem permissões para criar/acessar a base de dados");
+            logger.LogError("  4. A base de dados 'MarketplaceVeiculos' existe ou pode ser criada");
+        }
     }
 }
 // --- FIM DO SEEDER ---
