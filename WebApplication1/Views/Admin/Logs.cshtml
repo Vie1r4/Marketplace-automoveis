@@ -20,7 +20,7 @@
         <div class="card-body">
             <form method="get" asp-action="Logs">
                 <div class="input-group input-group-lg">
-                    <span class="input-group-text bg-primary text-white">
+                    <span class="input-group-text bg-dark text-white">
                         <i class="bi bi-search"></i>
                     </span>
                     <input type="text"
@@ -31,7 +31,7 @@
                            autofocus>
                     <input type="hidden" name="acaoFilter" value="@(ViewBag.AcaoFilter as string ?? string.Empty)">
                     <input type="hidden" name="origemFilter" value="@(ViewBag.OrigemFilter as string ?? string.Empty)">
-                    <button type="submit" class="btn btn-primary">
+                    <button type="submit" class="btn btn-dark text-white">
                         <i class="bi bi-search me-1"></i>Pesquisar
                     </button>
                     @if (!string.IsNullOrWhiteSpace(ViewBag.SearchTerm as string))
@@ -39,7 +39,7 @@
                         <a asp-action="Logs" 
                            asp-route-acaoFilter="@(ViewBag.AcaoFilter as string ?? string.Empty)"
                            asp-route-origemFilter="@(ViewBag.OrigemFilter as string ?? string.Empty)"
-                           class="btn btn-outline-secondary">
+                           class="btn btn-outline-dark">
                             <i class="bi bi-x-lg"></i>Limpar
                         </a>
                     }
@@ -83,7 +83,7 @@
                         </select>
                     </div>
                     <div class="col-md-2 d-flex align-items-end">
-                        <button type="submit" class="btn btn-outline-primary w-100">
+                        <button type="submit" class="btn btn-outline-dark w-100">
                             <i class="bi bi-funnel me-1"></i>Filtrar
                         </button>
                     </div>
@@ -117,7 +117,7 @@
                                     <td>@log.Timestamp?.ToString("dd/MM/yyyy HH:mm:ss")</td>
                                     <td>@(log.Auth?.Email ?? "Sistema")</td>
                                     <td>
-                                        <span class="badge badge-admin bg-primary">@log.Acao</span>
+                                        <span class="badge badge-admin bg-dark">@log.Acao</span>
                                     </td>
                                     <td>@log.Detalhes</td>
                                 </tr>
@@ -236,4 +236,31 @@
         </div>
     </div>
 </div>
+
+<style>
+    /* Estilos para paginação em preto e branco */
+    .pagination .page-link {
+        color: #000;
+        background-color: #fff;
+        border-color: #000;
+    }
+    
+    .pagination .page-link:hover {
+        color: #fff;
+        background-color: #000;
+        border-color: #000;
+    }
+    
+    .pagination .page-item.active .page-link {
+        background-color: #000;
+        border-color: #000;
+        color: #fff;
+    }
+    
+    .pagination .page-item.disabled .page-link {
+        color: #6c757d;
+        background-color: #fff;
+        border-color: #dee2e6;
+    }
+</style>
 
