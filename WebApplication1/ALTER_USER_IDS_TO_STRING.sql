@@ -1,21 +1,19 @@
 -- Script para alterar colunas de User IDs de INT para NVARCHAR(450)
 -- Execute este script no SQL Server Management Studio
--- Este script remove temporariamente as foreign keys, altera os tipos, e depois recria as foreign keys
+-- Este script remove temporariamente as foreign keys, primary keys, altera os tipos, e depois recria tudo
 
 USE MarketplaceVeiculos;
 GO
 
 -- ===================================================================
--- PASSO 1: Remover TODAS as Foreign Keys, Constraints e Índices que referenciam User IDs
+-- PASSO 1: Remover TODAS as Foreign Keys, Constraints, Índices e Primary Keys
 -- ===================================================================
 
-PRINT 'PASSO 1: Removendo Foreign Keys, Constraints e Índices...';
+PRINT 'PASSO 1: Removendo TODAS as dependências...';
 GO
 
--- Remover Foreign Keys dinamicamente (encontra todas, independente do nome)
+-- Remover TODAS as Foreign Keys dinamicamente
 DECLARE @sql NVARCHAR(MAX) = '';
-
--- Remover TODAS as Foreign Keys que referenciam User IDs (busca mais abrangente)
 SELECT @sql = @sql + 'ALTER TABLE ' + QUOTENAME(OBJECT_SCHEMA_NAME(fk.parent_object_id)) 
     + '.' + QUOTENAME(OBJECT_NAME(fk.parent_object_id)) 
     + ' DROP CONSTRAINT ' + QUOTENAME(fk.name) + ';' + CHAR(13)
@@ -34,27 +32,54 @@ BEGIN
 END
 GO
 
--- Remover Constraints UNIQUE (incluindo o da tabela Favorito)
+-- Remover TODAS as Constraints UNIQUE (incluindo índices únicos)
 DECLARE @sql2 NVARCHAR(MAX) = '';
 SELECT @sql2 = @sql2 + 'ALTER TABLE ' + QUOTENAME(OBJECT_SCHEMA_NAME(parent_object_id)) 
     + '.' + QUOTENAME(OBJECT_NAME(parent_object_id)) 
     + ' DROP CONSTRAINT ' + QUOTENAME(name) + ';' + CHAR(13)
 FROM sys.key_constraints
-WHERE type = 'UQ'
-  AND OBJECT_NAME(parent_object_id) IN ('Favorito', 'Conversa', 'AvaliacaoVendedor', 'Proposta', 'Anuncio', 'Mensagem', 'LogAcoes', 'Comprador', 'Vendedor', 'Admin')
-  AND name LIKE 'UQ__%';
+WHERE type IN ('UQ', 'PK')
+  AND OBJECT_NAME(parent_object_id) IN ('Favorito', 'Comprador', 'Vendedor', 'Admin')
+  AND (name LIKE 'UQ__%' OR name LIKE 'PK__%' OR name LIKE 'UQ_Favorito%');
 
 IF LEN(@sql2) > 0
 BEGIN
-    PRINT 'Removendo Constraints UNIQUE...';
+    PRINT 'Removendo Constraints UNIQUE e Primary Keys...';
     EXEC sp_executesql @sql2;
     SET @sql2 = '';
 END
 GO
 
+-- Remover Primary Keys explicitamente (se ainda existirem)
+IF EXISTS (SELECT * FROM sys.key_constraints WHERE parent_object_id = OBJECT_ID('Comprador') AND type = 'PK')
+    ALTER TABLE [Comprador] DROP CONSTRAINT [PK__Comprado__E521A8AD9A41AE83];
+GO
+
+IF EXISTS (SELECT * FROM sys.key_constraints WHERE parent_object_id = OBJECT_ID('Vendedor') AND type = 'PK')
+    ALTER TABLE [Vendedor] DROP CONSTRAINT [PK__Vendedor__2033EECCD295A2A8];
+GO
+
+IF EXISTS (SELECT * FROM sys.key_constraints WHERE parent_object_id = OBJECT_ID('Admin') AND type = 'PK')
+    ALTER TABLE [Admin] DROP CONSTRAINT [PK__Admin__719FE4E89EC36FEE];
+GO
+
+-- Remover índice único da tabela Favorito (qualquer nome)
+DECLARE @sql3 NVARCHAR(MAX) = '';
+SELECT @sql3 = @sql3 + 'ALTER TABLE [Favorito] DROP CONSTRAINT ' + QUOTENAME(name) + ';' + CHAR(13)
+FROM sys.key_constraints
+WHERE parent_object_id = OBJECT_ID('Favorito')
+  AND type = 'UQ';
+
+IF LEN(@sql3) > 0
+BEGIN
+    PRINT 'Removendo índice único da tabela Favorito...';
+    EXEC sp_executesql @sql3;
+    SET @sql3 = '';
+END
+GO
+
 -- ===================================================================
--- PASSO 2: Alterar tipos de dados das colunas (ORDEM IMPORTANTE!)
--- Primeiro as colunas que NÃO são Primary Keys, depois as Primary Keys
+-- PASSO 2: Alterar tipos de dados das colunas
 -- ===================================================================
 
 PRINT 'PASSO 2: Alterando tipos de dados...';
@@ -93,7 +118,6 @@ ALTER TABLE [LogAcoes] ALTER COLUMN [AuthID] NVARCHAR(450) NULL;
 GO
 
 -- Depois: Alterar colunas que SÃO Primary Keys (Comprador, Vendedor, Admin)
--- Estas precisam ser alteradas por último porque outras tabelas referenciam-nas
 -- Comprador
 ALTER TABLE [Comprador] ALTER COLUMN [CompradorID] NVARCHAR(450) NOT NULL;
 GO
@@ -107,10 +131,32 @@ ALTER TABLE [Admin] ALTER COLUMN [AdminID] NVARCHAR(450) NOT NULL;
 GO
 
 -- ===================================================================
--- PASSO 3: Recriar Foreign Keys (usando ON DELETE NO ACTION para evitar cascade paths)
+-- PASSO 3: Recriar Primary Keys
 -- ===================================================================
 
-PRINT 'PASSO 3: Recriando Foreign Keys...';
+PRINT 'PASSO 3: Recriando Primary Keys...';
+GO
+
+-- Recriar Primary Key da tabela Comprador
+IF NOT EXISTS (SELECT * FROM sys.key_constraints WHERE parent_object_id = OBJECT_ID('Comprador') AND type = 'PK')
+    ALTER TABLE [Comprador] ADD CONSTRAINT [PK_Comprador_CompradorID] PRIMARY KEY ([CompradorID]);
+GO
+
+-- Recriar Primary Key da tabela Vendedor
+IF NOT EXISTS (SELECT * FROM sys.key_constraints WHERE parent_object_id = OBJECT_ID('Vendedor') AND type = 'PK')
+    ALTER TABLE [Vendedor] ADD CONSTRAINT [PK_Vendedor_VendedorID] PRIMARY KEY ([VendedorID]);
+GO
+
+-- Recriar Primary Key da tabela Admin
+IF NOT EXISTS (SELECT * FROM sys.key_constraints WHERE parent_object_id = OBJECT_ID('Admin') AND type = 'PK')
+    ALTER TABLE [Admin] ADD CONSTRAINT [PK_Admin_AdminID] PRIMARY KEY ([AdminID]);
+GO
+
+-- ===================================================================
+-- PASSO 4: Recriar Foreign Keys
+-- ===================================================================
+
+PRINT 'PASSO 4: Recriando Foreign Keys...';
 GO
 
 -- Recriar Foreign Keys da tabela Conversa
@@ -184,6 +230,22 @@ GO
 IF NOT EXISTS (SELECT * FROM sys.foreign_keys WHERE name = 'FK_Admin_AspNetUsers_AdminID')
     ALTER TABLE [Admin] ADD CONSTRAINT [FK_Admin_AspNetUsers_AdminID] 
         FOREIGN KEY ([AdminID]) REFERENCES [AspNetUsers] ([Id]) ON DELETE CASCADE;
+GO
+
+-- ===================================================================
+-- PASSO 5: Recriar Constraint UNIQUE na tabela Favorito
+-- ===================================================================
+
+PRINT 'PASSO 5: Recriando Constraint UNIQUE...';
+GO
+
+-- Verificar se já existe e remover se necessário
+IF EXISTS (SELECT * FROM sys.key_constraints WHERE parent_object_id = OBJECT_ID('Favorito') AND type = 'UQ')
+BEGIN
+    DECLARE @uqName NVARCHAR(128);
+    SELECT @uqName = name FROM sys.key_constraints WHERE parent_object_id = OBJECT_ID('Favorito') AND type = 'UQ';
+    EXEC('ALTER TABLE [Favorito] DROP CONSTRAINT ' + QUOTENAME(@uqName));
+END
 GO
 
 -- Recriar Constraint UNIQUE na tabela Favorito
