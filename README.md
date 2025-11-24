@@ -82,9 +82,10 @@ Abra um terminal na pasta do projeto e execute:
 
 ```bash
 cd WebApplication1
-dotnet ef database update --context MarketplaceVeiculosContext
-dotnet ef database update --context ApplicationDbContext
+dotnet ef database update
 ```
+
+**Nota:** O projeto usa apenas `ApplicationDbContext` que inclui Identity e todas as tabelas do marketplace.
 
 **Se não tiver o Entity Framework Tools instalado:**
 
@@ -186,8 +187,8 @@ dotnet user-secrets set "ConnectionStrings:DefaultConnection" "sua-connection-st
 
 Execute:
 ```bash
-dotnet ef migrations list --context MarketplaceVeiculosContext
-dotnet ef migrations list --context ApplicationDbContext
+cd WebApplication1
+dotnet ef migrations list
 ```
 
 ### Erro: "Port already in use"
@@ -196,32 +197,26 @@ Altere a porta no `launchSettings.json` ou pare o processo que está a usar a po
 
 ## 📝 Notas Importantes
 
-- O projeto usa **duas bases de dados contextos**:
-  - `MarketplaceVeiculosContext` - Dados do marketplace
-  - `ApplicationDbContext` - Dados do Identity (autenticação)
+- O projeto usa **um único contexto de base de dados**:
+  - `ApplicationDbContext` - Inclui Identity (autenticação) e todas as tabelas do marketplace
 
-- **Primeira execução:** Certifique-se de aplicar ambas as migrações
+- **Primeira execução:** Certifique-se de aplicar as migrações com `dotnet ef database update`
 
 - **Ambiente de desenvolvimento:** As configurações estão em `appsettings.Development.json`
 
 - **Produção:** Use variáveis de ambiente ou User Secrets para credenciais sensíveis
 
+- **Configuração inicial:** Se não tiver `appsettings.json`, copie `appsettings.example.json` e configure a connection string
+
 ## 🌐 Servir o Site para Outros Computadores
 
 Quer permitir que outras pessoas acedam ao site a partir do seu computador?
 
-Consulte o guia completo: **[DEPLOYMENT.md](DEPLOYMENT.md)**
-
 **Resumo rápido:**
-- **Rede local:** Execute `.\servir-rede.ps1` e partilhe o IP
-- **Internet:** Use ngrok ou configure port forwarding
-
-## 📚 Documentação Adicional
-
-- `DEPLOYMENT.md` - Guia completo para servir o site localmente ou na internet
-- `WebApplication1/INSTRUCOES_FINAIS.md` - Instruções sobre migração para Identity
-- `WebApplication1/MIGRATION_GUIDE.md` - Guia detalhado de migração
-- `WebApplication1/SECURITY.md` - Informações sobre segurança
+- **Rede local:** Execute `SERVIR-NA-REDE.bat` e partilhe o IP que aparece no console
+- **Internet:** Use ngrok ou configure port forwarding no router
+- **Hot Reload:** O servidor atualiza automaticamente quando fazes alterações no código
+- **Auto-refresh:** Os browsers conectados recarregam automaticamente quando há mudanças
 
 ## 👥 Contribuidores
 

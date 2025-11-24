@@ -44,8 +44,8 @@ echo Proximos passos:
 echo 1. Configure a connection string em WebApplication1\appsettings.json
 echo 2. Crie a base de dados 'MarketplaceVeiculos' no SQL Server
 echo 3. Execute as migracoes:
-echo    dotnet ef database update --context MarketplaceVeiculosContext
-echo    dotnet ef database update --context ApplicationDbContext
+echo    cd WebApplication1
+echo    dotnet ef database update
 echo 4. Execute o projeto: INICIAR-SERVIDOR.bat
 echo.
 pause
