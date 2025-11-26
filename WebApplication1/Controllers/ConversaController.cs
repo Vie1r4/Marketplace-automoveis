@@ -8,6 +8,7 @@ using WebApplication1.Services;
 using WebApplication1.Helpers;
 using WebApplication1.Data;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace WebApplication1.Controllers
 {
@@ -20,12 +21,14 @@ namespace WebApplication1.Controllers
         private readonly ApplicationDbContext _context;
         private readonly IEmailService _emailService;
         private readonly UserManager<ApplicationUser> _userManager;
+        private readonly IServiceScopeFactory _serviceScopeFactory;
 
-        public ConversaController(ApplicationDbContext context, IEmailService emailService, UserManager<ApplicationUser> userManager)
+        public ConversaController(ApplicationDbContext context, IEmailService emailService, UserManager<ApplicationUser> userManager, IServiceScopeFactory serviceScopeFactory)
         {
             _context = context;
             _emailService = emailService;
             _userManager = userManager;
+            _serviceScopeFactory = serviceScopeFactory;
         }
 
         /// <summary>
@@ -328,47 +331,60 @@ namespace WebApplication1.Controllers
                 : (conversa.Vendedor?.NomeCompleto ?? User.Identity?.Name ?? "Utilizador");
 
             // Enviar email de forma assíncrona (não bloqueia a resposta)
+            // Guardar dados necessários antes de criar o Task
+            var tituloAnuncio = conversa.Anuncio?.Titulo ?? "Anúncio";
+            var conversaIdParaEmail = conversa.ConversaId;
+            var conteudoMensagem = novaMensagem.Conteudo;
+            var isComprador = conversa.CompradorId == userId;
+            
             _ = Task.Run(async () =>
             {
-                try
+                // Criar novo contexto dentro do Task.Run
+                using (var scope = _serviceScopeFactory.CreateScope())
                 {
-                    string? emailDestinatario = null;
-                    string nomeDestinatario = "";
+                    var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+                    var emailService = scope.ServiceProvider.GetRequiredService<IEmailService>();
                     
-                    if (conversa.CompradorId == userId)
+                    try
                     {
-                        // Remetente é comprador, destinatário é vendedor
-                        var vendedor = await _context.Vendedors
-                            .Include(v => v.VendedorNavigation)
-                            .FirstOrDefaultAsync(v => v.VendedorId == destinatarioId);
-                        emailDestinatario = vendedor?.VendedorNavigation?.Email;
-                        nomeDestinatario = vendedor?.NomeCompleto ?? vendedor?.VendedorNavigation?.UserName ?? "Vendedor";
-                    }
-                    else
-                    {
-                        // Remetente é vendedor, destinatário é comprador
-                        var comprador = await _context.Compradors
-                            .Include(c => c.CompradorNavigation)
-                            .FirstOrDefaultAsync(c => c.CompradorId == destinatarioId);
-                        emailDestinatario = comprador?.CompradorNavigation?.Email;
-                        nomeDestinatario = comprador?.NomeCompleto ?? comprador?.CompradorNavigation?.UserName ?? "Comprador";
-                    }
+                        string? emailDestinatario = null;
+                        string nomeDestinatario = "";
+                        
+                        if (isComprador)
+                        {
+                            // Remetente é comprador, destinatário é vendedor
+                            var vendedor = await context.Vendedors
+                                .Include(v => v.VendedorNavigation)
+                                .FirstOrDefaultAsync(v => v.VendedorId == destinatarioId);
+                            emailDestinatario = vendedor?.VendedorNavigation?.Email;
+                            nomeDestinatario = vendedor?.NomeCompleto ?? vendedor?.VendedorNavigation?.UserName ?? "Vendedor";
+                        }
+                        else
+                        {
+                            // Remetente é vendedor, destinatário é comprador
+                            var comprador = await context.Compradors
+                                .Include(c => c.CompradorNavigation)
+                                .FirstOrDefaultAsync(c => c.CompradorId == destinatarioId);
+                            emailDestinatario = comprador?.CompradorNavigation?.Email;
+                            nomeDestinatario = comprador?.NomeCompleto ?? comprador?.CompradorNavigation?.UserName ?? "Comprador";
+                        }
 
-                    if (!string.IsNullOrEmpty(emailDestinatario))
-                    {
-                        await _emailService.EnviarNotificacaoNovaMensagemAsync(
-                            emailDestinatario,
-                            nomeDestinatario,
-                            remetenteNome,
-                            novaMensagem.Conteudo,
-                            conversa.Anuncio?.Titulo ?? "Anúncio",
-                            conversa.ConversaId
-                        );
+                        if (!string.IsNullOrEmpty(emailDestinatario))
+                        {
+                            await emailService.EnviarNotificacaoNovaMensagemAsync(
+                                emailDestinatario,
+                                nomeDestinatario,
+                                remetenteNome,
+                                conteudoMensagem,
+                                tituloAnuncio,
+                                conversaIdParaEmail
+                            );
+                        }
                     }
-                }
-                catch (Exception)
-                {
-                    // Se falhar ao enviar email, continua mesmo assim
+                    catch (Exception)
+                    {
+                        // Se falhar ao enviar email, continua mesmo assim
+                    }
                 }
             });
 
