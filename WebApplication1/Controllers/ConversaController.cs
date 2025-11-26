@@ -292,9 +292,7 @@ namespace WebApplication1.Controllers
             var conversa = await _context.Conversas
                 .Include(c => c.Anuncio)
                 .Include(c => c.Comprador)
-                    .ThenInclude(comp => comp.CompradorNavigation)
                 .Include(c => c.Vendedor)
-                    .ThenInclude(vend => vend.VendedorNavigation)
                 .FirstOrDefaultAsync(c => c.ConversaId == conversaId.Value);
 
             if (conversa == null)
@@ -324,50 +322,55 @@ namespace WebApplication1.Controllers
             _context.Mensagems.Add(novaMensagem);
             await _context.SaveChangesAsync();
 
-            // Carregar dados completos da mensagem
-            var mensagemCompleta = await _context.Mensagems
-                .Include(m => m.Remetente)
-                .FirstOrDefaultAsync(m => m.MensagemId == novaMensagem.MensagemId);
+            // Obter dados do remetente (já temos na conversa)
+            var remetenteNome = conversa.CompradorId == userId 
+                ? (conversa.Comprador?.NomeCompleto ?? User.Identity?.Name ?? "Utilizador")
+                : (conversa.Vendedor?.NomeCompleto ?? User.Identity?.Name ?? "Utilizador");
 
-            // Enviar notificação por email ao destinatário
-            try
+            // Enviar email de forma assíncrona (não bloqueia a resposta)
+            _ = Task.Run(async () =>
             {
-                ApplicationUser? destinatario = null;
-                string nomeRemetente = "";
-                
-                if (conversa.CompradorId == userId)
+                try
                 {
-                    // Remetente é comprador, destinatário é vendedor
-                    destinatario = conversa.Vendedor?.VendedorNavigation;
-                    nomeRemetente = conversa.Comprador?.NomeCompleto ?? conversa.Comprador?.CompradorNavigation?.UserName ?? "Comprador";
-                }
-                else
-                {
-                    // Remetente é vendedor, destinatário é comprador
-                    destinatario = conversa.Comprador?.CompradorNavigation;
-                    nomeRemetente = conversa.Vendedor?.NomeCompleto ?? conversa.Vendedor?.VendedorNavigation?.UserName ?? "Vendedor";
-                }
+                    string? emailDestinatario = null;
+                    string nomeDestinatario = "";
+                    
+                    if (conversa.CompradorId == userId)
+                    {
+                        // Remetente é comprador, destinatário é vendedor
+                        var vendedor = await _context.Vendedors
+                            .Include(v => v.VendedorNavigation)
+                            .FirstOrDefaultAsync(v => v.VendedorId == destinatarioId);
+                        emailDestinatario = vendedor?.VendedorNavigation?.Email;
+                        nomeDestinatario = vendedor?.NomeCompleto ?? vendedor?.VendedorNavigation?.UserName ?? "Vendedor";
+                    }
+                    else
+                    {
+                        // Remetente é vendedor, destinatário é comprador
+                        var comprador = await _context.Compradors
+                            .Include(c => c.CompradorNavigation)
+                            .FirstOrDefaultAsync(c => c.CompradorId == destinatarioId);
+                        emailDestinatario = comprador?.CompradorNavigation?.Email;
+                        nomeDestinatario = comprador?.NomeCompleto ?? comprador?.CompradorNavigation?.UserName ?? "Comprador";
+                    }
 
-                if (destinatario != null && !string.IsNullOrEmpty(destinatario.Email))
-                {
-                    string nomeDestinatario = conversa.CompradorId == destinatarioId 
-                        ? (conversa.Comprador?.NomeCompleto ?? destinatario.UserName ?? "Utilizador")
-                        : (conversa.Vendedor?.NomeCompleto ?? destinatario.UserName ?? "Utilizador");
-
-                    await _emailService.EnviarNotificacaoNovaMensagemAsync(
-                        destinatario.Email,
-                        nomeDestinatario,
-                        nomeRemetente,
-                        novaMensagem.Conteudo,
-                        conversa.Anuncio?.Titulo ?? "Anúncio",
-                        conversa.ConversaId
-                    );
+                    if (!string.IsNullOrEmpty(emailDestinatario))
+                    {
+                        await _emailService.EnviarNotificacaoNovaMensagemAsync(
+                            emailDestinatario,
+                            nomeDestinatario,
+                            remetenteNome,
+                            novaMensagem.Conteudo,
+                            conversa.Anuncio?.Titulo ?? "Anúncio",
+                            conversa.ConversaId
+                        );
+                    }
                 }
-            }
-            catch (Exception)
-            {
-                // Se falhar ao enviar email, continua mesmo assim - não bloqueia a operação
-            }
+                catch (Exception)
+                {
+                    // Se falhar ao enviar email, continua mesmo assim
+                }
+            });
 
             return Json(new 
             { 
@@ -375,10 +378,10 @@ namespace WebApplication1.Controllers
                 message = "Mensagem enviada com sucesso!",
                 mensagem = new
                 {
-                    id = mensagemCompleta!.MensagemId,
-                    conteudo = mensagemCompleta.Conteudo,
-                    dataEnvio = mensagemCompleta.DataEnvio?.ToString("dd/MM/yyyy HH:mm"),
-                    remetenteNome = mensagemCompleta.Remetente.UserName ?? mensagemCompleta.Remetente.Email
+                    id = novaMensagem.MensagemId,
+                    conteudo = novaMensagem.Conteudo,
+                    dataEnvio = novaMensagem.DataEnvio?.ToString("dd/MM/yyyy HH:mm"),
+                    remetenteNome = remetenteNome
                 }
             });
         }
