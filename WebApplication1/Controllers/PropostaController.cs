@@ -12,9 +12,7 @@ using WebApplication1.Data;
 
 namespace WebApplication1.Controllers
 {
-    /// <summary>
-    /// Controller responsável pela gestão de propostas do comprador
-    /// </summary>
+    // Controller para propostas do comprador
     [Authorize(Policy = "ApenasCompradores")]
     public class PropostaController : Controller
     {
@@ -29,11 +27,7 @@ namespace WebApplication1.Controllers
             _loggingService = loggingService;
         }
 
-        /// <summary>
-        /// Exibe o formulário para criar uma proposta
-        /// </summary>
-        /// <param name="anuncioId">ID do anúncio</param>
-        /// <returns>View com formulário de proposta</returns>
+        // Mostra o formulário para criar proposta
         [HttpGet]
         public async Task<IActionResult> Criar(int anuncioId)
         {
@@ -49,7 +43,7 @@ namespace WebApplication1.Controllers
 
             var compradorId = UserHelper.GetUserId(User);
 
-            // Verificar se o comprador já tem uma proposta PENDENTE para este anúncio
+            // Verifica se já tem proposta pendente
             var propostaExistente = await _context.Proposta
                 .FirstOrDefaultAsync(p => p.CompradorId == compradorId && 
                                          p.AnuncioId == anuncioId && 
@@ -72,11 +66,7 @@ namespace WebApplication1.Controllers
             return View(viewModel);
         }
 
-        /// <summary>
-        /// Processa o formulário de criação de proposta
-        /// </summary>
-        /// <param name="viewModel">Dados da proposta</param>
-        /// <returns>Redireciona para o perfil ou retorna a view com erros</returns>
+        // Cria a proposta
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Criar(CriarPropostaViewModel viewModel)
@@ -99,7 +89,7 @@ namespace WebApplication1.Controllers
 
             var compradorId = UserHelper.GetUserId(User);
 
-            // Verificar se o anúncio ainda existe
+            // Verifica se o anúncio existe
             var anuncioVerificar = await _context.Anuncios.FindAsync(viewModel.AnuncioId);
             if (anuncioVerificar == null)
             {
@@ -107,7 +97,7 @@ namespace WebApplication1.Controllers
                 return View(viewModel);
             }
 
-            // Verificar se já tem proposta pendente
+            // Verifica proposta pendente
             var propostaExistente = await _context.Proposta
                 .FirstOrDefaultAsync(p => p.CompradorId == compradorId && 
                                          p.AnuncioId == viewModel.AnuncioId && 
@@ -119,7 +109,7 @@ namespace WebApplication1.Controllers
                 return RedirectToAction("Details", "Anuncio", new { id = viewModel.AnuncioId });
             }
 
-            // Criar a proposta
+            // Cria a proposta
             var proposta = new Propostum
             {
                 AnuncioId = viewModel.AnuncioId,
@@ -138,7 +128,7 @@ namespace WebApplication1.Controllers
 
             Conversa? conversa = null;
 
-            // Criar conversa automaticamente quando uma proposta é feita
+            // Cria conversa automaticamente
             var anuncioCompleto = await _context.Anuncios
                 .Include(a => a.Vendedor)
                     .ThenInclude(v => v.VendedorNavigation)
@@ -147,7 +137,7 @@ namespace WebApplication1.Controllers
                         .ThenInclude(c => c.CompradorNavigation)
                 .FirstOrDefaultAsync(a => a.AnuncioId == viewModel.AnuncioId);
 
-            // Buscar dados do comprador para notificação
+            // Busca dados do comprador
             var comprador = await _context.Compradors
                 .Include(c => c.CompradorNavigation)
                 .FirstOrDefaultAsync(c => c.CompradorId == compradorId);
@@ -176,7 +166,7 @@ namespace WebApplication1.Controllers
                     conversa = conversaExistente;
                 }
 
-                // Criar mensagem automática sobre a proposta
+                // Cria mensagem automática
                 try
                 {
                     var mensagemProposta = new Mensagem
@@ -195,10 +185,10 @@ namespace WebApplication1.Controllers
                 }
                 catch (Exception)
                 {
-                    // Se falhar ao criar mensagem, continua mesmo assim - a proposta já foi criada
+                    // Se falhar continua mesmo assim
                 }
 
-                // Enviar notificação por email ao vendedor
+                // Envia email ao vendedor
                 try
                 {
                     var vendedor = anuncioCompleto.Vendedor;
@@ -216,7 +206,7 @@ namespace WebApplication1.Controllers
                 }
                 catch (Exception)
                 {
-                    // Se falhar ao enviar email, continua mesmo assim - não bloqueia a operação
+                    // Se falhar continua mesmo assim
                 }
             }
 
@@ -230,11 +220,7 @@ namespace WebApplication1.Controllers
             return RedirectToAction("Index", "Comprador");
         }
 
-        /// <summary>
-        /// Cancela uma proposta pendente
-        /// </summary>
-        /// <param name="propostaId">ID da proposta</param>
-        /// <returns>JSON ou redireciona para o perfil</returns>
+        // Cancela uma proposta
         [HttpPost]
         [IgnoreAntiforgeryToken]
         public async Task<IActionResult> Cancelar(int propostaId)
@@ -246,7 +232,7 @@ namespace WebApplication1.Controllers
 
             if (proposta == null)
             {
-                // Se for requisição AJAX, retorna JSON
+                // Se for AJAX retorna JSON
                 if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
                 {
                     return Json(new { success = false, message = "Proposta não encontrada." });
@@ -257,7 +243,7 @@ namespace WebApplication1.Controllers
 
             if (proposta.EstadoProposta != "Pendente")
             {
-                // Se for requisição AJAX, retorna JSON
+                // Se for AJAX retorna JSON
                 if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
                 {
                     return Json(new { success = false, message = "Apenas propostas pendentes podem ser canceladas." });
@@ -279,11 +265,7 @@ namespace WebApplication1.Controllers
             return RedirectToAction("Index", "Comprador");
         }
 
-        /// <summary>
-        /// Visualiza os detalhes de uma proposta
-        /// </summary>
-        /// <param name="id">ID da proposta</param>
-        /// <returns>View com detalhes da proposta</returns>
+        // Mostra detalhes da proposta
         [HttpGet]
         public async Task<IActionResult> Detalhes(int id)
         {
@@ -306,9 +288,7 @@ namespace WebApplication1.Controllers
         }
     }
 
-    /// <summary>
-    /// Controller para gestão de propostas pelo vendedor
-    /// </summary>
+    // Controller para propostas do vendedor
     [Authorize(Policy = "ApenasVendedores")]
     public class PropostaVendedorController : Controller
     {
@@ -326,11 +306,7 @@ namespace WebApplication1.Controllers
             _loggingService = loggingService;
         }
 
-        /// <summary>
-        /// Aceita uma proposta recebida
-        /// </summary>
-        /// <param name="propostaId">ID da proposta</param>
-        /// <returns>JSON com resultado</returns>
+        // Aceita uma proposta
         [HttpPost]
         [IgnoreAntiforgeryToken]
         public async Task<IActionResult> Aceitar(int propostaId)
@@ -358,14 +334,14 @@ namespace WebApplication1.Controllers
                 .Include(v => v.VendedorNavigation)
                 .FirstOrDefaultAsync(v => v.VendedorId == vendedorId);
 
-            // Aceitar a proposta
+            // Aceita a proposta
             proposta.EstadoProposta = "Aceite";
             await _context.SaveChangesAsync();
 
             // Registrar ação no log
             await _loggingService.LogActionAsync(vendedorId, "Aceitar Proposta", $"Proposta aceite: {proposta.ValorProposta:C} para anúncio ID {proposta.AnuncioId}");
 
-            // Criar mensagem automática sobre a aceitação
+            // Cria mensagem automática
             var conversa = await _context.Conversas
                 .FirstOrDefaultAsync(c => c.AnuncioId == proposta.AnuncioId && 
                                          c.CompradorId == proposta.CompradorId && 
@@ -412,11 +388,7 @@ namespace WebApplication1.Controllers
             return Json(new { success = true, message = "Proposta aceite com sucesso!" });
         }
 
-        /// <summary>
-        /// Recusa uma proposta recebida
-        /// </summary>
-        /// <param name="propostaId">ID da proposta</param>
-        /// <returns>JSON com resultado</returns>
+        // Recusa uma proposta
         [HttpPost]
         [IgnoreAntiforgeryToken]
         public async Task<IActionResult> Recusar(int propostaId)
@@ -451,19 +423,19 @@ namespace WebApplication1.Controllers
                     return Json(new { success = false, message = "Esta proposta já foi processada." });
                 }
 
-                // Buscar dados do vendedor
+                // Busca dados do vendedor
                 var vendedor = await _context.Vendedors
                     .Include(v => v.VendedorNavigation)
                     .FirstOrDefaultAsync(v => v.VendedorId == vendedorId);
 
-                // Recusar a proposta
+                // Recusa a proposta
                 proposta.EstadoProposta = "Recusada";
                 await _context.SaveChangesAsync();
 
-                // Registrar ação no log
+                // Regista no log
                 await _loggingService.LogActionAsync(vendedorId, "Recusar Proposta", $"Proposta recusada: {proposta.ValorProposta:C} para anúncio ID {proposta.AnuncioId}");
 
-                // Criar mensagem automática sobre a recusa (se houver conversa)
+                // Cria mensagem automática
                 try
                 {
                     var conversa = await _context.Conversas
@@ -489,12 +461,11 @@ namespace WebApplication1.Controllers
                 }
                 catch (Exception exMsg)
                 {
-                    // Se falhar ao criar mensagem, continua mesmo assim - a proposta já foi recusada
-                    // Log do erro mas não bloqueia a operação
+                    // Se falhar continua mesmo assim
                     System.Diagnostics.Debug.WriteLine($"Erro ao criar mensagem de recusa: {exMsg.Message}");
                 }
 
-                // Enviar notificação por email ao comprador
+                // Envia email ao comprador
                 try
                 {
                     if (proposta.Comprador?.CompradorNavigation != null && 
@@ -513,20 +484,20 @@ namespace WebApplication1.Controllers
                 }
                 catch (Exception)
                 {
-                    // Se falhar ao enviar email, continua mesmo assim - não bloqueia a operação
+                    // Se falhar continua mesmo assim
                 }
 
                 return Json(new { success = true, message = "Proposta recusada." });
             }
             catch (Microsoft.EntityFrameworkCore.DbUpdateException dbEx)
             {
-                // Capturar exceção específica do Entity Framework
+                // Erro do Entity Framework
                 var innerMessage = dbEx.InnerException?.Message ?? dbEx.Message;
                 return Json(new { success = false, message = $"Erro ao salvar alterações: {innerMessage}" });
             }
             catch (Exception ex)
             {
-                // Capturar exceção interna se existir
+                // Erro geral
                 var errorMessage = ex.Message;
                 if (ex.InnerException != null)
                 {

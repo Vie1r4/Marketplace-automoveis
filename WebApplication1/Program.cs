@@ -11,89 +11,54 @@ using Microsoft.Data.SqlClient;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// ===================================================================
-// USER SECRETS - Gestao de Informacoes Sensiveis
-// ===================================================================
-// User Secrets permite armazenar informacoes confidenciais (senhas, 
-// chaves API) sem expo-las no codigo ou no repositorio Git.
-//
-// Para configurar a senha do email, execute no terminal:
-// dotnet user-secrets set "EmailSettings:SmtpPassword" "sua-senha-aqui"
-//
-// As User Secrets sao armazenadas apenas localmente e nunca sao
-// commitadas no Git, garantindo seguranca.
-// ===================================================================
-
-// --- Configuracao da Base de Dados ---
+// Configuração da BD
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 
-// Contexto único - inclui Identity e todas as tabelas do marketplace
-// Usamos QuerySplittingBehavior.SplitQuery para evitar queries gigantes
-// quando existem vários Includes de coleções (melhor performance e elimina warnings 20504).
+// Contexto único com Identity e todas as tabelas
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(connectionString, sqlOptions =>
         sqlOptions.UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery)));
 
-// --- Configuracao do Servico de Email ---
+// Serviço de Email
 builder.Services.Configure<EmailSettings>(
     builder.Configuration.GetSection("EmailSettings"));
 builder.Services.AddScoped<IEmailService, EmailService>();
 
-// --- Configuracao do Servico de Logging ---
+// Serviço de Logging
 builder.Services.AddScoped<ILoggingService, LoggingService>();
 
-// --- Configuracao do Data Protection (para cookies e sessao) ---
-// Persiste as chaves de criptografia num diretorio local para evitar erros entre execucoes
+// Data Protection (cookies e sessão)
 var dataProtectionKeysPath = Path.Combine(builder.Environment.ContentRootPath, "DataProtection-Keys");
 Directory.CreateDirectory(dataProtectionKeysPath);
 var dataProtectionBuilder = builder.Services.AddDataProtection()
     .PersistKeysToFileSystem(new DirectoryInfo(dataProtectionKeysPath))
     .SetApplicationName("Chassos")
-    .SetDefaultKeyLifetime(TimeSpan.FromDays(90)); // Chaves válidas por 90 dias
+    .SetDefaultKeyLifetime(TimeSpan.FromDays(90));
 
-// Encriptar as chaves usando DPAPI (Windows) - apenas em Windows
+// Encripta chaves no Windows
 if (OperatingSystem.IsWindows())
 {
     dataProtectionBuilder.ProtectKeysWithDpapi();
 }
 
-// ===================================================================
-// AUTENTICACAO E AUTORIZACAO - ASP.NET Core Security
-// ===================================================================
-// 
-// AUTENTICACAO (Authentication):
-// ------------------------------
-// Processo que verifica QUEM e o utilizador (identidade).
-// Exemplo: Login com email/password verifica se as credenciais sao validas.
-// 
-// AUTORIZACAO (Authorization):
-// ---------------------------
-// Processo que determina O QUE o utilizador pode fazer (permissoes).
-// Exemplo: Verificar se um utilizador tem permissao para criar anuncios.
-//
-// ===================================================================
-
-// ===================================================================
-// ASP.NET IDENTITY - Configuracao seguindo o Tutorial Class 8
-// ===================================================================
-// Configura o Identity com Roles (seguindo o tutorial)
+// ASP.NET Identity com Roles
 builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
 {
-    // Configuracoes de senha
+    // Senha
     options.Password.RequireDigit = true;
     options.Password.RequireLowercase = true;
     options.Password.RequireUppercase = false;
     options.Password.RequireNonAlphanumeric = false;
     options.Password.RequiredLength = 6;
     
-    // Configuracoes de utilizador
+    // Utilizador
     options.User.RequireUniqueEmail = true;
     options.SignIn.RequireConfirmedEmail = false;
 })
-    .AddRoles<IdentityRole>() // Adiciona suporte para Roles (Admin, Client, etc.)
+    .AddRoles<IdentityRole>()
     .AddEntityFrameworkStores<ApplicationDbContext>();
 
-// Configurar caminhos do Identity
+// Caminhos do Identity
 builder.Services.ConfigureApplicationCookie(options =>
 {
     options.LoginPath = "/Identity/Account/Login";
@@ -103,11 +68,10 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.SlidingExpiration = true;
 });
 
-// --- Configuracao da AUTORIZACAO (Politicas de Acesso) ---
-// Define QUEM pode fazer O QUE atraves de Roles e Policies
+// Políticas de autorização
 builder.Services.AddAuthorization(options =>
 {
-    // Politicas baseadas em Roles (seguindo o tutorial)
+    // Políticas por Roles
     options.AddPolicy("ApenasVendedores", policy =>
         policy.RequireRole("Vendedor"));
     
@@ -123,7 +87,7 @@ builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
 
-// --- APLICAR MIGRAÇÕES E EXECUTAR O SEEDER ---
+// Aplica migrações e executa seeder
 using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
@@ -133,10 +97,10 @@ using (var scope = app.Services.CreateScope())
         var env = services.GetRequiredService<IWebHostEnvironment>();
         var logger = services.GetRequiredService<ILogger<Program>>();
 
-        // Verificar e aplicar migrações pendentes (cria a base de dados se não existir)
+        // Aplica migrações pendentes
         try
         {
-            // Verificar se há migrações pendentes antes de aplicar
+            // Verifica migrações pendentes
             var pendingMigrations = await context.Database.GetPendingMigrationsAsync();
             if (pendingMigrations.Any())
             {
@@ -151,8 +115,7 @@ using (var scope = app.Services.CreateScope())
         }
         catch (Microsoft.Data.SqlClient.SqlException sqlEx) when (sqlEx.Number == 2714 || sqlEx.Number == 1913)
         {
-            // Erro 2714 = "There is already an object named 'X' in the database"
-            // Erro 1913 = "The operation failed because an index or statistics already exists"
+            // Erro quando tabelas já existem
             logger.LogWarning($"Algumas tabelas já existem na base de dados. A base de dados pode já estar atualizada.");
             logger.LogInformation("Continuando com a inicialização...");
         }
@@ -162,13 +125,8 @@ using (var scope = app.Services.CreateScope())
             logger.LogInformation("A tentar continuar mesmo assim...");
         }
 
-        // 1. Chama o Seeder de Tipos Comuns
         await DataSeeder.SeedTiposComunsAsync(context);
-
-        // 2. Chama o Seeder de Marcas/Modelos (que usa o JSON)
         await DataSeeder.SeedMarcasEModelosAsync(context, env);
-        
-        // 3. Seed dos Roles do Identity
         var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
         await SeedRoles.SeedAsync(roleManager);
         
@@ -179,7 +137,7 @@ using (var scope = app.Services.CreateScope())
         var logger = services.GetRequiredService<ILogger<Program>>();
         logger.LogError(ex, "Ocorreu um erro ao inicializar a Base de Dados.");
         
-        // Se for erro de conexão, dar instruções mais claras
+        // Erro de conexão
         if (ex.Message.Contains("Cannot open database") || ex.Message.Contains("Login failed"))
         {
             logger.LogError("ERRO DE CONEXÃO: Verifique se:");
@@ -190,23 +148,20 @@ using (var scope = app.Services.CreateScope())
         }
     }
 }
-// --- FIM DO SEEDER ---
-
-
-// --- Configurar o HTTP request pipeline ---
+// HTTP request pipeline
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
     app.UseHsts();
 }
 
-// Apenas redirecionar HTTPS se estiver configurado
+// Redireciona HTTPS se configurado
 if (app.Configuration.GetValue<bool>("UseHttpsRedirection", false))
 {
     app.UseHttpsRedirection();
 }
 
-// Configurar cache para ficheiros estáticos em desenvolvimento (para auto-refresh funcionar)
+// Cache para ficheiros estáticos em dev
 if (app.Environment.IsDevelopment())
 {
     app.UseStaticFiles(new StaticFileOptions
@@ -226,21 +181,19 @@ else
 
 app.UseRouting();
 
-// IMPORTANTE: UseAuthentication() deve vir ANTES de UseAuthorization()
-app.UseAuthentication();  // Verifica QUEM e o utilizador
-app.UseAuthorization();   // Verifica O QUE o utilizador pode fazer
+// UseAuthentication antes de UseAuthorization
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");
 
-// Mapear as rotas do Identity (seguindo o tutorial)
+// Rotas do Identity
 app.MapRazorPages();
 
-// Mostrar informações de acesso no console após o servidor iniciar
-var httpPort = 5017; // Porta HTTP padrão
-
-// Tentar obter a porta HTTP das URLs configuradas
+// Mostra informações no console
+var httpPort = 5017;
 try
 {
     var urls = app.Configuration["ASPNETCORE_URLS"] ?? "";
@@ -269,7 +222,7 @@ try
 }
 catch { }
 
-// Obter IP local (método melhorado - ignora IPs virtuais)
+// Obtém IP local
 string? localIp = null;
 try
 {
@@ -281,7 +234,7 @@ try
         if (ip.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork)
         {
             var ipStr = ip.ToString();
-            // Ignorar IPs de loopback, link-local e redes virtuais comuns
+            // Ignora IPs virtuais
             if (!ipStr.StartsWith("127.") && 
                 !ipStr.StartsWith("169.254.") &&
                 !ipStr.StartsWith("172.24.") &&  // VMware
@@ -293,13 +246,13 @@ try
         }
     }
     
-    // Preferir IPs que começam com 192.168 (rede local comum)
+    // Prefere IPs 192.168
     localIp = ipList.FirstOrDefault(ip => ip.StartsWith("192.168.")) 
               ?? ipList.FirstOrDefault();
 }
 catch { }
 
-// Mostrar informações no console (após app.Run() iniciar)
+// Mostra informações após iniciar
 _ = Task.Run(async () =>
 {
     await Task.Delay(1000); // Aguardar servidor iniciar completamente

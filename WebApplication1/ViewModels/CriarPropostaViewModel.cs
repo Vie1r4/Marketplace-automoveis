@@ -2,9 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace WebApplication1.ViewModels
 {
-    /// <summary>
-    /// ViewModel para criar uma proposta de compra
-    /// </summary>
+    // ViewModel para criar propostas
     public class CriarPropostaViewModel
     {
         [Required]

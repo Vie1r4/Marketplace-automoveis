@@ -1,6 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.AspNetCore.Http;
-using WebApplication1.Models; // <-- Importante
+using WebApplication1.Models;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 
@@ -71,17 +71,17 @@ namespace WebApplication1.ViewModels
         [StringLength(100)]
         public string? Localizacao { get; set; }
 
-        // Campo opcional para novas imagens - sem validação obrigatória
+        // Novas imagens (opcional)
         [Display(Name = "Adicionar Novas Imagens")]
         public IFormFile[]? NovasImagens { get; set; }
 
-        // --- Lista para MOSTRAR imagens existentes ---
+        // Imagens que já existem
         public List<ImagemAnuncio> ImagensExistentes { get; set; } = new List<ImagemAnuncio>();
 
-        // --- Lista de IDs de imagens A REMOVER ---
+        // IDs das imagens a apagar
         public List<int> ImagensARemover { get; set; } = new List<int>();
 
-        // --- Listas para Dropdowns ---
+        // Dropdowns
         public SelectList? Marcas { get; set; }
         public SelectList? Modelos { get; set; }
         public SelectList? TiposCombustivel { get; set; }

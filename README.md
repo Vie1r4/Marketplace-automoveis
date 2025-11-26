@@ -48,13 +48,6 @@ Ou simplesmente carrega F5 no Visual Studio.
 
 O site vai abrir em `https://localhost:7221` (a porta pode variar).
 
-## Criar primeiro admin
-
-Na primeira vez que correres, vai a:
-```
-https://localhost:7221/Admin/CreateFirstAdmin
-```
-
 ## Funcionalidades
 
 - Registo e login de utilizadores
@@ -83,19 +76,3 @@ WebApplication1/
 ├── Data/            # Contexto da BD
 └── Migrations/      # Migrações EF
 ```
-
-## Problemas comuns
-
-**Erro ao abrir a base de dados:**
-- Verifica se o SQL Server está a correr
-- Confirma a connection string
-
-**Porta já em uso:**
-- Muda a porta no `launchSettings.json`
-
-## Notas
-
-- O projeto usa um único contexto de BD (`ApplicationDbContext`)
-- As configurações de desenvolvimento estão em `appsettings.Development.json`
-- Para servir na rede local, corre o `SERVIR-NA-REDE.bat`
-

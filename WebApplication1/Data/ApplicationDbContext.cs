@@ -5,9 +5,7 @@ using WebApplication1.Models;
 
 namespace WebApplication1.Data
 {
-    /// <summary>
-    /// Contexto único de base de dados - inclui Identity e todas as tabelas do marketplace
-    /// </summary>
+    // Contexto único com Identity e todas as tabelas
     public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     {
         public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
@@ -37,12 +35,12 @@ namespace WebApplication1.Data
         {
             base.OnModelCreating(modelBuilder);
             
-            // Usar QuerySplittingBehavior para evitar queries gigantes
+            // QuerySplittingBehavior para melhor performance
             modelBuilder.Entity<Anuncio>()
                 .Navigation(a => a.ImagemAnuncios)
                 .EnableLazyLoading();
             
-            // Configurações das entidades do Marketplace
+            // Configurações das entidades
             modelBuilder.Entity<Admin>(entity =>
             {
                 entity.HasKey(e => e.AdminId).HasName("PK__Admin__719FE4E8104A6A5C");
