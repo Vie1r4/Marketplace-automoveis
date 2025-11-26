@@ -223,8 +223,11 @@ namespace WebApplication1.Controllers
                             System.IO.File.Delete(oldFilePath);
                         }
                         _context.ImagemAnuncios.Remove(imagem);
+                        anuncio.ImagemAnuncios.Remove(imagem); // Remove também da coleção em memória
                     }
                 }
+                // Guarda imediatamente para garantir que as imagens são apagadas
+                await _context.SaveChangesAsync();
             }
 
             // Processa imagens
@@ -284,6 +287,12 @@ namespace WebApplication1.Controllers
                 .Include(a => a.Proposta)
                     .ThenInclude(p => p.Comprador)
                 .FirstOrDefaultAsync(a => a.AnuncioId == id);
+
+            // Ordenar imagens após carregar
+            if (anuncio != null && anuncio.ImagemAnuncios != null)
+            {
+                anuncio.ImagemAnuncios = anuncio.ImagemAnuncios.OrderBy(i => i.Ordem ?? 0).ToList();
+            }
 
             if (anuncio == null)
             {

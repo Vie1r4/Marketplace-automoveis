@@ -20,9 +20,11 @@
                         }
                     </div>
                     <div class="carousel-inner rounded">
-                        @foreach (var imagem in Model.ImagemAnuncios.OrderBy(img => img.Ordem))
+                        @{ var imagensOrdenadas = Model.ImagemAnuncios.OrderBy(img => img.Ordem ?? 0).ToList(); }
+                        @for (int i = 0; i < imagensOrdenadas.Count; i++)
                         {
-                            <div class="carousel-item @(imagem.Ordem == 1 ? "active" : "")">
+                            var imagem = imagensOrdenadas[i];
+                            <div class="carousel-item @(i == 0 ? "active" : "")">
                                 <div class="carousel-image-container">
                                     <img src="@Url.Content(imagem.ImagemUrl)" class="d-block w-100 carousel-image" alt="@Model.Titulo">
                                 </div>
