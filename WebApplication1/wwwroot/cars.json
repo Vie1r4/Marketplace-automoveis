@@ -1830,28 +1830,108 @@
     "title": "FIAT",
     "models": [
       {
-        "value": "2000",
-        "title": "2000 Spider"
-      },
-      {
         "value": "FIAT500",
         "title": "500"
       },
       {
-        "value": "BERTON",
-        "title": "Bertone X1/9"
+        "value": "500L",
+        "title": "500L"
+      },
+      {
+        "value": "500X",
+        "title": "500X"
+      },
+      {
+        "value": "PUNTO",
+        "title": "Punto"
+      },
+      {
+        "value": "PALIO",
+        "title": "Palio"
+      },
+      {
+        "value": "UNO",
+        "title": "Uno"
       },
       {
         "value": "BRAVA",
         "title": "Brava"
       },
       {
-        "value": "PININ",
-        "title": "Pininfarina Spider"
+        "value": "BRAVO",
+        "title": "Bravo"
+      },
+      {
+        "value": "STILO",
+        "title": "Stilo"
+      },
+      {
+        "value": "TIPO",
+        "title": "Tipo"
+      },
+      {
+        "value": "LINEA",
+        "title": "Linea"
+      },
+      {
+        "value": "DEDRA",
+        "title": "Dedra"
+      },
+      {
+        "value": "COUPE",
+        "title": "Coupé"
+      },
+      {
+        "value": "BARCHETTA",
+        "title": "Barchetta"
+      },
+      {
+        "value": "PANDA",
+        "title": "Panda"
+      },
+      {
+        "value": "PANDA_II",
+        "title": "Panda II"
+      },
+      {
+        "value": "PANDA_III",
+        "title": "Panda III"
+      },
+      {
+        "value": "DOBLO",
+        "title": "Doblo"
+      },
+      {
+        "value": "SCUDO",
+        "title": "Scudo"
+      },
+      {
+        "value": "DUCATO",
+        "title": "Ducato"
+      },
+      {
+        "value": "TALENTO",
+        "title": "Talento"
+      },
+      {
+        "value": "FIORINO",
+        "title": "Fiorino"
       },
       {
         "value": "STRADA",
         "title": "Strada"
+      },
+      {
+        "value": "2000",
+        "title": "2000 Spider"
+      },
+      {
+        "value": "BERTON",
+        "title": "Bertone X1/9"
+      },
+      {
+        "value": "PININ",
+        "title": "Pininfarina Spider"
       },
       {
         "value": "FIATX19",
@@ -4058,6 +4138,22 @@
         "title": " - Sprinter"
       },
       {
+        "value": "AMG_GT",
+        "title": "AMG GT"
+      },
+      {
+        "value": "AMG_GT_C",
+        "title": "AMG GT C"
+      },
+      {
+        "value": "AMG_GT_R",
+        "title": "AMG GT R"
+      },
+      {
+        "value": "AMG_GT_S",
+        "title": "AMG GT S"
+      },
+      {
         "value": "MBOTH",
         "title": "Other Mercedes-Benz Models"
       }
@@ -4424,6 +4520,42 @@
         "title": "Sentra"
       },
       {
+        "value": "MICRA",
+        "title": "Micra"
+      },
+      {
+        "value": "QASHQAI",
+        "title": "Qashqai"
+      },
+      {
+        "value": "X-TRAIL",
+        "title": "X-Trail"
+      },
+      {
+        "value": "NOTE",
+        "title": "Note"
+      },
+      {
+        "value": "ALMERA",
+        "title": "Almera"
+      },
+      {
+        "value": "PRIMERA",
+        "title": "Primera"
+      },
+      {
+        "value": "ALMERA_TINO",
+        "title": "Almera Tino"
+      },
+      {
+        "value": "PATROL",
+        "title": "Patrol"
+      },
+      {
+        "value": "NAVARA",
+        "title": "Navara"
+      },
+      {
         "value": "STANZA",
         "title": "Stanza"
       },
@@ -4532,8 +4664,64 @@
     "title": "Peugeot",
     "models": [
       {
+        "value": "106",
+        "title": "106"
+      },
+      {
+        "value": "205",
+        "title": "205"
+      },
+      {
+        "value": "206",
+        "title": "206"
+      },
+      {
+        "value": "207",
+        "title": "207"
+      },
+      {
+        "value": "208",
+        "title": "208"
+      },
+      {
+        "value": "301",
+        "title": "301"
+      },
+      {
+        "value": "305",
+        "title": "305"
+      },
+      {
+        "value": "306",
+        "title": "306"
+      },
+      {
+        "value": "307",
+        "title": "307"
+      },
+      {
+        "value": "308",
+        "title": "308"
+      },
+      {
+        "value": "309",
+        "title": "309"
+      },
+      {
         "value": "405",
         "title": "405"
+      },
+      {
+        "value": "406",
+        "title": "406"
+      },
+      {
+        "value": "407",
+        "title": "407"
+      },
+      {
+        "value": "408",
+        "title": "408"
       },
       {
         "value": "504",
@@ -4544,8 +4732,60 @@
         "title": "505"
       },
       {
+        "value": "508",
+        "title": "508"
+      },
+      {
         "value": "604",
         "title": "604"
+      },
+      {
+        "value": "605",
+        "title": "605"
+      },
+      {
+        "value": "607",
+        "title": "607"
+      },
+      {
+        "value": "2008",
+        "title": "2008"
+      },
+      {
+        "value": "3008",
+        "title": "3008"
+      },
+      {
+        "value": "4008",
+        "title": "4008"
+      },
+      {
+        "value": "5008",
+        "title": "5008"
+      },
+      {
+        "value": "PARTNER",
+        "title": "Partner"
+      },
+      {
+        "value": "EXPERT",
+        "title": "Expert"
+      },
+      {
+        "value": "BOXER",
+        "title": "Boxer"
+      },
+      {
+        "value": "BIpper",
+        "title": "Bipper"
+      },
+      {
+        "value": "TRAVELLER",
+        "title": "Traveller"
+      },
+      {
+        "value": "RCZ",
+        "title": "RCZ"
       },
       {
         "value": "UNAVAILPEU",
@@ -4830,6 +5070,126 @@
     "title": "Renault",
     "models": [
       {
+        "value": "CLIO",
+        "title": "Clio"
+      },
+      {
+        "value": "CLIO_IV",
+        "title": "Clio IV"
+      },
+      {
+        "value": "CLIO_V",
+        "title": "Clio V"
+      },
+      {
+        "value": "MEGANE",
+        "title": "Mégane"
+      },
+      {
+        "value": "MEGANE_II",
+        "title": "Mégane II"
+      },
+      {
+        "value": "MEGANE_III",
+        "title": "Mégane III"
+      },
+      {
+        "value": "MEGANE_IV",
+        "title": "Mégane IV"
+      },
+      {
+        "value": "SCENIC",
+        "title": "Scénic"
+      },
+      {
+        "value": "SCENIC_II",
+        "title": "Scénic II"
+      },
+      {
+        "value": "SCENIC_III",
+        "title": "Scénic III"
+      },
+      {
+        "value": "LAGUNA",
+        "title": "Laguna"
+      },
+      {
+        "value": "LAGUNA_II",
+        "title": "Laguna II"
+      },
+      {
+        "value": "LAGUNA_III",
+        "title": "Laguna III"
+      },
+      {
+        "value": "ESPACE",
+        "title": "Espace"
+      },
+      {
+        "value": "ESPACE_IV",
+        "title": "Espace IV"
+      },
+      {
+        "value": "ESPACE_V",
+        "title": "Espace V"
+      },
+      {
+        "value": "TALISMAN",
+        "title": "Talisman"
+      },
+      {
+        "value": "CAPTUR",
+        "title": "Captur"
+      },
+      {
+        "value": "KADJAR",
+        "title": "Kadjar"
+      },
+      {
+        "value": "KOLEOS",
+        "title": "Koleos"
+      },
+      {
+        "value": "KOLEOS_II",
+        "title": "Koleos II"
+      },
+      {
+        "value": "TWINGO",
+        "title": "Twingo"
+      },
+      {
+        "value": "TWINGO_II",
+        "title": "Twingo II"
+      },
+      {
+        "value": "TWINGO_III",
+        "title": "Twingo III"
+      },
+      {
+        "value": "SANDERO",
+        "title": "Sandero"
+      },
+      {
+        "value": "DUSTER",
+        "title": "Duster"
+      },
+      {
+        "value": "LODGY",
+        "title": "Lodgy"
+      },
+      {
+        "value": "KANGOO",
+        "title": "Kangoo"
+      },
+      {
+        "value": "TRAFIC",
+        "title": "Trafic"
+      },
+      {
+        "value": "MASTER",
+        "title": "Master"
+      },
+      {
         "value": "18I",
         "title": "18i"
       },
@@ -4872,32 +5232,40 @@
         "title": "C3"
       },
       {
+        "value": "C3_AIRCROSS",
+        "title": "C3 Aircross"
+      },
+      {
         "value": "C4",
         "title": "C4"
+      },
+      {
+        "value": "C4_CACTUS",
+        "title": "C4 Cactus"
+      },
+      {
+        "value": "C4_PICASSO",
+        "title": "C4 Picasso"
+      },
+      {
+        "value": "C4_GRAND_PICASSO",
+        "title": "C4 Grand Picasso"
       },
       {
         "value": "C5",
         "title": "C5"
       },
       {
+        "value": "C5_AIRCROSS",
+        "title": "C5 Aircross"
+      },
+      {
         "value": "C6",
         "title": "C6"
       },
       {
-        "value": "BERLINGO",
-        "title": "Berlingo"
-      },
-      {
-        "value": "C15",
-        "title": "C15"
-      },
-      {
-        "value": "C25",
-        "title": "C25"
-      },
-      {
-        "value": "C35",
-        "title": "C35"
+        "value": "C8",
+        "title": "C8"
       },
       {
         "value": "SAXO",
@@ -4916,8 +5284,20 @@
         "title": "XM"
       },
       {
-        "value": "C8",
-        "title": "C8"
+        "value": "BERLINGO",
+        "title": "Berlingo"
+      },
+      {
+        "value": "C15",
+        "title": "C15"
+      },
+      {
+        "value": "C25",
+        "title": "C25"
+      },
+      {
+        "value": "C35",
+        "title": "C35"
       },
       {
         "value": "JUMPER",
@@ -4940,8 +5320,202 @@
         "title": "DS5"
       },
       {
+        "value": "DS7",
+        "title": "DS7 Crossback"
+      },
+      {
         "value": "CITROENOTH",
         "title": "Other Citroën Models"
+      }
+    ]
+  },
+  {
+    "value": "SEAT",
+    "title": "Seat",
+    "models": [
+      {
+        "value": "IBIZA",
+        "title": "Ibiza"
+      },
+      {
+        "value": "LEON",
+        "title": "Leon"
+      },
+      {
+        "value": "TOLEDO",
+        "title": "Toledo"
+      },
+      {
+        "value": "ALTEA",
+        "title": "Altea"
+      },
+      {
+        "value": "ALTEA_XL",
+        "title": "Altea XL"
+      },
+      {
+        "value": "ALTEA_FREETRACK",
+        "title": "Altea Freetrack"
+      },
+      {
+        "value": "ARONA",
+        "title": "Arona"
+      },
+      {
+        "value": "ATECA",
+        "title": "Ateca"
+      },
+      {
+        "value": "TARRACO",
+        "title": "Tarraco"
+      },
+      {
+        "value": "EXEO",
+        "title": "Exeo"
+      },
+      {
+        "value": "CORDOBA",
+        "title": "Córdoba"
+      },
+      {
+        "value": "MII",
+        "title": "Mii"
+      },
+      {
+        "value": "ALHAMBRA",
+        "title": "Alhambra"
+      },
+      {
+        "value": "SEATOTH",
+        "title": "Other Seat Models"
+      }
+    ]
+  },
+  {
+    "value": "SKODA",
+    "title": "Škoda",
+    "models": [
+      {
+        "value": "FABIA",
+        "title": "Fabia"
+      },
+      {
+        "value": "OCTAVIA",
+        "title": "Octavia"
+      },
+      {
+        "value": "SUPERB",
+        "title": "Superb"
+      },
+      {
+        "value": "KODIAQ",
+        "title": "Kodiaq"
+      },
+      {
+        "value": "KAROQ",
+        "title": "Karoq"
+      },
+      {
+        "value": "KAMIQ",
+        "title": "Kamiq"
+      },
+      {
+        "value": "SCALA",
+        "title": "Scala"
+      },
+      {
+        "value": "ROOMSTER",
+        "title": "Roomster"
+      },
+      {
+        "value": "YETI",
+        "title": "Yeti"
+      },
+      {
+        "value": "CITIGO",
+        "title": "Citigo"
+      },
+      {
+        "value": "RAPID",
+        "title": "Rapid"
+      },
+      {
+        "value": "SKODAOTH",
+        "title": "Other Škoda Models"
+      }
+    ]
+  },
+  {
+    "value": "OPEL",
+    "title": "Opel",
+    "models": [
+      {
+        "value": "CORSA",
+        "title": "Corsa"
+      },
+      {
+        "value": "ASTRA",
+        "title": "Astra"
+      },
+      {
+        "value": "INSIGNIA",
+        "title": "Insignia"
+      },
+      {
+        "value": "VECTRA",
+        "title": "Vectra"
+      },
+      {
+        "value": "OMEGA",
+        "title": "Omega"
+      },
+      {
+        "value": "MERIVA",
+        "title": "Meriva"
+      },
+      {
+        "value": "ZAFIRA",
+        "title": "Zafira"
+      },
+      {
+        "value": "CROSSLAND",
+        "title": "Crossland X"
+      },
+      {
+        "value": "GRANDLAND",
+        "title": "Grandland X"
+      },
+      {
+        "value": "MOKKA",
+        "title": "Mokka"
+      },
+      {
+        "value": "MOKKA_X",
+        "title": "Mokka X"
+      },
+      {
+        "value": "COMBO",
+        "title": "Combo"
+      },
+      {
+        "value": "VIVARO",
+        "title": "Vivaro"
+      },
+      {
+        "value": "MOVANO",
+        "title": "Movano"
+      },
+      {
+        "value": "ADAM",
+        "title": "Adam"
+      },
+      {
+        "value": "KARL",
+        "title": "Karl"
+      },
+      {
+        "value": "OPELOTH",
+        "title": "Other Opel Models"
       }
     ]
   },
@@ -5504,6 +6078,34 @@
       {
         "value": "YARIS",
         "title": "Yaris"
+      },
+      {
+        "value": "AYGO",
+        "title": "Aygo"
+      },
+      {
+        "value": "C-HR",
+        "title": "C-HR"
+      },
+      {
+        "value": "CHR",
+        "title": "CH-R"
+      },
+      {
+        "value": "AURIS",
+        "title": "Auris"
+      },
+      {
+        "value": "AVENSIS",
+        "title": "Avensis"
+      },
+      {
+        "value": "IQ",
+        "title": "iQ"
+      },
+      {
+        "value": "GT86",
+        "title": "GT86"
       },
       {
         "value": "TOYOTH",
