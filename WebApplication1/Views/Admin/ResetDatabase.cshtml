@@ -1,0 +1,50 @@
+@{
+    ViewData["Title"] = "Reset Base de Dados";
+    Layout = "_AdminLayout";
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1"><i class="bi bi-arrow-counterclockwise me-2"></i>Reset Base de Dados</h2>
+            <p class="text-muted mb-0">Reset completo da base de dados</p>
+        </div>
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-2"></i>Voltar
+        </a>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="admin-card border-danger">
+                <div class="admin-card-header bg-danger text-white">
+                    <h5 class="mb-0"><i class="bi bi-exclamation-triangle-fill me-2"></i>Atenção!</h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-warning" role="alert">
+                        <h5 class="alert-heading"><i class="bi bi-exclamation-triangle me-2"></i>Aviso Importante</h5>
+                        <p class="mb-2">Esta operação irá:</p>
+                        <ul class="mb-2">
+                            <li><strong>Apagar todas as tabelas</strong> da base de dados</li>
+                            <li><strong>Recriar todas as tabelas</strong> do zero</li>
+                            <li><strong>Executar o seed inicial</strong> (marcas, modelos, tipos, roles)</li>
+                            <li><strong>Perder todos os dados</strong> (utilizadores, anúncios, propostas, etc.)</li>
+                        </ul>
+                        <p class="mb-0"><strong>Esta ação não pode ser desfeita!</strong></p>
+                    </div>
+
+                    <form asp-action="ResetDatabaseConfirm" method="post" onsubmit="return confirm('Tem certeza absoluta que deseja resetar a base de dados? TODOS OS DADOS SERÃO PERDIDOS!');">
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+                            <button type="submit" class="btn btn-danger">
+                                <i class="bi bi-arrow-counterclockwise me-2"></i>
+                                Confirmar Reset
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+

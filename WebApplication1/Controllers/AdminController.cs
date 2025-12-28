@@ -112,6 +112,121 @@ namespace WebApplication1.Controllers
             return View(model);
         }
 
+        // Criar admin (quando já existem admins)
+        [Authorize(Roles = "Admin")]
+        [HttpGet]
+        public IActionResult CreateAdmin()
+        {
+            return View();
+        }
+
+        [Authorize(Roles = "Admin")]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> CreateAdmin(CreateAdminViewModel model)
+        {
+            if (ModelState.IsValid)
+            {
+                // Criar utilizador
+                var user = new ApplicationUser
+                {
+                    UserName = model.UserName,
+                    Email = model.Email,
+                    EmailConfirmed = true,
+                    NomeCompleto = model.NomeCompleto,
+                    TipoUtilizador = "Admin",
+                    EstadoConta = "Ativo",
+                    DataRegisto = DateTime.UtcNow
+                };
+
+                var result = await _userManager.CreateAsync(user, model.Password);
+
+                if (result.Succeeded)
+                {
+                    // Garantir que o role Admin existe
+                    if (!await _roleManager.RoleExistsAsync("Admin"))
+                    {
+                        await _roleManager.CreateAsync(new IdentityRole("Admin"));
+                    }
+
+                    // Adicionar ao role Admin
+                    await _userManager.AddToRoleAsync(user, "Admin");
+
+                    // Criar Admin usando user.Id (string) diretamente
+                    var admin = new Admin
+                    {
+                        AdminId = user.Id,
+                        NomeCompleto = user.NomeCompleto ?? user.UserName!,
+                        NivelAcesso = 1
+                    };
+                    _context.Admins.Add(admin);
+                    await _context.SaveChangesAsync();
+
+                    var currentUserId = UserHelper.GetUserId(User);
+                    await _loggingService.LogActionAsync(currentUserId, "Criar Admin", $"Admin criado: {user.Email}");
+
+                    TempData["SuccessMessage"] = "Conta de administrador criada com sucesso!";
+                    return RedirectToAction("Index");
+                }
+
+                foreach (var error in result.Errors)
+                {
+                    ModelState.AddModelError(string.Empty, error.Description);
+                }
+            }
+
+            return View(model);
+        }
+
+        // Reset da base de dados
+        [Authorize(Roles = "Admin")]
+        [HttpGet]
+        public IActionResult ResetDatabase()
+        {
+            return View();
+        }
+
+        [Authorize(Roles = "Admin")]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ResetDatabaseConfirm()
+        {
+            try
+            {
+                // Log antes de apagar (depois já não vai funcionar)
+                try
+                {
+                    var currentUserId = UserHelper.GetUserId(User);
+                    await _loggingService.LogActionAsync(currentUserId, "Reset Database", "Início do reset da base de dados");
+                }
+                catch { }
+
+                // Apagar base de dados
+                await _context.Database.EnsureDeletedAsync();
+
+                // Recriar base de dados
+                await _context.Database.EnsureCreatedAsync();
+
+                // Aplicar migrações
+                await _context.Database.MigrateAsync();
+
+                // Executar seed
+                var env = HttpContext.RequestServices.GetRequiredService<IWebHostEnvironment>();
+                await DataSeeder.SeedTiposComunsAsync(_context);
+                await DataSeeder.SeedMarcasEModelosAsync(_context, env);
+                await SeedRoles.SeedAsync(_roleManager);
+
+                TempData["SuccessMessage"] = "Base de dados resetada com sucesso! Todas as tabelas foram recriadas e o seed foi executado. Faça login novamente.";
+                return Redirect("/Identity/Account/Logout");
+            }
+            catch (Exception ex)
+            {
+                TempData["ErrorMessage"] = $"Erro ao resetar base de dados: {ex.Message}";
+                _logger?.LogError(ex, "Erro ao resetar base de dados");
+                return RedirectToAction("Index");
+            }
+        }
+
         // ============================================
         // DASHBOARD
         // ============================================
