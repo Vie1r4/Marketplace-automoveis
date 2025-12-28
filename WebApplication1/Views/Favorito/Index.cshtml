@@ -43,11 +43,27 @@
                         <div class="col">
                             <div class="card h-100">
                                 @{
-                                    var primeiraImagem = anuncio.ImagemAnuncios?.FirstOrDefault()?.ImagemUrl ?? "/images/placeholder.png";
-                                    primeiraImagem = Url.Content(primeiraImagem);
+                                    var primeiraImagem = anuncio.ImagemAnuncios?.OrderBy(img => img.Ordem ?? 0).FirstOrDefault()?.ImagemUrl;
+                                    if (!string.IsNullOrEmpty(primeiraImagem))
+                                    {
+                                        primeiraImagem = Url.Content(primeiraImagem);
+                                    }
+                                    else
+                                    {
+                                        primeiraImagem = ""; // Sem imagem
+                                    }
                                 }
                                 <div class="position-relative overflow-hidden">
-                                    <img src="@primeiraImagem" class="card-img-top" alt="@anuncio.Titulo" style="height: 220px; object-fit: cover;">
+                                    @if (!string.IsNullOrEmpty(primeiraImagem))
+                                    {
+                                        <img src="@primeiraImagem" class="card-img-top" alt="@anuncio.Titulo" style="height: 220px; object-fit: cover;">
+                                    }
+                                    else
+                                    {
+                                        <div class="card-img-top bg-secondary d-flex align-items-center justify-content-center" style="height: 220px;">
+                                            <i class="bi bi-image text-white" style="font-size: 3rem;"></i>
+                                        </div>
+                                    }
                                     <div class="position-absolute top-0 end-0 m-2">
                                         <a asp-controller="Favorito" asp-action="RemoverGet" asp-route-anuncioId="@anuncio.AnuncioId" 
                                            class="btn btn-danger btn-sm" 
