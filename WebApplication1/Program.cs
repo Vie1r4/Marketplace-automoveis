@@ -100,49 +100,68 @@ using (var scope = app.Services.CreateScope())
         // Aplica migrações pendentes
         try
         {
-            // Verifica migrações pendentes
-            var pendingMigrations = await context.Database.GetPendingMigrationsAsync();
+            // Verifica se a base de dados pode conectar
+            bool canConnect = await context.Database.CanConnectAsync();
             
-            // Verifica se as tabelas existem tentando aceder a uma tabela crítica
-            bool tablesExist = false;
-            if (!pendingMigrations.Any())
+            if (!canConnect)
             {
-                // Só verifica se não há migrações pendentes (para evitar verificação desnecessária)
+                logger.LogInformation("Base de dados não existe. A criar e aplicar migrações...");
+                await context.Database.MigrateAsync();
+                logger.LogInformation("Base de dados criada e migrações aplicadas com sucesso.");
+            }
+            else
+            {
+                // Verifica se as tabelas existem tentando aceder a uma tabela crítica
+                bool tablesExist = false;
                 try
                 {
                     // Tenta fazer uma query simples numa tabela que deveria existir
                     await context.Database.ExecuteSqlRawAsync("SELECT TOP 0 1 FROM AspNetUsers");
                     tablesExist = true;
+                    logger.LogInformation("Tabelas encontradas na base de dados.");
                 }
                 catch (Microsoft.Data.SqlClient.SqlException sqlEx) when (sqlEx.Number == 208)
                 {
                     // Erro 208 = Invalid object name (tabela não existe)
                     tablesExist = false;
-                    logger.LogWarning("Tabelas não encontradas na base de dados, apesar de não haver migrações pendentes.");
+                    logger.LogWarning("Tabelas não encontradas na base de dados. A forçar aplicação de migrações...");
                 }
-                catch
+                catch (Exception ex)
                 {
                     // Outros erros - assume que não existem para segurança
                     tablesExist = false;
+                    logger.LogWarning(ex, "Erro ao verificar tabelas. A forçar aplicação de migrações...");
                 }
-            }
 
-            // Se não há migrações pendentes mas as tabelas não existem, força aplicação
-            if (!pendingMigrations.Any() && !tablesExist)
-            {
-                logger.LogWarning("Base de dados existe mas tabelas não encontradas. A forçar aplicação de migrações...");
-                await context.Database.MigrateAsync();
-                logger.LogInformation("Migrações aplicadas com sucesso.");
-            }
-            else if (pendingMigrations.Any())
-            {
-                logger.LogInformation($"A aplicar {pendingMigrations.Count()} migração(ões) pendente(s)...");
-                await context.Database.MigrateAsync();
-                logger.LogInformation("Migrações aplicadas com sucesso.");
-            }
-            else
-            {
-                logger.LogInformation("Base de dados está atualizada. Nenhuma migração pendente.");
+                // Se as tabelas não existem, sempre aplicar migrações
+                if (!tablesExist)
+                {
+                    logger.LogWarning("Base de dados existe mas tabelas não encontradas. A forçar aplicação de migrações...");
+                    await context.Database.MigrateAsync();
+                    logger.LogInformation("Migrações aplicadas com sucesso.");
+                }
+                else
+                {
+                    // Se as tabelas existem, verifica migrações pendentes normalmente
+                    try
+                    {
+                        var pendingMigrations = await context.Database.GetPendingMigrationsAsync();
+                        if (pendingMigrations.Any())
+                        {
+                            logger.LogInformation($"A aplicar {pendingMigrations.Count()} migração(ões) pendente(s)...");
+                            await context.Database.MigrateAsync();
+                            logger.LogInformation("Migrações aplicadas com sucesso.");
+                        }
+                        else
+                        {
+                            logger.LogInformation("Base de dados está atualizada. Nenhuma migração pendente.");
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        logger.LogWarning(ex, "Erro ao verificar migrações pendentes, mas tabelas existem. Continuando...");
+                    }
+                }
             }
         }
         catch (Microsoft.Data.SqlClient.SqlException sqlEx) when (sqlEx.Number == 2714 || sqlEx.Number == 1913)
@@ -154,7 +173,18 @@ using (var scope = app.Services.CreateScope())
         catch (Exception ex)
         {
             logger.LogError(ex, "Erro ao verificar/aplicar migrações");
-            logger.LogInformation("A tentar continuar mesmo assim...");
+            // Tenta aplicar migrações mesmo assim
+            try
+            {
+                logger.LogInformation("A tentar aplicar migrações mesmo com erro...");
+                await context.Database.MigrateAsync();
+                logger.LogInformation("Migrações aplicadas com sucesso após erro inicial.");
+            }
+            catch (Exception migrateEx)
+            {
+                logger.LogError(migrateEx, "Erro ao aplicar migrações após falha inicial");
+                logger.LogInformation("A tentar continuar mesmo assim...");
+            }
         }
 
         await DataSeeder.SeedTiposComunsAsync(context);
