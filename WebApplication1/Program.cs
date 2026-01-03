@@ -102,7 +102,39 @@ using (var scope = app.Services.CreateScope())
         {
             // Verifica migrações pendentes
             var pendingMigrations = await context.Database.GetPendingMigrationsAsync();
-            if (pendingMigrations.Any())
+            
+            // Verifica se as tabelas existem tentando aceder a uma tabela crítica
+            bool tablesExist = false;
+            if (!pendingMigrations.Any())
+            {
+                // Só verifica se não há migrações pendentes (para evitar verificação desnecessária)
+                try
+                {
+                    // Tenta fazer uma query simples numa tabela que deveria existir
+                    await context.Database.ExecuteSqlRawAsync("SELECT TOP 0 1 FROM AspNetUsers");
+                    tablesExist = true;
+                }
+                catch (Microsoft.Data.SqlClient.SqlException sqlEx) when (sqlEx.Number == 208)
+                {
+                    // Erro 208 = Invalid object name (tabela não existe)
+                    tablesExist = false;
+                    logger.LogWarning("Tabelas não encontradas na base de dados, apesar de não haver migrações pendentes.");
+                }
+                catch
+                {
+                    // Outros erros - assume que não existem para segurança
+                    tablesExist = false;
+                }
+            }
+
+            // Se não há migrações pendentes mas as tabelas não existem, força aplicação
+            if (!pendingMigrations.Any() && !tablesExist)
+            {
+                logger.LogWarning("Base de dados existe mas tabelas não encontradas. A forçar aplicação de migrações...");
+                await context.Database.MigrateAsync();
+                logger.LogInformation("Migrações aplicadas com sucesso.");
+            }
+            else if (pendingMigrations.Any())
             {
                 logger.LogInformation($"A aplicar {pendingMigrations.Count()} migração(ões) pendente(s)...");
                 await context.Database.MigrateAsync();

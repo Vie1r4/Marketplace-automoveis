@@ -199,30 +199,44 @@ namespace WebApplication1.Controllers
                     var currentUserId = UserHelper.GetUserId(User);
                     await _loggingService.LogActionAsync(currentUserId, "Reset Database", "Início do reset da base de dados");
                 }
-                catch { }
+                catch (Exception logEx)
+                {
+                    _logger?.LogWarning(logEx, "Não foi possível registar log antes do reset");
+                }
 
                 // Apagar base de dados
+                _logger?.LogInformation("A apagar base de dados...");
                 await _context.Database.EnsureDeletedAsync();
 
-                // Recriar base de dados
-                await _context.Database.EnsureCreatedAsync();
-
-                // Aplicar migrações
+                // Aplicar migrações (isto cria a base de dados e todas as tabelas)
+                // NÃO usar EnsureCreatedAsync() pois cria tabelas sem histórico de migrações
+                _logger?.LogInformation("A criar base de dados e aplicar migrações...");
                 await _context.Database.MigrateAsync();
 
                 // Executar seed
+                _logger?.LogInformation("A executar seed da base de dados...");
                 var env = HttpContext.RequestServices.GetRequiredService<IWebHostEnvironment>();
+                
                 await DataSeeder.SeedTiposComunsAsync(_context);
                 await DataSeeder.SeedMarcasEModelosAsync(_context, env);
                 await SeedRoles.SeedAsync(_roleManager);
 
+                _logger?.LogInformation("Reset da base de dados concluído com sucesso.");
                 TempData["SuccessMessage"] = "Base de dados resetada com sucesso! Todas as tabelas foram recriadas e o seed foi executado. Faça login novamente.";
                 return Redirect("/Identity/Account/Logout");
             }
+            catch (Microsoft.Data.SqlClient.SqlException sqlEx)
+            {
+                var errorMsg = $"Erro SQL ao resetar base de dados: {sqlEx.Message}";
+                _logger?.LogError(sqlEx, errorMsg);
+                TempData["ErrorMessage"] = errorMsg;
+                return RedirectToAction("Index");
+            }
             catch (Exception ex)
             {
-                TempData["ErrorMessage"] = $"Erro ao resetar base de dados: {ex.Message}";
-                _logger?.LogError(ex, "Erro ao resetar base de dados");
+                var errorMsg = $"Erro ao resetar base de dados: {ex.Message}";
+                _logger?.LogError(ex, errorMsg);
+                TempData["ErrorMessage"] = errorMsg;
                 return RedirectToAction("Index");
             }
         }
