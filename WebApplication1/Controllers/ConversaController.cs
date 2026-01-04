@@ -12,9 +12,6 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace WebApplication1.Controllers
 {
-    /// <summary>
-    /// Controller responsável pela gestão de conversas e mensagens
-    /// </summary>
     [Authorize]
     public class ConversaController : Controller
     {
@@ -31,13 +28,6 @@ namespace WebApplication1.Controllers
             _serviceScopeFactory = serviceScopeFactory;
         }
 
-        /// <summary>
-        /// Inicia ou retorna uma conversa existente entre comprador e vendedor sobre um anúncio
-        /// </summary>
-        /// <param name="anuncioId">ID do anúncio (opcional se conversaId for fornecido)</param>
-        /// <param name="conversaId">ID da conversa (opcional, usado quando se abre uma conversa existente)</param>
-        /// <param name="propostaId">ID da proposta (opcional)</param>
-        /// <returns>View da conversa</returns>
         [HttpGet]
         public async Task<IActionResult> Iniciar(int? anuncioId = null, int? conversaId = null, int? propostaId = null)
         {
@@ -49,7 +39,6 @@ namespace WebApplication1.Controllers
 
             Conversa? conversa = null;
 
-            // Se conversaId foi fornecido, carregar a conversa diretamente
             if (conversaId.HasValue)
             {
                 conversa = await _context.Conversas
@@ -67,20 +56,17 @@ namespace WebApplication1.Controllers
                     return NotFound("Conversa não encontrada.");
                 }
 
-                // Verificar se o utilizador tem permissão para ver esta conversa
                 if (conversa.CompradorId != userId && conversa.VendedorId != userId)
                 {
                     return Forbid("Não tem permissão para ver esta conversa.");
                 }
 
-                // Verificar se os utilizadores ainda existem
                 var compradorExiste = await _userManager.FindByIdAsync(conversa.CompradorId) != null;
                 var vendedorExiste = await _userManager.FindByIdAsync(conversa.VendedorId) != null;
                 
                 ViewBag.CompradorExiste = compradorExiste;
                 ViewBag.VendedorExiste = vendedorExiste;
 
-                // Carregar mensagens
                 var mensagensConversa = await _context.Mensagems
                     .Include(m => m.Remetente)
                     .Include(m => m.Destinatario)
@@ -89,7 +75,6 @@ namespace WebApplication1.Controllers
                     .OrderBy(m => m.DataEnvio)
                     .ToListAsync();
 
-                // Carregar propostas relacionadas
                 var propostasRelacionadasConversa = await _context.Proposta
                     .Include(p => p.Comprador)
                     .Where(p => p.AnuncioId == conversa.AnuncioId && 
@@ -99,7 +84,6 @@ namespace WebApplication1.Controllers
 
                 var propostaAtivaConversa = propostasRelacionadasConversa.FirstOrDefault(p => p.EstadoProposta == "Pendente");
 
-                // Marcar mensagens como lidas
                 var mensagensNaoLidasConversa = mensagensConversa.Where(m => m.DestinatarioId == userId && m.Lida == false).ToList();
                 foreach (var msg in mensagensNaoLidasConversa)
                 {
@@ -119,7 +103,6 @@ namespace WebApplication1.Controllers
                 return View(viewModelConversa);
             }
 
-            // Se não tem conversaId, precisa de anuncioId
             if (!anuncioId.HasValue)
             {
                 return BadRequest("É necessário fornecer o ID do anúncio ou da conversa.");
@@ -138,7 +121,6 @@ namespace WebApplication1.Controllers
 
             if (tipoUtilizador == "Comprador")
             {
-                // Comprador iniciando conversa
                 conversa = await _context.Conversas
                     .FirstOrDefaultAsync(c => c.AnuncioId == anuncioId.Value && 
                                              c.CompradorId == userId && 
@@ -146,7 +128,6 @@ namespace WebApplication1.Controllers
 
                 if (conversa == null)
                 {
-                    // Criar nova conversa
                     conversa = new Conversa
                     {
                         AnuncioId = anuncioId.Value,
@@ -160,13 +141,10 @@ namespace WebApplication1.Controllers
             }
             else if (tipoUtilizador == "Vendedor")
             {
-                // Vendedor acedendo à conversa
-                // Primeiro, tentar encontrar conversa existente para este anúncio e vendedor
                 conversa = await _context.Conversas
                     .Where(c => c.AnuncioId == anuncioId.Value && c.VendedorId == userId)
                     .FirstOrDefaultAsync();
 
-                // Se não encontrou conversa e tem propostaId, criar nova conversa baseada na proposta
                 if (conversa == null && propostaId.HasValue)
                 {
                     var proposta = await _context.Proposta
@@ -195,8 +173,6 @@ namespace WebApplication1.Controllers
                     }
                 }
                 
-                // Se ainda não encontrou conversa e não tem propostaId, verificar se há alguma conversa para este anúncio
-                // (pode ter sido criada pelo comprador)
                 if (conversa == null)
                 {
                     conversa = await _context.Conversas
@@ -211,7 +187,6 @@ namespace WebApplication1.Controllers
                 return BadRequest("Não foi possível criar ou encontrar a conversa.");
             }
 
-            // Carregar conversa com relacionamentos
             conversa = await _context.Conversas
                 .Include(c => c.Anuncio)
                     .ThenInclude(a => a.Modelo)
@@ -225,16 +200,14 @@ namespace WebApplication1.Controllers
                 return NotFound("Conversa não encontrada.");
             }
 
-            // Carregar mensagens
             var mensagens = await _context.Mensagems
                 .Include(m => m.Remetente)
                 .Include(m => m.Destinatario)
                 .Include(m => m.Proposta)
                 .Where(m => m.ConversaId == conversa.ConversaId)
-                .OrderBy(m => m.DataEnvio)
-                .ToListAsync();
+                    .OrderBy(m => m.DataEnvio)
+                    .ToListAsync();
 
-            // Carregar propostas relacionadas
             var propostasRelacionadas = await _context.Proposta
                 .Include(p => p.Comprador)
                 .Where(p => p.AnuncioId == conversa.AnuncioId && 
@@ -244,7 +217,6 @@ namespace WebApplication1.Controllers
 
             var propostaAtiva = propostasRelacionadas.FirstOrDefault(p => p.EstadoProposta == "Pendente");
 
-            // Marcar mensagens como lidas
             var mensagensNaoLidas = mensagens.Where(m => m.DestinatarioId == userId && m.Lida == false).ToList();
             foreach (var msg in mensagensNaoLidas)
             {
@@ -264,17 +236,10 @@ namespace WebApplication1.Controllers
             return View(viewModel);
         }
 
-        /// <summary>
-        /// Envia uma mensagem na conversa
-        /// </summary>
-        /// <param name="conversaId">ID da conversa</param>
-        /// <param name="mensagem">Conteúdo da mensagem</param>
-        /// <returns>JSON com resultado</returns>
         [HttpPost]
         [IgnoreAntiforgeryToken]
         public async Task<IActionResult> EnviarMensagem(int? conversaId, string? mensagem)
         {
-            // Validar parâmetros
             if (!conversaId.HasValue || conversaId.Value <= 0)
             {
                 return Json(new { success = false, message = "ID da conversa inválido ou não fornecido." });
@@ -303,13 +268,11 @@ namespace WebApplication1.Controllers
                 return Json(new { success = false, message = "Conversa não encontrada." });
             }
 
-            // Verificar se o utilizador faz parte da conversa
             if (conversa.CompradorId != userId && conversa.VendedorId != userId)
             {
                 return Json(new { success = false, message = "Não tem permissão para enviar mensagens nesta conversa." });
             }
 
-            // Determinar destinatário
             var destinatarioId = conversa.CompradorId == userId ? conversa.VendedorId : conversa.CompradorId;
 
             var novaMensagem = new Mensagem
@@ -325,13 +288,10 @@ namespace WebApplication1.Controllers
             _context.Mensagems.Add(novaMensagem);
             await _context.SaveChangesAsync();
 
-            // Obter dados do remetente (já temos na conversa)
             var remetenteNome = conversa.CompradorId == userId 
                 ? (conversa.Comprador?.NomeCompleto ?? User.Identity?.Name ?? "Utilizador")
                 : (conversa.Vendedor?.NomeCompleto ?? User.Identity?.Name ?? "Utilizador");
 
-            // Enviar email de forma assíncrona (não bloqueia a resposta)
-            // Guardar dados necessários antes de criar o Task
             var tituloAnuncio = conversa.Anuncio?.Titulo ?? "Anúncio";
             var conversaIdParaEmail = conversa.ConversaId;
             var conteudoMensagem = novaMensagem.Conteudo;
@@ -339,7 +299,6 @@ namespace WebApplication1.Controllers
             
             _ = Task.Run(async () =>
             {
-                // Criar novo contexto dentro do Task.Run
                 using (var scope = _serviceScopeFactory.CreateScope())
                 {
                     var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
@@ -352,7 +311,6 @@ namespace WebApplication1.Controllers
                         
                         if (isComprador)
                         {
-                            // Remetente é comprador, destinatário é vendedor
                             var vendedor = await context.Vendedors
                                 .Include(v => v.VendedorNavigation)
                                 .FirstOrDefaultAsync(v => v.VendedorId == destinatarioId);
@@ -361,7 +319,6 @@ namespace WebApplication1.Controllers
                         }
                         else
                         {
-                            // Remetente é vendedor, destinatário é comprador
                             var comprador = await context.Compradors
                                 .Include(c => c.CompradorNavigation)
                                 .FirstOrDefaultAsync(c => c.CompradorId == destinatarioId);
@@ -383,7 +340,6 @@ namespace WebApplication1.Controllers
                     }
                     catch (Exception)
                     {
-                        // Se falhar ao enviar email, continua mesmo assim
                     }
                 }
             });
@@ -402,15 +358,11 @@ namespace WebApplication1.Controllers
             });
         }
 
-        /// <summary>
-        /// Lista todas as conversas do utilizador logado
-        /// </summary>
-        /// <returns>View com lista de conversas</returns>
         [HttpGet]
         public async Task<IActionResult> Listar()
         {
             var userId = UserHelper.GetUserId(User);
-            ViewBag.UserId = userId; // Passar userId para a view
+            ViewBag.UserId = userId;
             var tipoUtilizador = User.IsInRole("Vendedor") ? "Vendedor" : 
                                  User.IsInRole("Comprador") ? "Comprador" : 
                                  User.IsInRole("Admin") ? "Admin" : "";
@@ -450,7 +402,6 @@ namespace WebApplication1.Controllers
                 return Forbid();
             }
 
-            // Verificar quais utilizadores ainda existem
             var utilizadoresExistem = new Dictionary<string, bool>();
             foreach (var conversa in conversas)
             {
@@ -470,11 +421,6 @@ namespace WebApplication1.Controllers
             return View(conversas);
         }
 
-        /// <summary>
-        /// Obtém as mensagens de uma conversa (para atualização via AJAX)
-        /// </summary>
-        /// <param name="conversaId">ID da conversa</param>
-        /// <returns>JSON com lista de mensagens</returns>
         [HttpGet]
         public async Task<IActionResult> ObterMensagens(int conversaId)
         {
@@ -503,7 +449,6 @@ namespace WebApplication1.Controllers
                 })
                 .ToListAsync();
 
-            // Marcar mensagens como lidas
             var mensagensNaoLidas = await _context.Mensagems
                 .Where(m => m.ConversaId == conversaId && m.DestinatarioId == userId && m.Lida == false)
                 .ToListAsync();

@@ -4,9 +4,6 @@ using WebApplication1.Data;
 
 namespace WebApplication1.Services
 {
-    /// <summary>
-    /// Serviço para registar ações do sistema na tabela LogAcoes
-    /// </summary>
     public class LoggingService : ILoggingService
     {
         private readonly ApplicationDbContext _context;
@@ -16,9 +13,6 @@ namespace WebApplication1.Services
             _context = context;
         }
 
-        /// <summary>
-        /// Regista uma ação no sistema
-        /// </summary>
         public async Task LogActionAsync(string? authId, string acao, string? detalhes = null)
         {
             try
@@ -36,8 +30,6 @@ namespace WebApplication1.Services
             }
             catch (Exception)
             {
-                // Silenciosamente ignora erros de logging para não interromper o fluxo principal
-                // Em produção, poderia ser registado num log de erros
             }
         }
     }

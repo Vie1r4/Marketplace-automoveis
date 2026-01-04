@@ -28,7 +28,6 @@ namespace WebApplication1.Controllers
             _loggingService = loggingService;
         }
 
-        // Mostra formulário de criação
         [HttpGet]
         [Authorize(Policy = "ApenasVendedores")]
         public async Task<IActionResult> Create()
@@ -44,7 +43,6 @@ namespace WebApplication1.Controllers
             return View(viewModel);
         }
 
-        // Recebe dados do formulário
         [HttpPost]
         [Authorize(Policy = "ApenasVendedores")]
         [ValidateAntiForgeryToken]
@@ -89,10 +87,8 @@ namespace WebApplication1.Controllers
             _context.Anuncios.Add(anuncio);
             await _context.SaveChangesAsync();
 
-            // Processa imagens
             await ProcessarImagensAsync(anuncio.AnuncioId, viewModel.NovasImagens);
 
-            // Envia email ao vendedor
             try
             {
                 var vendedor = await _context.Vendedors
@@ -112,17 +108,14 @@ namespace WebApplication1.Controllers
             }
             catch (Exception)
             {
-                // Se falhar continua mesmo assim
             }
 
-            // Regista no log
             await _loggingService.LogActionAsync(vendedorId, "Criar Anúncio", $"Anúncio criado: {anuncio.Titulo} (ID: {anuncio.AnuncioId})");
 
             TempData["SuccessMessage"] = "Anúncio criado com sucesso!";
             return RedirectToAction("Index", "Home");
         }
 
-        // Mostra formulário de edição
         [HttpGet]
         [Authorize(Policy = "ApenasVendedores")]
         public async Task<IActionResult> Edit(int id)
@@ -177,13 +170,11 @@ namespace WebApplication1.Controllers
             return View(viewModel);
         }
 
-        // Recebe dados da edição
         [HttpPost]
         [Authorize(Policy = "ApenasVendedores")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(AnuncioCreateViewModel viewModel)
         {
-            // Remove validação de imagens (opcional na edição)
             ModelState.Remove(nameof(viewModel.NovasImagens));
             
             if (!ModelState.IsValid)
@@ -209,7 +200,6 @@ namespace WebApplication1.Controllers
                 return Forbid();
             }
 
-            // Apaga imagens marcadas
             if (viewModel.ImagensARemover != null && viewModel.ImagensARemover.Any())
             {
                 foreach (var imagemId in viewModel.ImagensARemover)
@@ -223,21 +213,18 @@ namespace WebApplication1.Controllers
                             System.IO.File.Delete(oldFilePath);
                         }
                         _context.ImagemAnuncios.Remove(imagem);
-                        anuncio.ImagemAnuncios.Remove(imagem); // Remove também da coleção em memória
+                        anuncio.ImagemAnuncios.Remove(imagem);
                     }
                 }
-                // Guarda imediatamente para garantir que as imagens são apagadas
                 await _context.SaveChangesAsync();
             }
 
-            // Processa imagens
             await ProcessarImagensAsync(anuncio.AnuncioId, viewModel.NovasImagens);
 
             var marcaNome = await _context.Marcas.Where(m => m.MarcaId == viewModel.MarcaId).Select(m => m.Nome).FirstOrDefaultAsync();
             var modeloNome = await _context.Modelos.Where(m => m.ModeloId == viewModel.ModeloId).Select(m => m.Nome).FirstOrDefaultAsync();
             string tituloGerado = $"{marcaNome} {modeloNome} {viewModel.Ano}";
 
-            // Atualiza propriedades
             anuncio.Titulo = tituloGerado;
             anuncio.Descricao = viewModel.Descricao;
             anuncio.Preco = viewModel.Preco;
@@ -258,14 +245,12 @@ namespace WebApplication1.Controllers
 
             await _context.SaveChangesAsync();
 
-            // Regista no log
             await _loggingService.LogActionAsync(vendedorId, "Editar Anúncio", $"Anúncio editado: {anuncio.Titulo} (ID: {anuncio.AnuncioId})");
 
             TempData["SuccessMessage"] = "Anúncio atualizado com sucesso!";
             return RedirectToAction("Index", "Perfil");
         }
 
-        // Mostra detalhes do anúncio
         [HttpGet]
         [AllowAnonymous]
         public async Task<IActionResult> Details(int id)
@@ -321,7 +306,6 @@ namespace WebApplication1.Controllers
                 ViewBag.VendedorId = "";
             }
 
-            // Verifica se comprador tem proposta pendente
             if (User.Identity?.IsAuthenticated == true && User.IsInRole("Comprador"))
             {
                 var compradorId = UserHelper.GetUserId(User);
@@ -342,7 +326,6 @@ namespace WebApplication1.Controllers
             return View(anuncio);
         }
 
-        // Mostra página de apagar
         [HttpGet]
         [Authorize(Policy = "ApenasVendedores")]
         public async Task<IActionResult> Delete(int id)
@@ -361,7 +344,6 @@ namespace WebApplication1.Controllers
             return View(anuncio);
         }
 
-        // Confirma apagar
         [HttpPost, ActionName("Delete")]
         [Authorize(Policy = "ApenasVendedores")]
         [ValidateAntiForgeryToken]
@@ -376,7 +358,6 @@ namespace WebApplication1.Controllers
             var vendedorId = UserHelper.GetUserId(User);
             if (anuncio.VendedorId != vendedorId) return Forbid();
 
-            // Apaga mensagens
             var conversas = await _context.Conversas
                 .Where(c => c.AnuncioId == id)
                 .Include(c => c.Mensagems)
@@ -387,32 +368,26 @@ namespace WebApplication1.Controllers
                 _context.Mensagems.RemoveRange(conversa.Mensagems);
             }
 
-            // Apaga conversas
             _context.Conversas.RemoveRange(conversas);
 
-            // Apaga propostas
             var propostas = await _context.Proposta
                 .Where(p => p.AnuncioId == id)
                 .ToListAsync();
             _context.Proposta.RemoveRange(propostas);
 
-            // Apaga favoritos
             var favoritos = await _context.Favoritos
                 .Where(f => f.AnuncioId == id)
                 .ToListAsync();
             _context.Favoritos.RemoveRange(favoritos);
 
-            // Apaga avaliações
             var avaliacoes = await _context.AvaliacaoVendedors
                 .Where(a => a.AnuncioId == id)
                 .ToListAsync();
             _context.AvaliacaoVendedors.RemoveRange(avaliacoes);
 
-            // Apaga relações AnuncioExtra
             await _context.Database.ExecuteSqlRawAsync(
                 "DELETE FROM Anuncio_Extra WHERE AnuncioID = {0}", id);
 
-            // Apaga imagens
             foreach (var imagem in anuncio.ImagemAnuncios)
             {
                 string filePath = Path.Combine(_webHostEnvironment.WebRootPath, imagem.ImagemUrl.TrimStart('/'));
@@ -423,20 +398,16 @@ namespace WebApplication1.Controllers
             }
             _context.ImagemAnuncios.RemoveRange(anuncio.ImagemAnuncios);
 
-            // Apaga o anúncio
             var tituloAnuncio = anuncio.Titulo;
             _context.Anuncios.Remove(anuncio);
             await _context.SaveChangesAsync();
 
-            // Regista no log
             await _loggingService.LogActionAsync(vendedorId, "Apagar Anúncio", $"Anúncio apagado: {tituloAnuncio} (ID: {id})");
 
             TempData["SuccessMessage"] = "Anúncio apagado com sucesso!";
             return RedirectToAction("Index", "Perfil");
         }
 
-
-        // Helper AJAX para modelos
         [HttpGet]
         public async Task<IActionResult> GetModelosPorMarca(int marcaId)
         {
@@ -449,7 +420,6 @@ namespace WebApplication1.Controllers
             return Json(modelos);
         }
 
-        // Helper para popular dropdowns
         private async Task PopularDropdownsVM(AnuncioCreateViewModel viewModel)
         {
             viewModel.Marcas = new SelectList(await _context.Marcas.OrderBy(m => m.Nome).ToListAsync(), "MarcaId", "Nome", viewModel.MarcaId);
@@ -458,7 +428,6 @@ namespace WebApplication1.Controllers
             viewModel.TiposCaixa = new SelectList(await _context.TipoCaixas.ToListAsync(), "TipoCaixaId", "Nome", viewModel.TipoCaixaId);
         }
 
-        // Helper para processar imagens
         private async Task ProcessarImagensAsync(int anuncioId, IFormFile[]? imagens)
         {
             if (imagens == null || imagens.Length == 0)
@@ -467,7 +436,6 @@ namespace WebApplication1.Controllers
             string uploadsDir = Path.Combine(_webHostEnvironment.WebRootPath, "uploads/anuncios");
             Directory.CreateDirectory(uploadsDir);
 
-            // Obtém ordem inicial
             var imagensExistentes = await _context.ImagemAnuncios
                 .Where(i => i.AnuncioId == anuncioId)
                 .ToListAsync();
@@ -479,28 +447,23 @@ namespace WebApplication1.Controllers
 
             foreach (var imagemFile in imagens)
             {
-                // Valida ficheiro
                 if (imagemFile == null || imagemFile.Length == 0)
                     continue;
 
-                // Valida extensão
                 var fileExtension = Path.GetExtension(imagemFile.FileName).ToLowerInvariant();
                 if (!allowedExtensions.Contains(fileExtension))
                     continue;
 
                 try
                 {
-                    // Gera nome único
                     string uniqueFileName = Guid.NewGuid().ToString() + fileExtension;
                     string filePath = Path.Combine(uploadsDir, uniqueFileName);
 
-                    // Guarda ficheiro
                     using (var fs = new FileStream(filePath, FileMode.Create))
                     {
                         await imagemFile.CopyToAsync(fs);
                     }
 
-                    // Adiciona à BD
                     var imagemBD = new ImagemAnuncio
                     {
                         AnuncioId = anuncioId,
@@ -513,12 +476,10 @@ namespace WebApplication1.Controllers
                 }
                 catch
                 {
-                    // Continua mesmo se falhar
                     continue;
                 }
             }
 
-            // Guarda apenas se houver imagens
             if (imagensAdicionadas)
             {
                 await _context.SaveChangesAsync();

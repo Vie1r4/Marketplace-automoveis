@@ -5,7 +5,6 @@ using System.Text.Json.Serialization;
 
 namespace WebApplication1.Data
 {
-    // --- Moldes para ler o cars.json ---
     public class CarJsonModel
     {
         [JsonPropertyName("title")]
@@ -19,10 +18,8 @@ namespace WebApplication1.Data
         public string ModelName { get; set; } = string.Empty;
     }
 
-    // --- O Semeador ---
     public class DataSeeder
     {
-        // --- MÉTODO 1 (O que já tínhamos, para Marcas/Modelos) ---
         public static async Task SeedMarcasEModelosAsync(ApplicationDbContext context, IWebHostEnvironment env)
         {
             var jsonFilePath = Path.Combine(env.WebRootPath, "cars.json");
@@ -40,7 +37,6 @@ namespace WebApplication1.Data
                 return;
             }
 
-            // Carregar marcas já existentes (com modelos) para evitar duplicados
             var marcasExistentes = await context.Marcas
                 .Include(m => m.Modelos)
                 .ToListAsync();
@@ -55,7 +51,6 @@ namespace WebApplication1.Data
                 if (string.IsNullOrWhiteSpace(nomeMarca))
                     continue;
 
-                // Verificar se a marca já existe na BD
                 Marca? marcaDb;
                 if (!lookupMarcas.TryGetValue(nomeMarca, out marcaDb))
                 {
@@ -71,22 +66,18 @@ namespace WebApplication1.Data
                     if (string.IsNullOrWhiteSpace(rawTitle))
                         continue;
 
-                    // Ignorar apenas cabeçalhos de grupo (ex: "TL Models (3)")
                     bool isGroupHeader = rawTitle.Contains(" Models(") || rawTitle.Contains(" Models (");
                     if (isGroupHeader)
                         continue;
 
-                    // Alguns títulos vêm como " - 3.2TL" -> remover o prefixo
                     if (rawTitle.StartsWith("-"))
                         rawTitle = rawTitle.TrimStart('-').Trim();
-                    if (rawTitle.StartsWith("–")) // traço diferente, por segurança
+                    if (rawTitle.StartsWith("–"))
                         rawTitle = rawTitle.TrimStart('–').Trim();
 
-                    // Ignorar entradas muito genéricas como "Other Acura Models"
                     if (rawTitle.StartsWith("Other ", StringComparison.OrdinalIgnoreCase))
                         continue;
 
-                    // Evitar duplicados dentro da mesma marca
                     if (!marcaDb.Modelos.Any(m => m.Nome.Equals(rawTitle, StringComparison.OrdinalIgnoreCase)))
                     {
                         marcaDb.Modelos.Add(new Modelo { Nome = rawTitle });
@@ -95,7 +86,6 @@ namespace WebApplication1.Data
 
                 if (marcaDb.Modelos.Count > 0)
                 {
-                    // Ordenar modelos alfabeticamente para melhor UX
                     marcaDb.Modelos = marcaDb.Modelos
                         .OrderBy(m => m.Nome)
                         .ToList();
@@ -106,14 +96,12 @@ namespace WebApplication1.Data
             {
                 await context.Marcas.AddRangeAsync(novasMarcas);
                 await context.SaveChangesAsync();
-                Console.WriteLine($"SUCESSO: {novasMarcas.Count} marcas e os seus modelos foram importados.");
+                    Console.WriteLine($"SUCESSO: {novasMarcas.Count} marcas e os seus modelos foram importados.");
             }
         }
 
-        // --- MÉTODO 2 (NOVO! Para Combustíveis e Caixas) ---
         public static async Task SeedTiposComunsAsync(ApplicationDbContext context)
         {
-            // 1. Semear Tipos de Caixa
             if (!await context.TipoCaixas.AnyAsync())
             {
                 var tiposCaixa = new List<TipoCaixa>
@@ -125,7 +113,6 @@ namespace WebApplication1.Data
                 Console.WriteLine("SUCESSO: Tipos de Caixa importados.");
             }
 
-            // 2. Semear Tipos de Combustível
             if (!await context.TipoCombustivels.AnyAsync())
             {
                 var tiposCombustivel = new List<TipoCombustivel>
@@ -141,7 +128,6 @@ namespace WebApplication1.Data
                 Console.WriteLine("SUCESSO: Tipos de Combustível importados.");
             }
 
-            // 3. Guardar as alterações (se houver alguma)
             await context.SaveChangesAsync();
         }
     }

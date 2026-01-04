@@ -33,12 +33,10 @@ namespace WebApplication1.Controllers
             _logger = logger;
         }
 
-        // Método público para criar o primeiro Admin (apenas se não existir nenhum)
         [AllowAnonymous]
         [HttpGet]
         public IActionResult CreateFirstAdmin()
         {
-            // Verificar se já existe algum admin
             var hasAdmin = _userManager.GetUsersInRoleAsync("Admin").Result.Any();
             if (hasAdmin)
             {
@@ -80,19 +78,16 @@ namespace WebApplication1.Controllers
 
                 if (result.Succeeded)
                 {
-                    // Garantir que o role Admin existe
                     if (!await _roleManager.RoleExistsAsync("Admin"))
                     {
                         await _roleManager.CreateAsync(new IdentityRole("Admin"));
                     }
 
-                    // Adicionar ao role Admin
                     await _userManager.AddToRoleAsync(user, "Admin");
 
-                    // Criar Admin usando user.Id (string) diretamente
                     var admin = new Admin
                     {
-                        AdminId = user.Id, // Usar ID do Identity (string)
+                        AdminId = user.Id,
                         NomeCompleto = user.NomeCompleto ?? user.UserName!,
                         NivelAcesso = 1
                     };
@@ -112,7 +107,6 @@ namespace WebApplication1.Controllers
             return View(model);
         }
 
-        // Criar admin (quando já existem admins)
         [Authorize(Roles = "Admin")]
         [HttpGet]
         public IActionResult CreateAdmin()
@@ -143,16 +137,13 @@ namespace WebApplication1.Controllers
 
                 if (result.Succeeded)
                 {
-                    // Garantir que o role Admin existe
                     if (!await _roleManager.RoleExistsAsync("Admin"))
                     {
                         await _roleManager.CreateAsync(new IdentityRole("Admin"));
                     }
 
-                    // Adicionar ao role Admin
                     await _userManager.AddToRoleAsync(user, "Admin");
 
-                    // Criar Admin usando user.Id (string) diretamente
                     var admin = new Admin
                     {
                         AdminId = user.Id,
@@ -178,7 +169,6 @@ namespace WebApplication1.Controllers
             return View(model);
         }
 
-        // Reset da base de dados
         [Authorize(Roles = "Admin")]
         [HttpGet]
         public IActionResult ResetDatabase()
@@ -193,7 +183,6 @@ namespace WebApplication1.Controllers
         {
             try
             {
-                // Log antes de apagar (depois já não vai funcionar)
                 try
                 {
                     var currentUserId = UserHelper.GetUserId(User);
@@ -204,16 +193,12 @@ namespace WebApplication1.Controllers
                     _logger?.LogWarning(logEx, "Não foi possível registar log antes do reset");
                 }
 
-                // Apagar base de dados
                 _logger?.LogInformation("A apagar base de dados...");
                 await _context.Database.EnsureDeletedAsync();
 
-                // Aplicar migrações (isto cria a base de dados e todas as tabelas)
-                // NÃO usar EnsureCreatedAsync() pois cria tabelas sem histórico de migrações
                 _logger?.LogInformation("A criar base de dados e aplicar migrações...");
                 await _context.Database.MigrateAsync();
 
-                // Executar seed
                 _logger?.LogInformation("A executar seed da base de dados...");
                 var env = HttpContext.RequestServices.GetRequiredService<IWebHostEnvironment>();
                 
@@ -241,9 +226,6 @@ namespace WebApplication1.Controllers
             }
         }
 
-        // ============================================
-        // DASHBOARD
-        // ============================================
         [Authorize(Roles = "Admin")]
         [HttpGet]
         public async Task<IActionResult> Index()
@@ -264,7 +246,6 @@ namespace WebApplication1.Controllers
                 UtilizadoresAtivos = await _userManager.Users.CountAsync(u => u.EstadoConta == "Ativo")
             };
 
-            // Últimos logs para contexto rápido no dashboard
             var ultimosLogs = await _context.LogAcoes
                 .Include(l => l.Auth)
                 .OrderByDescending(l => l.Timestamp)
@@ -276,9 +257,6 @@ namespace WebApplication1.Controllers
             return View(viewModel);
         }
 
-        // ============================================
-        // GESTÃO DE UTILIZADORES
-        // ============================================
         [Authorize(Roles = "Admin")]
         [HttpGet]
         public async Task<IActionResult> Users(string? searchTerm, string? filterRole, string? filterStatus, int page = 1)
@@ -286,7 +264,6 @@ namespace WebApplication1.Controllers
             const int pageSize = 20;
             var query = _userManager.Users.AsQueryable();
 
-            // Filtros
             if (!string.IsNullOrWhiteSpace(searchTerm))
             {
                 query = query.Where(u => 
@@ -320,7 +297,6 @@ namespace WebApplication1.Controllers
                 var roles = await _userManager.GetRolesAsync(user);
                 var role = roles.FirstOrDefault() ?? "N/A";
                 
-                // Usar diretamente user.Id (string) para buscar dados
                 var totalAnuncios = await _context.Anuncios
                     .CountAsync(a => a.VendedorId == user.Id);
                 var totalPropostas = await _context.Proposta
@@ -368,7 +344,6 @@ namespace WebApplication1.Controllers
 
             var roles = await _userManager.GetRolesAsync(user);
 
-            // Usar diretamente user.Id (string) para buscar dados
             var anuncios = await _context.Anuncios
                 .Include(a => a.Modelo).ThenInclude(m => m.Marca)
                 .Include(a => a.Vendedor)
@@ -406,14 +381,13 @@ namespace WebApplication1.Controllers
                 return Json(new { success = false, message = "Utilizador não encontrado." });
             }
 
-            // Não permitir bloquear a si mesmo
             if (user.Id == _userManager.GetUserId(User))
             {
                 return Json(new { success = false, message = "Não pode bloquear a sua própria conta." });
             }
 
             user.EstadoConta = "Bloqueado";
-            user.LockoutEnd = DateTimeOffset.UtcNow.AddYears(100); // Bloquear permanentemente
+            user.LockoutEnd = DateTimeOffset.UtcNow.AddYears(100);
             var result = await _userManager.UpdateAsync(user);
 
             if (result.Succeeded)
@@ -466,23 +440,19 @@ namespace WebApplication1.Controllers
                 return Json(new { success = false, message = "Utilizador não encontrado." });
             }
 
-            // Não permitir apagar a si mesmo
             if (user.Id == _userManager.GetUserId(User))
             {
                 return Json(new { success = false, message = "Não pode apagar a sua própria conta." });
             }
 
-            // Não permitir apagar se for o último admin
             var admins = await _userManager.GetUsersInRoleAsync("Admin");
             if (admins.Count == 1 && admins.First().Id == user.Id)
             {
                 return Json(new { success = false, message = "Não pode apagar o último administrador do sistema." });
             }
 
-            // Apagar dados relacionados usando user.Id (string) diretamente
             var userId = user.Id;
 
-            // 1. Apagar anúncios do vendedor (com todas as dependências)
             var anuncios = await _context.Anuncios
                 .Include(a => a.ImagemAnuncios)
                 .Include(a => a.Conversas)
@@ -494,7 +464,6 @@ namespace WebApplication1.Controllers
 
                 foreach (var anuncio in anuncios)
                 {
-                    // Apagar mensagens dentro das conversas primeiro
                     var conversasIds = anuncio.Conversas.Select(c => c.ConversaId).ToList();
                     if (conversasIds.Any())
                     {
@@ -504,25 +473,16 @@ namespace WebApplication1.Controllers
                         _context.Mensagems.RemoveRange(mensagens);
                     }
 
-                    // Apagar conversas relacionadas
                     _context.Conversas.RemoveRange(anuncio.Conversas);
-                    
-                    // Apagar favoritos relacionados
                     _context.Favoritos.RemoveRange(anuncio.Favoritos);
-                    
-                    // Apagar propostas relacionadas
                     _context.Proposta.RemoveRange(anuncio.Proposta);
-                    
-                    // Apagar avaliações relacionadas
                     _context.AvaliacaoVendedors.RemoveRange(anuncio.AvaliacaoVendedors);
                     
-                    // Apagar imagens físicas e registos
                     foreach (var imagem in anuncio.ImagemAnuncios)
                     {
-                        try
-                        {
-                            // Tentar múltiplos caminhos possíveis
-                            var caminhosPossiveis = new[]
+                    try
+                    {
+                        var caminhosPossiveis = new[]
                             {
                                 Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", imagem.ImagemUrl.TrimStart('/')),
                                 Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "wwwroot", imagem.ImagemUrl.TrimStart('/')),
@@ -534,34 +494,29 @@ namespace WebApplication1.Controllers
                                 if (System.IO.File.Exists(filePath))
                                 {
                                     System.IO.File.Delete(filePath);
-                                    break; // Se apagou com sucesso, não precisa tentar outros caminhos
+                                    break;
                                 }
                             }
                         }
                         catch (Exception ex)
                         {
-                            // Log do erro mas continua a apagar
                             _logger?.LogWarning($"Erro ao apagar imagem {imagem.ImagemUrl}: {ex.Message}");
                         }
                     }
                     _context.ImagemAnuncios.RemoveRange(anuncio.ImagemAnuncios);
                     
-                    // Apagar relações Anuncio_Extra
                     await _context.Database.ExecuteSqlRawAsync(
                         "DELETE FROM Anuncio_Extra WHERE AnuncioID = {0}", anuncio.AnuncioId);
                 }
 
-                // Apagar anúncios
                 _context.Anuncios.RemoveRange(anuncios);
                 await _context.SaveChangesAsync();
 
-            // 2. Apagar propostas do comprador (que não foram apagadas acima)
             var propostas = await _context.Proposta
                 .Include(p => p.Mensagems)
                 .Where(p => p.CompradorId == userId)
                 .ToListAsync();
                 
-            // Apagar mensagens relacionadas às propostas primeiro
             foreach (var proposta in propostas)
             {
                 if (proposta.Mensagems.Any())
@@ -571,16 +526,13 @@ namespace WebApplication1.Controllers
             }
             await _context.SaveChangesAsync();
             
-            // Apagar propostas
             _context.Proposta.RemoveRange(propostas);
             await _context.SaveChangesAsync();
 
-            // 3. Apagar conversas restantes (que não foram apagadas acima)
             var conversasRestantes = await _context.Conversas
                 .Where(c => c.CompradorId == userId || c.VendedorId == userId)
                 .ToListAsync();
                 
-            // Apagar mensagens dessas conversas primeiro
             var conversasRestantesIds = conversasRestantes.Select(c => c.ConversaId).ToList();
             if (conversasRestantesIds.Any())
             {
@@ -591,23 +543,19 @@ namespace WebApplication1.Controllers
                 await _context.SaveChangesAsync();
             }
             
-            // Apagar conversas
             _context.Conversas.RemoveRange(conversasRestantes);
             await _context.SaveChangesAsync();
 
-            // Apagar favoritos
             var favoritos = await _context.Favoritos
                 .Where(f => f.CompradorId == userId)
                 .ToListAsync();
             _context.Favoritos.RemoveRange(favoritos);
 
-            // Apagar avaliações
             var avaliacoes = await _context.AvaliacaoVendedors
                 .Where(a => a.VendedorId == userId || a.CompradorId == userId)
                 .ToListAsync();
             _context.AvaliacaoVendedors.RemoveRange(avaliacoes);
 
-            // Apagar perfis
             var vendedor = await _context.Vendedors
                 .FirstOrDefaultAsync(v => v.VendedorId == userId);
             if (vendedor != null)
@@ -631,8 +579,7 @@ namespace WebApplication1.Controllers
 
             await _context.SaveChangesAsync();
 
-            // Apagar utilizador do Identity
-            var userEmail = user.Email; // Guardar antes de apagar
+            var userEmail = user.Email;
             var result = await _userManager.DeleteAsync(user);
             if (result.Succeeded)
             {
@@ -646,9 +593,6 @@ namespace WebApplication1.Controllers
             return Json(new { success = false, message = "Erro ao apagar utilizador." });
         }
 
-        // ============================================
-        // GESTÃO DE ANÚNCIOS
-        // ============================================
         [Authorize(Roles = "Admin")]
         [HttpGet]
         public async Task<IActionResult> Anuncios(string? searchTerm, string? filterStatus, int page = 1)
@@ -720,7 +664,6 @@ namespace WebApplication1.Controllers
             anuncio.EstadoAnuncio = "Rejeitado";
             await _context.SaveChangesAsync();
 
-            // Registrar ação no log
             var adminAuthId = UserHelper.GetUserId(User);
             await _loggingService.LogActionAsync(adminAuthId, "Rejeitar Anúncio", $"Anúncio rejeitado: {anuncio.Titulo} (ID: {id})");
 
@@ -747,7 +690,6 @@ namespace WebApplication1.Controllers
                     return Json(new { success = false, message = "Anúncio não encontrado." });
                 }
 
-                // 1. Apagar mensagens dentro das conversas primeiro
                 var conversasIds = anuncio.Conversas.Select(c => c.ConversaId).ToList();
                 if (conversasIds.Any())
                 {
@@ -758,31 +700,19 @@ namespace WebApplication1.Controllers
                     await _context.SaveChangesAsync();
                 }
 
-                // 2. Apagar conversas relacionadas ao anúncio
                 _context.Conversas.RemoveRange(anuncio.Conversas);
-                
-                // 3. Apagar favoritos relacionados ao anúncio
                 _context.Favoritos.RemoveRange(anuncio.Favoritos);
-                
-                // 4. Apagar propostas relacionadas ao anúncio
                 _context.Proposta.RemoveRange(anuncio.Proposta);
-                
-                // 5. Apagar avaliações relacionadas ao anúncio
                 _context.AvaliacaoVendedors.RemoveRange(anuncio.AvaliacaoVendedors);
-                
-                // 6. Apagar imagens
                 _context.ImagemAnuncios.RemoveRange(anuncio.ImagemAnuncios);
                 
-                // 7. Apagar relações Anuncio_Extra
                 await _context.Database.ExecuteSqlRawAsync(
                     "DELETE FROM Anuncio_Extra WHERE AnuncioID = {0}", id);
 
-                // 8. Apagar anúncio
-                var tituloAnuncio = anuncio.Titulo; // Guardar antes de apagar
+                var tituloAnuncio = anuncio.Titulo;
                 _context.Anuncios.Remove(anuncio);
                 await _context.SaveChangesAsync();
 
-                // Registrar ação no log
                 var adminAuthId = UserHelper.GetUserId(User);
                 await _loggingService.LogActionAsync(adminAuthId, "Apagar Anúncio (Admin)", $"Anúncio apagado por admin: {tituloAnuncio} (ID: {id})");
 
@@ -794,9 +724,6 @@ namespace WebApplication1.Controllers
             }
         }
 
-        // ============================================
-        // GESTÃO DE PROPOSTAS
-        // ============================================
         [Authorize(Roles = "Admin")]
         [HttpGet]
         public async Task<IActionResult> Propostas(string? filterStatus, int page = 1)
@@ -844,9 +771,6 @@ namespace WebApplication1.Controllers
             return View(proposta);
         }
 
-        // ============================================
-        // LOGS DE AÇÕES
-        // ============================================
         [Authorize(Roles = "Admin")]
         [HttpGet]
         public async Task<IActionResult> Logs(string? searchTerm, string? acaoFilter, string? origemFilter, int page = 1)
@@ -857,7 +781,6 @@ namespace WebApplication1.Controllers
                 .Include(l => l.Auth)
                 .AsQueryable();
 
-            // Filtro de pesquisa (utilizador, email, ação ou detalhes)
             if (!string.IsNullOrWhiteSpace(searchTerm))
             {
                 var term = searchTerm.Trim();
@@ -872,13 +795,11 @@ namespace WebApplication1.Controllers
                 );
             }
 
-            // Filtro por tipo de ação
             if (!string.IsNullOrWhiteSpace(acaoFilter))
             {
                 query = query.Where(l => l.Acao == acaoFilter);
             }
 
-            // Filtro por origem (Sistema / Utilizador)
             if (!string.IsNullOrWhiteSpace(origemFilter))
             {
                 if (origemFilter == "Sistema")
@@ -899,7 +820,6 @@ namespace WebApplication1.Controllers
                 .Take(pageSize)
                 .ToListAsync();
 
-            // Lista de ações distintas para o dropdown de filtro
             var acoes = await _context.LogAcoes
                 .Select(l => l.Acao)
                 .Distinct()
@@ -917,9 +837,6 @@ namespace WebApplication1.Controllers
             return View(logs);
         }
 
-        // ============================================
-        // LIMPAR CONTAS (MANTER APENAS CHASSOS)
-        // ============================================
         [Authorize(Roles = "Admin")]
         [HttpGet]
         public IActionResult LimparContasExcetoChassos()
@@ -934,14 +851,12 @@ namespace WebApplication1.Controllers
         {
             try
             {
-                // Verificar confirmação
                 if (confirmText?.Trim().ToUpper() != "APAGAR TUDO")
                 {
                     TempData["ErrorMessage"] = "Confirmação inválida. Operação cancelada.";
                     return RedirectToAction("LimparContasExcetoChassos");
                 }
 
-                // Encontrar a conta "chassos" (pode ser por email ou username)
                 var chassosUser = await _userManager.Users
                     .FirstOrDefaultAsync(u => 
                         (u.Email != null && u.Email.ToLowerInvariant().Contains("chassos")) ||
@@ -953,7 +868,6 @@ namespace WebApplication1.Controllers
                     return RedirectToAction("Index");
                 }
 
-                // Obter todos os utilizadores exceto chassos
                 var usersToDelete = await _userManager.Users
                     .Where(u => u.Id != chassosUser.Id)
                     .ToListAsync();
@@ -964,7 +878,6 @@ namespace WebApplication1.Controllers
                 {
                     var userId = user.Id;
 
-                    // Apagar anúncios do vendedor (com todas as dependências)
                     var anuncios = await _context.Anuncios
                         .Include(a => a.ImagemAnuncios)
                         .Include(a => a.Conversas)
@@ -976,7 +889,6 @@ namespace WebApplication1.Controllers
 
                         foreach (var anuncio in anuncios)
                         {
-                            // Apagar mensagens dentro das conversas primeiro
                             var conversasIds = anuncio.Conversas.Select(c => c.ConversaId).ToList();
                             if (conversasIds.Any())
                             {
@@ -986,31 +898,19 @@ namespace WebApplication1.Controllers
                                 _context.Mensagems.RemoveRange(mensagens);
                             }
 
-                            // Apagar conversas relacionadas
                             _context.Conversas.RemoveRange(anuncio.Conversas);
-                            
-                            // Apagar favoritos relacionados
                             _context.Favoritos.RemoveRange(anuncio.Favoritos);
-                            
-                            // Apagar propostas relacionadas
                             _context.Proposta.RemoveRange(anuncio.Proposta);
-                            
-                            // Apagar avaliações relacionadas
                             _context.AvaliacaoVendedors.RemoveRange(anuncio.AvaliacaoVendedors);
-                            
-                            // Apagar imagens
                             _context.ImagemAnuncios.RemoveRange(anuncio.ImagemAnuncios);
                             
-                            // Apagar relações Anuncio_Extra
                             await _context.Database.ExecuteSqlRawAsync(
                                 "DELETE FROM Anuncio_Extra WHERE AnuncioID = {0}", anuncio.AnuncioId);
                         }
 
-                        // Apagar anúncios
                         _context.Anuncios.RemoveRange(anuncios);
                         await _context.SaveChangesAsync();
 
-                    // Apagar propostas do comprador
                     var propostas = await _context.Proposta
                         .Include(p => p.Mensagems)
                         .Where(p => p.CompradorId == userId)
@@ -1028,7 +928,6 @@ namespace WebApplication1.Controllers
                     _context.Proposta.RemoveRange(propostas);
                     await _context.SaveChangesAsync();
 
-                    // Apagar conversas restantes
                     var conversasRestantes = await _context.Conversas
                         .Where(c => c.CompradorId == userId || c.VendedorId == userId)
                         .ToListAsync();
@@ -1046,19 +945,16 @@ namespace WebApplication1.Controllers
                     _context.Conversas.RemoveRange(conversasRestantes);
                     await _context.SaveChangesAsync();
 
-                    // Apagar favoritos
                     var favoritos = await _context.Favoritos
                         .Where(f => f.CompradorId == userId)
                         .ToListAsync();
                     _context.Favoritos.RemoveRange(favoritos);
-                    
-                    // Apagar avaliações
+
                     var avaliacoes = await _context.AvaliacaoVendedors
                         .Where(a => a.VendedorId == userId || a.CompradorId == userId)
                         .ToListAsync();
                     _context.AvaliacaoVendedors.RemoveRange(avaliacoes);
                     
-                    // Apagar perfis
                     var vendedor = await _context.Vendedors
                         .FirstOrDefaultAsync(v => v.VendedorId == userId);
                     if (vendedor != null)
@@ -1082,28 +978,24 @@ namespace WebApplication1.Controllers
 
                     await _context.SaveChangesAsync();
 
-                    // Remover roles do utilizador
                     var roles = await _userManager.GetRolesAsync(user);
                     if (roles.Any())
                     {
                         await _userManager.RemoveFromRolesAsync(user, roles);
                     }
 
-                    // Remover claims do utilizador
                     var claims = await _userManager.GetClaimsAsync(user);
                     foreach (var claim in claims)
                     {
                         await _userManager.RemoveClaimAsync(user, claim);
                     }
 
-                    // Remover logins do utilizador
                     var logins = await _userManager.GetLoginsAsync(user);
                     foreach (var login in logins)
                     {
                         await _userManager.RemoveLoginAsync(user, login.LoginProvider, login.ProviderKey);
                     }
 
-                    // Apagar utilizador do Identity
                     var result = await _userManager.DeleteAsync(user);
                     if (result.Succeeded)
                     {

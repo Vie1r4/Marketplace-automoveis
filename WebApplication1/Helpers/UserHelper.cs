@@ -3,14 +3,8 @@ using Microsoft.AspNetCore.Identity;
 
 namespace WebApplication1.Helpers
 {
-    /// <summary>
-    /// Helper para obter informações do utilizador do Identity
-    /// </summary>
     public static class UserHelper
     {
-        /// <summary>
-        /// Obtém o ID do utilizador (string do Identity)
-        /// </summary>
         public static string GetUserId(ClaimsPrincipal user)
         {
             var userId = user.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -21,9 +15,6 @@ namespace WebApplication1.Helpers
             return userId;
         }
 
-        /// <summary>
-        /// Obtém o tipo de utilizador (Role)
-        /// </summary>
         public static string? GetUserType(ClaimsPrincipal user)
         {
             if (user.IsInRole("Vendedor")) return "Vendedor";
