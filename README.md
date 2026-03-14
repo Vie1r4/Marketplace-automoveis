@@ -11,10 +11,10 @@ Precisas de:
 
 ## Como instalar
 
-1. Clona o repositório:
+1. Clona o repositório e entra na pasta:
 ```bash
-git clone https://github.com/LabWeb25-26/PL1_G07.git
-cd PL1_G07
+git clone <url-do-repositorio>
+cd Marketplace-automoveis
 ```
 
 2. Configura a base de dados:
@@ -40,11 +40,12 @@ dotnet tool install --global dotnet-ef
 
 5. Corre o projeto:
 ```bash
+cd WebApplication1
 dotnet restore
 dotnet run
 ```
 
-Ou simplesmente carrega F5 no Visual Studio.
+Ou abre `Marketplace-automoveis.sln` na raiz e carrega F5 no Visual Studio.
 
 O site vai abrir em `https://localhost:7221` (a porta pode variar).
 
@@ -68,11 +69,14 @@ O site vai abrir em `https://localhost:7221` (a porta pode variar).
 ## Estrutura do projeto
 
 ```
-WebApplication1/
-├── Controllers/     # Controladores
-├── Models/          # Modelos
-├── Views/           # Views
-├── Services/        # Serviços
-├── Data/            # Contexto da BD
-└── Migrations/      # Migrações EF
+Marketplace-automoveis/
+├── Marketplace-automoveis.sln   # Solução (abrir na raiz)
+├── WebApplication1/             # Projeto ASP.NET Core
+│   ├── Controllers/            # Controladores
+│   ├── Models/                 # Modelos
+│   ├── Views/                  # Views
+│   ├── Services/               # Serviços
+│   ├── Data/                   # Contexto da BD
+│   └── Migrations/             # Migrações EF
+└── README.md
 ```

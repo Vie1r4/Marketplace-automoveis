@@ -152,7 +152,7 @@ namespace WebApplication1.Controllers
             bool? aceitaRetoma, string? localizacao, string? ordenarPor,
             int page = 1)
         {
-            const int pageSize = 12;
+            const int pageSize = 1;
 
             var viewModel = new FiltroAnunciosViewModel
             {
